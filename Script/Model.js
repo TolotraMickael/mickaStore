@@ -113,7 +113,7 @@ const GameModel = {
 const PlayerLookupModel = {
   knownPlayers: {
     freefire: {
-      "2858679068": "G2 KUROKO ⚡",
+      "2858679068": "G2 KUROKO",
       "12345678": "MICKA FF",
     },
     pubg: {

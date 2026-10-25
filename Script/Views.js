@@ -51,9 +51,9 @@ class HomeView {
     grid.innerHTML = games
       .map(
         (game) => `
-            <div class="game-card group relative bg-white dark:bg-neutral-950 rounded-2xl overflow-hidden border border-instagram-border dark:border-neutral-800 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-white/5 hover:border-instagram-blue dark:hover:border-instagram-blue animate-scale-in" data-game-id="${game.id}">
+            <div class="game-card group relative bg-white dark:bg-neutral-800 rounded-2xl overflow-hidden border border-instagram-border dark:border-neutral-800 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-white/5 hover:border-instagram-blue dark:hover:border-instagram-blue animate-scale-in" data-game-id="${game.id}">
                 <div class="relative aspect-square bg-gradient-to-br from-instagram-bgSecondary to-white dark:from-neutral-900 dark:to-neutral-950 flex items-center justify-center overflow-hidden">
-                    <img src="${game.image}" alt="${game.name}" loading="lazy" class="w-3/4 h-3/4 object-contain group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(game.name)}&background=0095F6&color=fff&size=200'"/>
+                    <img src="${game.image}" alt="${game.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(game.name)}&background=0095F6&color=fff&size=200'"/>
                     <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300">
                         <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
                     </div>
@@ -86,16 +86,16 @@ class DetailView {
     grid.innerHTML = game.products
       .map(
         (product) => `
-            <div class="product-card relative bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 p-4 flex flex-col items-center gap-2 hover:border-instagram-blue dark:hover:border-instagram-blue hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-white/5 transition-all duration-300 group animate-scale-in">
+            <div class="product-card relative bg-white dark:bg-neutral-800 rounded-2xl border border-instagram-border dark:border-neutral-800 p-4 flex flex-col items-center gap-2 hover:border-instagram-blue dark:hover:border-instagram-blue hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-white/5 transition-all duration-300 group animate-scale-in">
                 ${product.badge ? `<span class="absolute -top-2 right-2 px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${product.badge === 'CHEAPEST' ? 'bg-instagram-green text-white' : product.badge === 'POPULAIRE' ? 'bg-instagram-blue text-white' : product.badge === 'HOT' ? 'bg-instagram-yellow text-white' : 'bg-instagram-rose text-white'}">${product.badge}</span>` : ''}
                 <div class="w-16 h-16 rounded-full bg-gradient-to-br from-instagram-bgSecondary to-white dark:from-neutral-900 dark:to-neutral-950 flex items-center justify-center">
-                    <i data-lucide="gem" class="w-8 h-8 text-instagram-rose"></i>
+                    <i data-lucide="gem" class="w-8 h-8 text-instagram-blue"></i>
                 </div>
                 <div class="text-center w-full">
                     <p class="text-sm font-extrabold mb-0.5">${product.amount}</p>
                     <p class="text-lg font-black text-instagram-blue">${product.price.toLocaleString("fr-FR")} <span class="text-xs text-instagram-textSecondary dark:text-neutral-400 font-semibold">Ar</span></p>
                 </div>
-                <button class="add-to-cart-btn w-full py-2 rounded-xl bg-instagram-blue hover:bg-blue-600 text-white text-xs font-bold uppercase tracking-wider transition-colors" data-product-id="${product.id}">AJOUTER</button>
+                <button class="add-to-cart-btn w-full py-2 rounded-xl border bg-neutral-300 dark:bg-neutral-600 hover:bg-neutral-600 text-white text-xs font-bold uppercase tracking-wider transition-colors" data-product-id="${product.id}">AJOUTER</button>
             </div>
         `
       )
