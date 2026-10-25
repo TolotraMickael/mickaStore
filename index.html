@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0095F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MickaStore — Recharge de Jeux Mobiles</title>
+  <link rel="stylesheet" href="Css/Styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-wrap">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">
+          <span class="logo-bold">Micka</span><span class="logo-accent">Store</span>
+        </div>
+      </div>
+      <div class="admin-badge" id="admin-badge">
+        <span class="admin-dot"></span>
+        <span class="admin-text">ADMIN EN LIGNE</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="balance-btn balance-plus" id="btn-add-balance">
+        <span class="icon-plus">+</span>
+        <span id="balance-ar">0</span>
+        <span class="balance-unit">Ar</span>
+      </button>
+      <button class="balance-btn balance-diamonds" id="btn-diamonds">
+        <span class="icon-diamond">💎</span>
+        <span id="balance-diamonds">15</span>
+      </button>
+      <button class="icon-btn" id="btn-download" title="Télécharger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn cart-btn" id="btn-cart-header" title="Panier">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" id="cart-badge-header">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PAGE: ACCUEIL ==================== -->
+  <div class="page active" id="page-home">
+    <div class="page-content">
+      <div class="hero-section">
+        <h1 class="hero-title">JEUX POPULAIRES</h1>
+        <p class="hero-subtitle">Rechargez vos jeux préférés instantanément.</p>
+      </div>
+
+      <div class="category-tabs">
+        <button class="cat-tab active" data-cat="topup">
+          <span class="cat-icon">️</span>
+          <span class="cat-label">Top Up</span>
+          <span class="cat-count" id="topup-count">13</span>
+        </button>
+        <button class="cat-tab" data-cat="giftcards">
+          <span class="cat-icon"></span>
+          <span class="cat-label">Cartes Cadeaux</span>
+          <span class="cat-count" id="giftcard-count">6</span>
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Rechercher un jeu..." />
+      </div>
+
+      <div class="games-grid" id="games-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: DETAIL JEU ==================== -->
+  <div class="page" id="page-detail">
+    <div class="page-content">
+      <div class="back-btn" id="btn-back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+
+      <div class="game-banner" id="game-banner">
+        <div class="game-banner-overlay">
+          <div class="game-badge-official">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            RECHARGE OFFICIELLE
+          </div>
+          <h1 class="game-banner-title" id="detail-game-title">Free Fire</h1>
+          <p class="game-banner-desc" id="detail-game-desc">Livraison instantanée. Via UID uniquement.</p>
+        </div>
+      </div>
+
+      <div class="service-tabs" id="service-tabs">
+        <button class="service-tab active" data-service="recharge">
+          <span class="service-icon">️</span> Recharge
+        </button>
+        <button class="service-tab" data-service="abonnement">
+          <span class="service-icon">🏷️</span> Abonnement
+        </button>
+        <button class="service-tab" data-service="levelup">
+          <span class="service-icon">⭐</span> Level Up
+        </button>
+        <button class="service-tab" data-service="giftbp">
+          <span class="service-icon">🎁</span> GIFT BP
+        </button>
+      </div>
+
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: SUPPORT (CHAT) ==================== -->
+  <div class="page" id="page-support">
+    <div class="page-content">
+      <div class="chat-container" id="chat-container">
+        <div class="chat-header">
+          <div class="chat-avatar">
+            <div class="chat-bot-avatar">🤖</div>
+          </div>
+          <div class="chat-info">
+            <span class="chat-name">ASSISTANT</span>
+            <span class="chat-status">
+              <span class="status-dot"></span> En ligne
+            </span>
+          </div>
+          <div class="chat-actions">
+            <button class="chat-action-btn" title="Nouvelle conversation">📦</button>
+            <button class="chat-action-btn" title="Actualiser">🔄</button>
+            <button class="chat-action-btn" title="Supprimer">🗑️</button>
+            <button class="chat-action-btn" title="Plein écran">⛶</button>
+            <button class="chat-action-btn" id="btn-close-chat" title="Fermer">✕</button>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg ai-msg">
+            <div class="msg-bubble">
+              <p>👋 Bonjour ! Bienvenue sur <strong>MickaStore</strong> !</p>
+              <p>Comment puis-je vous aider aujourd'hui ?</p>
+              <span class="msg-time">Maintenant</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-quick-actions" id="chat-quick-actions">
+          <button class="quick-action-btn" data-action="recharge">
+            <span>️</span> Recharger
+          </button>
+          <button class="quick-action-btn" data-action="commande">
+            <span>✅</span> Continuer la commande
+          </button>
+        </div>
+        <div class="chat-input-area">
+          <button class="chat-attach-btn" title="Joindre un fichier">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
+          <input type="text" id="chat-input" placeholder="Écrivez au bot (ou tapez 'Agent')..." />
+          <button class="chat-send-btn" id="btn-send-chat" title="Envoyer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" data-page="home">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </div>
+      <span class="nav-label">Accueil</span>
+    </button>
+    <button class="nav-item" data-page="historique">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"/></svg>
+      </div>
+      <span class="nav-label">Historique</span>
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item" data-page="profil">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <span class="nav-label">Compte</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" data-page="theme">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </div>
+      <span class="nav-label">Thème</span>
+    </button>
+    <button class="nav-item" data-page="support">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <span class="nav-label">Support</span>
+      <span class="nav-badge">1</span>
+    </button>
+  </nav>
+
+  <!-- ==================== FLOATING TUTORIAL ==================== -->
+  <button class="floating-tutorial" id="btn-tutorial">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+  </button>
+
+  <!-- ==================== CART DRAWER ==================== -->
+  <div class="drawer-overlay" id="cart-overlay"></div>
+  <div class="drawer cart-drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">🛒 Panier de Commande</h3>
+      <button class="drawer-close" id="btn-close-cart">✕</button>
+    </div>
+    <div class="drawer-body" id="cart-items">
+      <div class="empty-cart"><p>Votre panier est vide</p></div>
+    </div>
+    <div class="drawer-footer">
+      <div class="cart-total-row">
+        <span>Montant total :</span>
+        <span class="cart-total-amount" id="cart-total">0 Ar</span>
+      </div>
+      <button class="btn-checkout" id="btn-checkout">Valider et payer</button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div class="toast" id="toast">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- ==================== MVC SCRIPTS ==================== -->
+  <script src="Script/Model.js"></script>
+  <script src="Script/Views.js"></script>
+  <script src="Script/Controllers.js"></script>
+  <script src="Script/app.js"></script>
+</body>
+</html>
