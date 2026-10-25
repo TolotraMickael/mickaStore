@@ -1,67 +1,307 @@
+// @ts-nocheck
+
 /**
- * ==========================================
- * MODEL — Couche données (Models.js)
- * ==========================================
- * Gère toutes les données : jeux, produits,
- * panier, commandes, utilisateur, balance.
- * Persistance via localStorage.
+ * MODEL - Gestion des données
  */
+const Storage = {
+  save() {
+    try {
+      localStorage.setItem("mickastore_user", JSON.stringify(UserModel));
+      localStorage.setItem("mickastore_cart", JSON.stringify(CartModel.items));
+      localStorage.setItem("mickastore_orders", JSON.stringify(OrderStoreModel.orders));
+    } catch (e) {
+      console.warn("Storage save failed", e);
+    }
+  },
+  load() {
+    try {
+      const user = localStorage.getItem("mickastore_user");
+      if (user) {
+        const parsed = JSON.parse(user);
+        UserModel.balanceAr = parsed.balanceAr || 0;
+        UserModel.diamonds = parsed.diamonds || 0;
+        UserModel.uids = parsed.uids || { freefire: "", pubg: "", mlbb: "" };
+        UserModel.nicknames = parsed.nicknames || { freefire: "", pubg: "", mlbb: "" };
+      }
+      const cart = localStorage.getItem("mickastore_cart");
+      if (cart) {
+        CartModel.items = JSON.parse(cart) || [];
+      }
+      const orders = localStorage.getItem("mickastore_orders");
+      if (orders) {
+        OrderStoreModel.orders = JSON.parse(orders) || [];
+      }
+    } catch (e) {
+      console.warn("Storage load failed", e);
+    }
+  },
+};
 
-// ─── GAME MODEL ───
-class Game {
-  constructor(id, name, image, description, currency, uidRequired) {
-    this.id = id;
-    this.name = name;
-    this.image = image;
-    this.description = description;
-    this.currency = currency;       // "Diamonds", "UC", "Gold"
-    this.uidRequired = uidRequired; // true/false
-    this.products = [];
-  }
+const GameModel = {
+  games: [],
+  currentGame: null,
+  currentService: "topup",
 
-  addProduct(product) {
-    this.products.push(product);
-  }
-}
+  init() {
+    this.games = [
+      {
+        id: "freefire",
+        name: "Free Fire",
+        image: "./images/games/freefire.png",
+        currency: "Diamonds",
+        type: "mobile",
+        description: "Rechargez vos diamants Free Fire instantanément avec votre UID.",
+        products: [
+          { id: "ff-100", gameId: "freefire", amount: "100 Diamonds", price: 5000, badge: "CHEAPEST" },
+          { id: "ff-210", gameId: "freefire", amount: "210 Diamonds", price: 10000 },
+          { id: "ff-530", gameId: "freefire", amount: "530 Diamonds", price: 25000, badge: "POPULAIRE" },
+          { id: "ff-1080", gameId: "freefire", amount: "1080 Diamonds", price: 50000, badge: "HOT" },
+        ],
+      },
+      {
+        id: "pubg",
+        name: "PUBG Mobile",
+        image: "./images/games/pubg.png",
+        currency: "UC",
+        type: "mobile",
+        description: "Achetez vos UC PUBG Mobile au meilleur prix instantanément.",
+        products: [
+          { id: "pubg-60", gameId: "pubg", amount: "60 UC", price: 6000 },
+          { id: "pubg-325", gameId: "pubg", amount: "325 UC", price: 30000, badge: "POPULAIRE" },
+          { id: "pubg-660", gameId: "pubg", amount: "660 UC", price: 60000, badge: "BEST" },
+        ],
+      },
+      {
+        id: "mlbb",
+        name: "Mobile Legends",
+        image: "./images/games/mlbb.png",
+        currency: "Diamonds",
+        type: "mobile",
+        description: "Recharge rapide de vos diamants Mobile Legends Bang Bang.",
+        products: [
+          { id: "mlbb-86", gameId: "mlbb", amount: "86 Diamonds", price: 9000 },
+          { id: "mlbb-172", gameId: "mlbb", amount: "172 Diamonds", price: 18000 },
+          { id: "mlbb-257", gameId: "mlbb", amount: "257 Diamonds", price: 25000, badge: "POPULAIRE" },
+          { id: "mlbb-706", gameId: "mlbb", amount: "706 Diamonds", price: 65000, badge: "HOT" },
+        ],
+      },
+    ];
+  },
 
-// ─── PRODUCT MODEL ───
-class Product {
-  constructor(id, gameId, amount, bonus, price, badge) {
-    this.id = id;
-    this.gameId = gameId;
-    this.amount = amount;           // ex: 110 Diamonds
-    this.bonus = bonus;             // ex: "100 + 10 BONUS"
-    this.price = price;             // en Ar
-    this.badge = badge || null;     // "CHEAPEST", "POPULAIRE", etc.
-  }
-}
+  getFilteredGames(query = "", filter = "all") {
+    let games = this.games;
+    if (filter !== "all") {
+      games = games.filter((g) => g.type === filter);
+    }
+    if (query) {
+      games = games.filter((g) =>
+        g.name.toLowerCase().includes(query.toLowerCase())
+      );
+    }
+    return games;
+  },
 
-// ─── ORDER MODEL ───
-class Order {
-  constructor(id, gameId, productName, productId, amount, price, uid, status, date) {
-    this.id = id;
-    this.gameId = gameId;
-    this.productName = productName;
-    this.productId = productId;
-    this.amount = amount;
-    this.price = price;
-    this.uid = uid;
-    this.status = status;           // "pending" | "completed" | "cancelled"
-    this.date = date || new Date().toISOString();
-  }
-}
+  setGame(gameId) {
+    this.currentGame = this.games.find((g) => g.id === gameId) || null;
+  },
 
-// ─── CART MODEL ───
-class Cart {
-  constructor() {
-    this.items = [];
-    this.load();
-  }
+  setService(service) {
+    this.currentService = service;
+  },
+};
 
-  addItem(product, uid) {
-    const existing = this.items.find(i => i.productId === product.id && i.uid === uid);
+const PlayerLookupModel = {
+  knownPlayers: {
+    freefire: {
+      "2858679068": "G2 KUROKO ⚡",
+      "12345678": "MICKA FF",
+    },
+    pubg: {
+      "5123456789": "PUBG SNIPER",
+    },
+    mlbb: {
+      "987654321": "MLBB LEGEND",
+    },
+  },
+  fallbackNames: ["SHADOW HUNTER", "DARK NINJA", "NOVA PREDATOR", "PHANTOM WOLF", "IRON FALCON", "NIGHT REAPER"],
+  getNickname(gameId, uid) {
+    const cleanUid = (uid || "").trim();
+    if (!cleanUid) return "";
+    const known = this.knownPlayers[gameId]?.[cleanUid];
+    if (known) return known;
+    let hash = 0;
+    for (let i = 0; i < cleanUid.length; i++) {
+      hash = (hash * 31 + cleanUid.charCodeAt(i)) >>> 0;
+    }
+    return `${this.fallbackNames[hash % this.fallbackNames.length]} ${cleanUid.slice(-3)}`;
+  },
+};
+
+const AuthModel = {
+  currentUser: null,
+  users: [],
+  init() {
+    try {
+      const users = localStorage.getItem("mickastore_users");
+      if (users) this.users = JSON.parse(users) || [];
+      const current = localStorage.getItem("mickastore_current_user");
+      if (current) this.currentUser = JSON.parse(current);
+    } catch (e) {
+      this.users = [];
+      this.currentUser = null;
+    }
+  },
+  saveUsers() {
+    try {
+      localStorage.setItem("mickastore_users", JSON.stringify(this.users));
+    } catch (e) {}
+  },
+  saveCurrent() {
+    try {
+      if (this.currentUser) {
+        localStorage.setItem("mickastore_current_user", JSON.stringify(this.currentUser));
+      } else {
+        localStorage.removeItem("mickastore_current_user");
+      }
+    } catch (e) {}
+  },
+  register({ name, email, password, provider = "local" }) {
+    email = (email || "").toLowerCase().trim();
+    if (!email) throw new Error("Email requis");
+    if (this.users.find((u) => u.email === email)) throw new Error("Cet email est déjà utilisé");
+    const user = {
+      id: "U-" + Date.now(),
+      name: name || email.split("@")[0],
+      email,
+      password: provider === "local" ? password : null,
+      provider,
+      avatar: "https://ui-avatars.com/api/?name=" + encodeURIComponent(name || email) + "&background=0095F6&color=fff",
+      createdAt: Date.now(),
+    };
+    this.users.push(user);
+    this.saveUsers();
+    this.login(user);
+    return user;
+  },
+  login(userOrCreds) {
+    if (userOrCreds && userOrCreds.email && !userOrCreds.password && userOrCreds.provider) {
+      this.currentUser = userOrCreds;
+    } else {
+      const email = (userOrCreds.email || "").toLowerCase().trim();
+      const user = this.users.find((u) => u.email === email && u.password === userOrCreds.password);
+      if (!user) throw new Error("Email ou mot de passe incorrect");
+      this.currentUser = user;
+    }
+    this.saveCurrent();
+    UserModel.applyUser(this.currentUser);
+    Storage.save();
+    return this.currentUser;
+  },
+  loginWithGoogle() {
+    const email = prompt("Entrez votre email Google");
+    if (!email) return null;
+    email = email.toLowerCase().trim();
+    let user = this.users.find((u) => u.email === email && u.provider === "google");
+    if (!user) {
+      const name = prompt("Nom affiché", email.split("@")[0]) || email.split("@")[0];
+      user = this.register({ name, email, provider: "google" });
+    } else {
+      this.login(user);
+    }
+    return user;
+  },
+  logout() {
+    this.currentUser = null;
+    this.saveCurrent();
+  },
+  deleteAccount() {
+    if (!this.currentUser) return;
+    const email = this.currentUser.email;
+    this.users = this.users.filter((u) => u.email !== email);
+    this.saveUsers();
+    this.currentUser = null;
+    this.saveCurrent();
+  },
+};
+
+const UserModel = {
+  balanceAr: 0,
+  diamonds: 15,
+  uids: { freefire: "12345678", pubg: "", mlbb: "" },
+  nicknames: { freefire: "", pubg: "", mlbb: "" },
+  name: "Tolotra Michaël",
+  email: "",
+  avatar: "",
+
+  applyUser(user) {
+    if (!user) return;
+    this.name = user.name || this.name;
+    this.email = user.email || this.email;
+    this.avatar = user.avatar || this.avatar;
+  },
+
+  getGameId(gameId) {
+    return this.uids[gameId] || "";
+  },
+
+  getGameld(gameId) {
+    return this.getGameId(gameId);
+  },
+
+  getGameNickname(gameId) {
+    return this.nicknames[gameId] || "";
+  },
+
+  setGameNickname(gameId, nickname) {
+    this.nicknames[gameId] = (nickname || "").trim();
+    Storage.save();
+  },
+
+  setGameId(gameId, uid) {
+    if (!this.uids[gameId]) this.uids[gameId] = "";
+    const nextUid = (uid || "").trim();
+    if (this.uids[gameId] !== nextUid) this.nicknames[gameId] = "";
+    this.uids[gameId] = nextUid;
+    Storage.save();
+  },
+
+  addBalance(amount) {
+    if (!amount || amount <= 0) return;
+    this.balanceAr += Number(amount);
+    Storage.save();
+  },
+
+  logout() {
+    this.balanceAr = 0;
+    this.diamonds = 0;
+    this.uids = { freefire: "", pubg: "", mlbb: "" };
+    this.nicknames = { freefire: "", pubg: "", mlbb: "" };
+    this.name = "Tolotra Michaël";
+    this.email = "";
+    this.avatar = "";
+    CartModel.clear();
+    OrderStoreModel.orders = [];
+    try {
+      localStorage.removeItem("mickastore_user");
+      localStorage.removeItem("mickastore_cart");
+      localStorage.removeItem("mickastore_orders");
+    } catch (e) {}
+  },
+};
+
+const CartModel = {
+  items: [],
+  get total() {
+    return this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  },
+  get count() {
+    return this.items.reduce((sum, item) => sum + item.quantity, 0);
+  },
+  addItem(product, uid, nickname = "") {
+    const existing = this.items.find((item) => item.productId === product.id && item.uid === uid);
     if (existing) {
       existing.quantity++;
+      if (nickname) existing.nickname = nickname;
     } else {
       this.items.push({
         productId: product.id,
@@ -69,301 +309,63 @@ class Cart {
         productName: product.amount,
         price: product.price,
         quantity: 1,
-        uid: uid
+        uid: uid,
+        nickname: nickname,
       });
     }
-    this.save();
-    return this.items.length;
-  }
-
+    Storage.save();
+  },
   removeItem(productId) {
-    this.items = this.items.filter(i => i.productId !== productId);
-    this.save();
-  }
+    this.items = this.items.filter((item) => item.productId !== productId);
+    Storage.save();
+  },
 
+  removeltem(productId) {
+    this.removeItem(productId);
+    Storage.save();
+  },
+  updateQuantity(productId, delta) {
+    const item = this.items.find((i) => i.productId === productId);
+    if (!item) return;
+    item.quantity += delta;
+    if (item.quantity <= 0) {
+      this.removeItem(productId);
+      return;
+    }
+    Storage.save();
+  },
   clear() {
     this.items = [];
-    this.save();
-  }
-
-  get total() {
-    return this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  }
-
-  get count() {
-    return this.items.reduce((sum, item) => sum + item.quantity, 0);
-  }
-
-  save() {
-    try {
-      localStorage.setItem('mickastore_cart', JSON.stringify(this.items));
-    } catch (e) { /* silent */ }
-  }
-
-  load() {
-    try {
-      const data = localStorage.getItem('mickastore_cart');
-      if (data) this.items = JSON.parse(data);
-    } catch (e) { /* silent */ }
-  }
-}
-
-// ─── USER MODEL ───
-class User {
-  constructor() {
-    this.name = '';
-    this.email = '';
-    this.balanceAr = 0;
-    this.diamonds = 15;
-    this.gameIds = {};              // { gameId: uid }
-    this.load();
-  }
-
-  login(name, email, password) {
-    this.name = name;
-    this.email = email;
-    this.save();
-  }
-
-  register(name, email, password) {
-    this.name = name;
-    this.email = email;
-    this.save();
-  }
-
-  logout() {
-    this.name = '';
-    this.email = '';
-    this.balanceAr = 0;
-    this.diamonds = 15;
-    this.gameIds = {};
-    this.save();
-  }
-
-  addBalance(amount) {
-    this.balanceAr += amount;
-    this.save();
-  }
-
-  setGameId(gameId, uid) {
-    this.gameIds[gameId] = uid;
-    this.save();
-  }
-
-  getGameId(gameId) {
-    return this.gameIds[gameId] || '';
-  }
-
-  save() {
-    try {
-      localStorage.setItem('mickastore_user', JSON.stringify({
-        name: this.name,
-        email: this.email,
-        balanceAr: this.balanceAr,
-        diamonds: this.diamonds,
-        gameIds: this.gameIds
-      }));
-    } catch (e) { /* silent */ }
-  }
-
-  load() {
-    try {
-      const data = localStorage.getItem('mickastore_user');
-      if (data) {
-        const parsed = JSON.parse(data);
-        this.name = parsed.name || '';
-        this.email = parsed.email || '';
-        this.balanceAr = parsed.balanceAr || 0;
-        this.diamonds = parsed.diamonds || 15;
-        this.gameIds = parsed.gameIds || {};
-      }
-    } catch (e) { /* silent */ }
-  }
-}
-
-// ─── ORDER STORE ───
-class OrderStore {
-  constructor() {
-    this.orders = [];
-    this.load();
-  }
-
-  addOrder(order) {
-    this.orders.unshift(order);
-    this.save();
-  }
-
-  getOrders(filter) {
-    if (filter === 'all') return this.orders;
-    return this.orders.filter(o => o.status === filter);
-  }
-
-  save() {
-    try {
-      localStorage.setItem('mickastore_orders', JSON.stringify(this.orders));
-    } catch (e) { /* silent */ }
-  }
-
-  load() {
-    try {
-      const data = localStorage.getItem('mickastore_orders');
-      if (data) this.orders = JSON.parse(data);
-    } catch (e) { /* silent */ }
-  }
-}
-
-// ─── DATA INITIALIZER ───
-class DataInitializer {
-  static init() {
-    const games = [
-      // Free Fire
-      new Game('freefire', 'Free Fire', 'https://cdn-icons-png.flaticon.com/512/3670/3670394.png', 'Livraison instantanée. Via UID uniquement.', 'Diamonds', true),
-      // PUBG Mobile
-      new Game('pubg', 'PUBG Mobile', 'https://cdn-icons-png.flaticon.com/512/4612/4612460.png', 'Recharge UC instantanée. Via ID joueur.', 'UC', true),
-      // Mobile Legends
-      new Game('ml', 'Mobile Legends', 'https://cdn-icons-png.flaticon.com/512/5902/5902565.png', 'Recharge de diamants MLBB.', 'Diamonds', true),
-      // Blood Strike
-      new Game('bloodstrike', 'Blood Strike', 'https://cdn-icons-png.flaticon.com/512/7693/7693951.png', 'Recharge instantanée Blood Strike.', 'Gold', true),
-      // Genshin Impact
-      new Game('genshin', 'Genshin Impact', 'https://cdn-icons-png.flaticon.com/512/4712/4712345.png', 'Recharge de Genesis Crystals.', 'Crystals', true),
-      // Valorant
-      new Game('valorant', 'Valorant', 'https://cdn-icons-png.flaticon.com/512/7491/7491543.png', 'Recharge de VP (Valorant Points).', 'VP', true),
-      // Call of Duty Mobile
-      new Game('codm', 'COD Mobile', 'https://cdn-icons-png.flaticon.com/512/5503/5503731.png', 'Recharge de CP (COD Points).', 'CP', true),
-      // Arena of Valor
-      new Game('aov', 'Arena of Valor', 'https://cdn-icons-png.flaticon.com/512/6164/6164641.png', 'Recharge de gemmes AoV.', 'Gems', true),
-      // Roblox
-      new Game('roblox', 'Roblox', 'https://cdn-icons-png.flaticon.com/512/3670/3670652.png', 'Recharge de Robux.', 'Robux', true),
-      // Fortnite
-      new Game('fortnite', 'Fortnite', 'https://cdn-icons-png.flaticon.com/512/3670/3670617.png', 'Recharge de V-Bucks.', 'V-Bucks', true),
-      // Clash Royale
-      new Game('cr', 'Clash Royale', 'https://cdn-icons-png.flaticon.com/512/3670/3670588.png', 'Recharge de gemmes CR.', 'Gems', true),
-      // Minecraft
-      new Game('minecraft', 'Minecraft', 'https://cdn-icons-png.flaticon.com/512/3670/3670534.png', 'Recharge de Minecraft Coins.', 'Coins', true),
-      // Honor of Kings
-      new Game('hok', 'Honor of Kings', 'https://cdn-icons-png.flaticon.com/512/3670/3670478.png', 'Recharge de points HoK.', 'Points', true),
-    ];
-
-    // Products for Free Fire
-    const ffProducts = [
-      new Product('ff1', 'freefire', '110 Diamonds', '100 + 10 BONUS', 4532, 'CHEAPEST'),
-      new Product('ff2', 'freefire', '231 Diamonds', '210 + 21 BONUS', 9064, null),
-      new Product('ff3', 'freefire', '341 Diamonds', '310 + 31 BONUS', 13596, null),
-      new Product('ff4', 'freefire', '462 Diamonds', '420 + 42 BONUS', 17922, null),
-      new Product('ff5', 'freefire', '725 Diamonds', '660 + 65 BONUS', 27088, 'POPULAIRE'),
-      new Product('ff6', 'freefire', '1440 Diamonds', '1320 + 120 BONUS', 48400, null),
-      new Product('ff7', 'freefire', 'Monthly Pass', '7 jours BP', 22500, null),
-      new Product('ff8', 'freefire', 'Weekly Pass', '7 jours BP', 7500, null),
-      new Product('ff9', 'freefire', 'Elite Pass', '30 jours BP', 45000, 'HOT'),
-      new Product('ff10', 'freefire', 'BP 5000', 'Gift BP', 15000, null),
-      new Product('ff11', 'freefire', 'BP 10000', 'Gift BP x2', 28000, null),
-      new Product('ff12', 'freefire', 'BP 20000', 'Gift BP x4', 52000, null),
-      new Product('ff13', 'freefire', 'BP 50000', 'Gift BP x10', 120000, 'BEST'),
-    ];
-    ffProducts.forEach(p => games[0].addProduct(p));
-
-    // Products for PUBG Mobile
-    const pubgProducts = [
-      new Product('p1', 'pubg', '60 UC', '60 UC', 3500, 'CHEAPEST'),
-      new Product('p2', 'pubg', '325 UC', '300 + 25 BONUS', 17500, null),
-      new Product('p3', 'pubg', '660 UC', '600 + 60 BONUS', 32000, null),
-      new Product('p4', 'pubg', '1800 UC', '1600 + 200 BONUS', 80000, 'POPULAIRE'),
-      new Product('p5', 'pubg', '3850 UC', '3500 + 350 BONUS', 165000, null),
-      new Product('p6', 'pubg', 'Monthly Pass', '7 jours', 12000, null),
-      new Product('p7', 'pubg', 'Weekly Pass', '7 jours', 4500, null),
-      new Product('p8', 'pubg', 'BP 500', 'Gift BP', 8000, null),
-      new Product('p9', 'pubg', 'BP 1000', 'Gift BP x2', 15000, null),
-      new Product('p10', 'pubg', 'BP 2500', 'Gift BP x5', 35000, null),
-      new Product('p11', 'pubg', 'BP 5000', 'Gift BP x10', 65000, null),
-      new Product('p12', 'pubg', 'BP 10000', 'Gift BP x20', 120000, 'BEST'),
-      new Product('p13', 'pubg', 'BP 25000', 'Gift BP x50', 280000, null),
-    ];
-    pubgProducts.forEach(p => games[1].addProduct(p));
-
-    // Products for Mobile Legends
-    const mlProducts = [
-      new Product('ml1', 'ml', '86 Diamonds', '86 Diamonds', 5000, 'CHEAPEST'),
-      new Product('ml2', 'ml', '172 Diamonds', '172 Diamonds', 10000, null),
-      new Product('ml3', 'ml', '356 Diamonds', '356 Diamonds', 20000, null),
-      new Product('ml4', 'ml', '514 Diamonds', '514 Diamonds', 30000, 'POPULAIRE'),
-      new Product('ml5', 'ml', '706 Diamonds', '706 Diamonds', 40000, null),
-      new Product('ml6', 'ml', '1044 Diamonds', '1044 Diamonds', 60000, null),
-      new Product('ml7', 'ml', 'Weekly Pass', '7 jours', 8000, null),
-      new Product('ml8', 'ml', 'Monthly Pass', '30 jours', 25000, null),
-      new Product('ml9', 'ml', 'BP 100', 'Gift BP', 5000, null),
-      new Product('ml10', 'ml', 'BP 500', 'Gift BP x5', 20000, null),
-      new Product('ml11', 'ml', 'BP 1000', 'Gift BP x10', 38000, null),
-      new Product('ml12', 'ml', 'BP 2500', 'Gift BP x25', 90000, null),
-      new Product('ml13', 'ml', 'BP 5000', 'Gift BP x50', 170000, 'BEST'),
-    ];
-    mlProducts.forEach(p => games[2].addProduct(p));
-
-    // Generic products for remaining games
-    const genericProducts = [
-      new Product('g1', null, '100 Units', '100 Units', 5000, 'CHEAPEST'),
-      new Product('g2', null, '500 Units', '500 Units', 20000, null),
-      new Product('g3', null, '1000 Units', '1000 Units', 38000, 'POPULAIRE'),
-      new Product('g4', null, '2500 Units', '2500 Units', 85000, null),
-      new Product('g5', null, '5000 Units', '5000 Units', 160000, null),
-      new Product('g6', null, 'Weekly Pass', '7 jours', 8000, null),
-      new Product('g7', null, 'Monthly Pass', '30 jours', 25000, null),
-      new Product('g8', null, 'BP 100', 'Gift BP', 5000, null),
-      new Product('g9', null, 'BP 500', 'Gift BP x5', 20000, null),
-      new Product('g10', null, 'BP 1000', 'Gift BP x10', 38000, null),
-      new Product('g11', null, 'BP 2500', 'Gift BP x25', 90000, null),
-      new Product('g12', null, 'BP 5000', 'Gift BP x50', 170000, null),
-      new Product('g13', null, 'BP 10000', 'Gift BP x100', 320000, 'BEST'),
-    ];
-
-    for (let i = 3; i < games.length; i++) {
-      genericProducts.forEach(p => {
-        const pid = p.id + '_' + i;
-        const product = new Product(pid, games[i].id, p.amount, p.bonus, p.price, p.badge);
-        games[i].addProduct(product);
-      });
-    }
-
-    return games;
-  }
-}
-
-// ─── GLOBAL INSTANCES ───
-const GameModel = {
-  games: [],
-  currentGame: null,
-  currentService: 'recharge',
-
-  init() {
-    this.games = DataInitializer.init();
+    Storage.save();
   },
-
-  getGame(id) {
-    return this.games.find(g => g.id === id);
-  },
-
-  getFilteredGames(query) {
-    if (!query || query.trim() === '') return this.games;
-    const q = query.toLowerCase().trim();
-    return this.games.filter(g => g.name.toLowerCase().includes(q));
-  },
-
-  setGame(gameId) {
-    this.currentGame = this.getGame(gameId);
-  },
-
-  setService(service) {
-    this.currentService = service;
-  },
-
-  getProductsForService() {
-    if (!this.currentGame) return [];
-    if (this.currentService === 'recharge') {
-      return this.currentGame.products.filter(p => p.amount.includes('Diamonds') || p.amount.includes('UC') || p.amount.includes('Gold') || p.amount.includes('Crystals') || p.amount.includes('VP') || p.amount.includes('CP') || p.amount.includes('Gems') || p.amount.includes('Robux') || p.amount.includes('V-Bucks') || p.amount.includes('Coins') || p.amount.includes('Points'));
-    }
-    return this.currentGame.products.filter(p => !p.amount.includes('Diamonds') && !p.amount.includes('UC') && !p.amount.includes('Gold') && !p.amount.includes('Crystals') && !p.amount.includes('VP') && !p.amount.includes('CP') && !p.amount.includes('Gems') && !p.amount.includes('Robux') && !p.amount.includes('V-Bucks') && !p.amount.includes('Coins') && !p.amount.includes('Points'));
-  }
 };
 
-const CartModel = new Cart();
-const UserModel = new User();
-const OrderStoreModel = new OrderStore();
+class Order {
+  constructor(id, gameId, productName, productId, quantity, total, uid, status) {
+    this.id = id;
+    this.gameId = gameId;
+    this.productName = productName;
+    this.productId = productId;
+    this.quantity = quantity;
+    this.total = total;
+    this.uid = uid;
+    this.status = status;
+  }
+}
+
+const OrderStoreModel = {
+  orders: [],
+  addOrder(order) {
+    this.orders.unshift(order);
+    Storage.save();
+  },
+  updateStatus(orderId, status) {
+    const order = this.orders.find((o) => o.id === orderId);
+    if (order) {
+      order.status = status;
+      Storage.save();
+    }
+  },
+};
+
+console.log("Model loaded");

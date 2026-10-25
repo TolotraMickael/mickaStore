@@ -1,20 +1,20 @@
 /**
- * ==========================================
- * STYLES — Palette Instagram (styles.css)
- * ==========================================
- * Couleurs Instagram :
- *   #FFFFFF  — Fond blanc
- *   #262626  — Texte principal
- *   #8E8E8E  — Texte secondaire
- *   #DFDFDF  — Bordures
- *   #0095F6  — Bleu Instagram (primary)
- *   #E1306C  — Rose Instagram
- *   #833AB4  — Violet Instagram
- *   #F7F7F7  — Fond gris clair
- *   #34C759  — Vert succès
- *   #FF9500  — Orange alerte
- *   #FF3B30  — Rouge erreur
- */
+* ==========================================
+* STYLES — Palette Instagram (styles.css)
+* ==========================================
+* Couleurs Instagram :
+*   #FFFFFF  — Fond blanc
+*   #262626  — Texte principal
+*   #8E8E8E  — Texte secondaire
+*   #DFDFDF  — Bordures
+*   #0095F6 — Bleu Instagram (primary)
+*   #E1306C  — Rose Instagram
+*   #833AB4  — Violet Instagram
+*   #F7F7F7  — Fond gris clair
+*   #34C759  — Vert succès
+*   #FF9500  — Orange alerte
+*   #FF3B30  — Rouge erreur
+*/
 
 /* ─── RESET & BASE ─── */
 * {
@@ -30,8 +30,14 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #FFFFFF;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background-color: #ffffff;
   color: #262626;
   line-height: 1.5;
   min-height: 100vh;
@@ -44,8 +50,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #FFFFFF;
-  border-bottom: 1px solid #DFDFDF;
+  background: #ffffff;
+  border-bottom: 1px solid #dfdfdf;
   padding: 10px 16px;
   display: flex;
   justify-content: space-between;
@@ -79,7 +85,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(45deg, #833AB4, #E1306C, #F77737);
+  background: linear-gradient(45deg, #833ab4, #e1306c, #f77737);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,7 +107,7 @@ body {
 }
 
 .logo-accent {
-  background: linear-gradient(45deg, #833AB4, #E1306C, #F77737);
+  background: linear-gradient(45deg, #833ab4, #e1306c, #f77737);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -113,7 +119,7 @@ body {
   align-items: center;
   gap: 4px;
   font-size: 9px;
-  color: #34C759;
+  color: #34c759;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -123,13 +129,18 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #34C759;
+  background: #34c759;
   animation: pulse-dot 2s infinite;
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 /* Balance buttons */
@@ -139,8 +150,8 @@ body {
   gap: 4px;
   padding: 6px 12px;
   border-radius: 20px;
-  border: 1px solid #DFDFDF;
-  background: #F7F7F7;
+  border: 1px solid #dfdfdf;
+  background: #f7f7f7;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -149,29 +160,29 @@ body {
 }
 
 .balance-btn:hover {
-  border-color: #0095F6;
-  background: #EBF5FF;
+  border-color: #0095f6;
+  background: #ebf5ff;
 }
 
 .balance-plus {
-  color: #0095F6;
+  color: #0095f6;
 }
 
 .balance-plus .icon-plus {
-  color: #0095F6;
+  color: #0095f6;
   font-size: 16px;
   font-weight: 300;
 }
 
 .balance-diamonds {
-  color: #E1306C;
+  color: #e1306c;
   border-color: rgba(225, 48, 108, 0.2);
   background: rgba(225, 48, 108, 0.05);
 }
 
 .balance-unit {
   font-size: 10px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-weight: 500;
 }
 
@@ -192,14 +203,14 @@ body {
 }
 
 .icon-btn:hover {
-  background: #F7F7F7;
+  background: #f7f7f7;
 }
 
 .cart-btn .cart-badge {
   position: absolute;
   top: -2px;
   right: -2px;
-  background: #E1306C;
+  background: #e1306c;
   color: white;
   font-size: 9px;
   font-weight: 800;
@@ -243,7 +254,7 @@ body {
 
 .hero-subtitle {
   font-size: 14px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-weight: 400;
 }
 
@@ -252,7 +263,7 @@ body {
   display: flex;
   gap: 8px;
   margin-bottom: 16px;
-  background: #F7F7F7;
+  background: #f7f7f7;
   padding: 4px;
   border-radius: 12px;
 }
@@ -267,7 +278,7 @@ body {
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -275,14 +286,14 @@ body {
 }
 
 .cat-tab.active {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #262626;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .cat-count {
-  background: #F7F7F7;
-  color: #8E8E8E;
+  background: #f7f7f7;
+  color: #8e8e8e;
   font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
@@ -290,8 +301,8 @@ body {
 }
 
 .cat-tab.active .cat-count {
-  background: #E8F4FD;
-  color: #0095F6;
+  background: #e8f4fd;
+  color: #0095f6;
 }
 
 /* ─── SEARCH BAR ─── */
@@ -299,7 +310,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #F7F7F7;
+  background: #f7f7f7;
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 20px;
@@ -308,13 +319,13 @@ body {
 }
 
 .search-bar:focus-within {
-  background: #FFFFFF;
-  border-color: #0095F6;
+  background: #ffffff;
+  border-color: #0095f6;
   box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.1);
 }
 
 .search-icon {
-  color: #8E8E8E;
+  color: #8e8e8e;
   flex-shrink: 0;
 }
 
@@ -329,7 +340,7 @@ body {
 }
 
 .search-bar input::placeholder {
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 /* ─── GAMES GRID ─── */
@@ -353,10 +364,10 @@ body {
 
 /* Game Card */
 .game-card {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -365,7 +376,7 @@ body {
 .game-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: #0095F6;
+  border-color: #0095f6;
 }
 
 .game-card:active {
@@ -376,7 +387,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  background: #F7F7F7;
+  background: #f7f7f7;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -397,7 +408,7 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #833AB4, #E1306C);
+  background: linear-gradient(135deg, #833ab4, #e1306c);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -430,7 +441,7 @@ body {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 .game-card-currency {
@@ -442,8 +453,8 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid #DFDFDF;
-  background: #FFFFFF;
+  border: 1px solid #dfdfdf;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -454,8 +465,8 @@ body {
 }
 
 .back-btn:hover {
-  background: #F7F7F7;
-  border-color: #8E8E8E;
+  background: #f7f7f7;
+  border-color: #8e8e8e;
 }
 
 /* Game Banner */
@@ -482,7 +493,7 @@ body {
   align-items: center;
   gap: 6px;
   background: rgba(0, 149, 246, 0.2);
-  color: #0095F6;
+  color: #0095f6;
   font-size: 10px;
   font-weight: 800;
   padding: 4px 10px;
@@ -495,7 +506,7 @@ body {
 .game-banner-title {
   font-size: 28px;
   font-weight: 900;
-  color: #FFFFFF;
+  color: #ffffff;
   margin-bottom: 4px;
 }
 
@@ -517,9 +528,9 @@ body {
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   border-radius: 24px;
-  background: #FFFFFF;
+  background: #ffffff;
   color: #262626;
   font-weight: 600;
   font-size: 13px;
@@ -528,15 +539,15 @@ body {
 }
 
 .service-tab.active {
-  background: #0095F6;
-  color: #FFFFFF;
-  border-color: #0095F6;
+  background: #0095f6;
+  color: #ffffff;
+  border-color: #0095f6;
   box-shadow: 0 2px 8px rgba(0, 149, 246, 0.3);
 }
 
 .service-tab:hover:not(.active) {
-  border-color: #0095F6;
-  color: #0095F6;
+  border-color: #0095f6;
+  color: #0095f6;
 }
 
 .service-icon {
@@ -564,8 +575,8 @@ body {
 
 /* Product Card */
 .product-card {
-  background: #FFFFFF;
-  border: 1px solid #DFDFDF;
+  background: #ffffff;
+  border: 1px solid #dfdfdf;
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -578,7 +589,7 @@ body {
 }
 
 .product-card:hover {
-  border-color: #0095F6;
+  border-color: #0095f6;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
@@ -595,22 +606,22 @@ body {
 }
 
 .product-badge.CHEAPEST {
-  background: #34C759;
+  background: #34c759;
   color: white;
 }
 
 .product-badge.POPULAIRE {
-  background: #0095F6;
+  background: #0095f6;
   color: white;
 }
 
 .product-badge.HOT {
-  background: #FF9500;
+  background: #ff9500;
   color: white;
 }
 
 .product-badge.BEST {
-  background: #E1306C;
+  background: #e1306c;
   color: white;
 }
 
@@ -618,7 +629,7 @@ body {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #F7F7F7;
+  background: #f7f7f7;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -642,7 +653,7 @@ body {
 
 .product-bonus {
   font-size: 11px;
-  color: #34C759;
+  color: #34c759;
   font-weight: 600;
   margin-bottom: 6px;
 }
@@ -650,12 +661,12 @@ body {
 .product-price {
   font-size: 16px;
   font-weight: 900;
-  color: #0095F6;
+  color: #0095f6;
 }
 
 .price-unit {
   font-size: 10px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-weight: 600;
 }
 
@@ -664,7 +675,7 @@ body {
   padding: 10px;
   border: none;
   border-radius: 10px;
-  background: #0095F6;
+  background: #0095f6;
   color: white;
   font-weight: 700;
   font-size: 12px;
@@ -675,7 +686,7 @@ body {
 }
 
 .add-to-cart-btn:hover {
-  background: #0077E6;
+  background: #0077e6;
   transform: scale(1.02);
 }
 
@@ -695,7 +706,7 @@ body {
 }
 
 .wallet-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -50%;
   right: -30%;
@@ -706,7 +717,7 @@ body {
 }
 
 .wallet-card::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -40%;
   left: -20%;
@@ -770,7 +781,7 @@ body {
   align-items: center;
   gap: 4px;
   background: rgba(52, 199, 89, 0.2);
-  color: #34C759;
+  color: #34c759;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 10px;
@@ -782,7 +793,7 @@ body {
   align-items: center;
   gap: 4px;
   background: rgba(225, 48, 108, 0.2);
-  color: #E1306C;
+  color: #e1306c;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 10px;
@@ -824,12 +835,12 @@ body {
 }
 
 .wallet-action-btn.primary {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #262626;
 }
 
 .wallet-action-btn.primary:hover {
-  background: #F7F7F7;
+  background: #f7f7f7;
   transform: translateY(-1px);
 }
 
@@ -863,7 +874,7 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #833AB4, #E1306C);
+  background: linear-gradient(135deg, #833ab4, #e1306c);
   color: white;
   display: flex;
   align-items: center;
@@ -886,8 +897,8 @@ body {
 }
 
 .wallet-game-card {
-  background: #F7F7F7;
-  border: 2px solid #DFDFDF;
+  background: #f7f7f7;
+  border: 2px solid #dfdfdf;
   border-radius: 16px;
   padding: 16px;
   display: flex;
@@ -899,8 +910,8 @@ body {
 }
 
 .wallet-game-card:hover {
-  border-color: #0095F6;
-  background: #EBF5FF;
+  border-color: #0095f6;
+  background: #ebf5ff;
 }
 
 .wallet-game-card img {
@@ -928,8 +939,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F7F7F7;
-  border: 1px solid #DFDFDF;
+  background: #f7f7f7;
+  border: 1px solid #dfdfdf;
   border-radius: 12px;
   padding: 12px;
 }
@@ -956,7 +967,7 @@ body {
 
 .id-game-currency {
   font-size: 11px;
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 .id-value {
@@ -966,7 +977,7 @@ body {
 .id-label {
   display: block;
   font-size: 10px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   text-transform: uppercase;
   font-weight: 600;
 }
@@ -975,22 +986,22 @@ body {
   display: block;
   font-size: 14px;
   font-weight: 800;
-  color: #0095F6;
+  color: #0095f6;
   font-family: monospace;
 }
 
 .empty-ids {
   text-align: center;
   padding: 20px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-size: 13px;
 }
 
 /* ─── MENU LIST ─── */
 .menu-list {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   overflow: hidden;
 }
 
@@ -1001,7 +1012,7 @@ body {
   padding: 14px 16px;
   cursor: pointer;
   transition: background 0.15s;
-  border-bottom: 1px solid #F7F7F7;
+  border-bottom: 1px solid #f7f7f7;
 }
 
 .menu-item:last-child {
@@ -1009,7 +1020,7 @@ body {
 }
 
 .menu-item:hover {
-  background: #F7F7F7;
+  background: #f7f7f7;
 }
 
 .menu-icon {
@@ -1026,12 +1037,12 @@ body {
 }
 
 .logout-text {
-  color: #FF3B30 !important;
+  color: #ff3b30 !important;
   font-weight: 700 !important;
 }
 
 .menu-item svg {
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 /* ─── HISTORY PAGE ─── */
@@ -1048,7 +1059,7 @@ body {
 
 .page-subtitle {
   font-size: 14px;
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 /* History Filters */
@@ -1068,9 +1079,9 @@ body {
 .filter-tab {
   padding: 8px 16px;
   border-radius: 20px;
-  border: 1px solid #DFDFDF;
-  background: #FFFFFF;
-  color: #8E8E8E;
+  border: 1px solid #dfdfdf;
+  background: #ffffff;
+  color: #8e8e8e;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
@@ -1080,7 +1091,7 @@ body {
 
 .filter-tab.active {
   background: #262626;
-  color: #FFFFFF;
+  color: #ffffff;
   border-color: #262626;
 }
 
@@ -1097,8 +1108,8 @@ body {
 }
 
 .order-card {
-  background: #FFFFFF;
-  border: 1px solid #DFDFDF;
+  background: #ffffff;
+  border: 1px solid #dfdfdf;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -1109,7 +1120,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid #F7F7F7;
+  border-bottom: 1px solid #f7f7f7;
 }
 
 .order-game-info {
@@ -1135,7 +1146,7 @@ body {
 .order-product {
   display: block;
   font-size: 12px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   margin-top: 2px;
 }
 
@@ -1160,7 +1171,7 @@ body {
 }
 
 .order-detail-row span:first-child {
-  color: #8E8E8E;
+  color: #8e8e8e;
 }
 
 .order-price {
@@ -1170,7 +1181,7 @@ body {
 
 .order-uid {
   font-weight: 700;
-  color: #0095F6;
+  color: #0095f6;
   font-family: monospace;
 }
 
@@ -1179,9 +1190,9 @@ body {
   display: flex;
   flex-direction: column;
   height: calc(100vh - 140px);
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 20px;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   overflow: hidden;
 }
 
@@ -1190,15 +1201,15 @@ body {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid #DFDFDF;
-  background: #FFFFFF;
+  border-bottom: 1px solid #dfdfdf;
+  background: #ffffff;
 }
 
 .chat-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #833AB4, #E1306C);
+  background: linear-gradient(135deg, #833ab4, #e1306c);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1224,7 +1235,7 @@ body {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #34C759;
+  color: #34c759;
   font-weight: 600;
 }
 
@@ -1232,7 +1243,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #34C759;
+  background: #34c759;
 }
 
 .chat-actions {
@@ -1245,7 +1256,7 @@ body {
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #F7F7F7;
+  background: #f7f7f7;
   cursor: pointer;
   font-size: 14px;
   display: flex;
@@ -1255,7 +1266,7 @@ body {
 }
 
 .chat-action-btn:hover {
-  background: #E8E8E8;
+  background: #e8e8e8;
 }
 
 /* Chat Messages */
@@ -1266,7 +1277,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #F7F7F7;
+  background: #f7f7f7;
 }
 
 .chat-msg {
@@ -1289,15 +1300,15 @@ body {
 }
 
 .ai-msg .msg-bubble {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #262626;
   border-bottom-left-radius: 4px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .user-msg .user-bubble {
-  background: #0095F6;
-  color: #FFFFFF;
+  background: #0095f6;
+  color: #ffffff;
   border-bottom-right-radius: 4px;
 }
 
@@ -1312,7 +1323,7 @@ body {
 .msg-time {
   display: block;
   font-size: 10px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   text-align: right;
   margin-top: 6px;
 }
@@ -1326,8 +1337,8 @@ body {
   display: flex;
   gap: 8px;
   padding: 10px 16px;
-  background: #FFFFFF;
-  border-top: 1px solid #F7F7F7;
+  background: #ffffff;
+  border-top: 1px solid #f7f7f7;
   overflow-x: auto;
 }
 
@@ -1337,9 +1348,9 @@ body {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 20px;
-  border: 1px solid #0095F6;
-  background: #EBF5FF;
-  color: #0095F6;
+  border: 1px solid #0095f6;
+  background: #ebf5ff;
+  color: #0095f6;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -1348,7 +1359,7 @@ body {
 }
 
 .quick-action-btn:hover {
-  background: #0095F6;
+  background: #0095f6;
   color: white;
 }
 
@@ -1358,8 +1369,8 @@ body {
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-top: 1px solid #DFDFDF;
-  background: #FFFFFF;
+  border-top: 1px solid #dfdfdf;
+  background: #ffffff;
 }
 
 .chat-attach-btn {
@@ -1368,7 +1379,7 @@ body {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #8E8E8E;
+  color: #8e8e8e;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1377,15 +1388,15 @@ body {
 }
 
 .chat-attach-btn:hover {
-  color: #0095F6;
+  color: #0095f6;
 }
 
 .chat-input-area input {
   flex: 1;
   padding: 10px 14px;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
   border-radius: 20px;
-  background: #F7F7F7;
+  background: #f7f7f7;
   font-size: 14px;
   color: #262626;
   outline: none;
@@ -1394,8 +1405,8 @@ body {
 }
 
 .chat-input-area input:focus {
-  border-color: #0095F6;
-  background: #FFFFFF;
+  border-color: #0095f6;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.1);
 }
 
@@ -1404,7 +1415,7 @@ body {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: #0095F6;
+  background: #0095f6;
   color: white;
   display: flex;
   align-items: center;
@@ -1414,7 +1425,7 @@ body {
 }
 
 .chat-send-btn:hover {
-  background: #0077E6;
+  background: #0077e6;
   transform: scale(1.05);
 }
 
@@ -1425,8 +1436,8 @@ body {
   left: 0;
   right: 0;
   z-index: 90;
-  background: #FFFFFF;
-  border-top: 1px solid #DFDFDF;
+  background: #ffffff;
+  border-top: 1px solid #dfdfdf;
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -1444,7 +1455,7 @@ body {
   background: transparent;
   cursor: pointer;
   position: relative;
-  color: #8E8E8E;
+  color: #8e8e8e;
   transition: color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1476,7 +1487,7 @@ body {
   position: absolute;
   top: 0;
   right: 6px;
-  background: #E1306C;
+  background: #e1306c;
   color: white;
   font-size: 9px;
   font-weight: 800;
@@ -1496,7 +1507,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #34C759;
+  background: #34c759;
 }
 
 /* ─── DRAWER (CART) ─── */
@@ -1523,7 +1534,7 @@ body {
   height: 100%;
   width: 100%;
   max-width: 360px;
-  background: #FFFFFF;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   transition: right 0.3s ease;
@@ -1539,7 +1550,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 1px solid #DFDFDF;
+  border-bottom: 1px solid #dfdfdf;
 }
 
 .drawer-title {
@@ -1552,8 +1563,8 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #DFDFDF;
-  background: #F7F7F7;
+  border: 1px solid #dfdfdf;
+  background: #f7f7f7;
   cursor: pointer;
   font-size: 14px;
   display: flex;
@@ -1563,7 +1574,7 @@ body {
 }
 
 .drawer-close:hover {
-  background: #E8E8E8;
+  background: #e8e8e8;
 }
 
 .drawer-body {
@@ -1574,7 +1585,7 @@ body {
 
 .drawer-footer {
   padding: 16px 20px;
-  border-top: 1px solid #DFDFDF;
+  border-top: 1px solid #dfdfdf;
 }
 
 .cart-total-row {
@@ -1589,7 +1600,7 @@ body {
 .cart-total-amount {
   font-size: 18px;
   font-weight: 900;
-  color: #0095F6;
+  color: #0095f6;
 }
 
 .btn-checkout {
@@ -1597,7 +1608,7 @@ body {
   padding: 14px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, #833AB4, #E1306C);
+  background: linear-gradient(135deg, #833ab4, #e1306c);
   color: white;
   font-weight: 800;
   font-size: 15px;
@@ -1621,11 +1632,11 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F7F7F7;
+  background: #f7f7f7;
   border-radius: 12px;
   padding: 12px;
   margin-bottom: 8px;
-  border: 1px solid #DFDFDF;
+  border: 1px solid #dfdfdf;
 }
 
 .cart-item-left {
@@ -1651,14 +1662,14 @@ body {
 .cart-item-uid {
   display: block;
   font-size: 11px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-family: monospace;
 }
 
 .cart-item-qty {
   display: block;
   font-size: 11px;
-  color: #0095F6;
+  color: #0095f6;
   font-weight: 700;
 }
 
@@ -1678,27 +1689,27 @@ body {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid #DFDFDF;
-  background: #FFFFFF;
+  border: 1px solid #dfdfdf;
+  background: #ffffff;
   cursor: pointer;
   font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FF3B30;
+  color: #ff3b30;
   transition: all 0.15s;
 }
 
 .cart-remove-btn:hover {
-  background: #FF3B30;
+  background: #ff3b30;
   color: white;
-  border-color: #FF3B30;
+  border-color: #ff3b30;
 }
 
 .empty-cart {
   text-align: center;
   padding: 40px 20px;
-  color: #8E8E8E;
+  color: #8e8e8e;
   font-size: 14px;
 }
 
@@ -1729,142 +1740,63 @@ body {
   transform: translateX(-50%) translateY(0);
 }
 
-/* ─── FLOATING TUTORIAL ─── */
-.floating-tutorial {
-  position: fixed;
-  bottom: 90px;
-  right: 20px;
-  z-index: 80;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, #833AB4, #E1306C);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 15px rgba(131, 58, 180, 0.4);
-  transition: all 0.2s;
-}
-
-.floating-tutorial:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(131, 58, 180, 0.5);
-}
-
-.floating-tutorial:active {
-  transform: scale(0.95);
-}
-
-/* ─── EMPTY STATE ─── */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  text-align: center;
-  color: #8E8E8E;
-}
-
-.empty-state svg {
-  margin-bottom: 12px;
-  opacity: 0.5;
-}
-
-.empty-state p {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-/* ─── STATUS DOT ─── */
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.status-dot.green {
-  background: #34C759;
-}
-
-/* ─── RESPONSIVE ─── */
-@media (max-width: 360px) {
-  .header-right {
-    gap: 4px;
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: var(--modal-from, translateY(24px) scale(0.94));
   }
-
-  .balance-btn {
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-
-  .balance-btn span:not(.balance-unit) {
-    font-size: 11px;
-  }
-
-  .hero-title {
-    font-size: 22px;
-  }
-
-  .wallet-balance .balance-amount {
-    font-size: 26px;
+  to {
+    opacity: 1;
+    transform: var(--modal-to, translateY(0) scale(1));
   }
 }
 
-@media (min-width: 768px) {
-  .page-content {
-    padding: 24px;
+.modal-panel-centered {
+  --modal-from: translate(-50%, calc(-50% + 24px)) scale(0.94);
+  --modal-to: translate(-50%, -50%) scale(1);
+}
+
+.modal-panel-sheet {
+  --modal-from: translateY(24px) scale(0.94);
+  --modal-to: translateY(0) scale(1);
+}
+
+@media (min-width: 640px) {
+  .modal-panel-sheet {
+    --modal-from: translate(-50%, calc(50% + 24px)) scale(0.94);
+    --modal-to: translate(-50%, 50%) scale(1);
   }
+}
 
-  .bottom-nav {
-    max-width: 600px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 20px 20px 0 0;
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
   }
-
-  body {
-    padding-bottom: 100px;
+  to {
+    opacity: 1;
   }
 }
 
-/* ─── SCROLLBAR ─── */
-::-webkit-scrollbar {
-  width: 4px;
+.animate-modal-in {
+  animation: modal-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.animate-modal-overlay {
+  animation: modal-overlay-in 0.25s ease-out both;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #DFDFDF;
-  border-radius: 4px;
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-modal-overlay {
+    animation: none;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #8E8E8E;
+.input-invalid {
+  border-color: #ff3b30 !important;
 }
 
-/* ─── ANIMATIONS ─── */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.page.active {
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-.drawer.open {
-  animation: slideInRight 0.3s ease;
+.input-invalid:focus {
+  border-color: #ff3b30 !important;
+  box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.2) !important;
 }
