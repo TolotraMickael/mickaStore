@@ -320,7 +320,7 @@ body {
 
 .search-bar:focus-within {
   background: #ffffff;
-  border-color: #0095f6;
+  border-color: #e1306c;
   box-shadow: 0 0 0 3px rgba(0, 149, 246, 0.1);
 }
 
@@ -1090,9 +1090,9 @@ body {
 }
 
 .filter-tab.active {
-  background: #262626;
+  background: #464646;
   color: #ffffff;
-  border-color: #262626;
+  border-color: #464646;
 }
 
 .filter-tab:hover:not(.active) {
@@ -1461,15 +1461,15 @@ body {
 }
 
 .nav-item.active {
-  color: #262626;
+  color: #d13068;
 }
 
 .nav-item.active .nav-icon svg {
-  fill: #262626;
+  fill: #c13068;
 }
 
 .nav-item:hover {
-  color: #262626;
+  color: #c13068;
 }
 
 .nav-icon {

@@ -64,17 +64,17 @@
     </script>
     <link rel="stylesheet" href="./Css/Styles.css">
 </head>
-<body class="font-inter bg-white dark:bg-neutral-950 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
+<body class="font-inter bg-white/98 dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
 
     <!-- Auth Modal -->
     <div id="auth-gate" class="fixed inset-0 z-[200] hidden">
         <div class="absolute inset-0 bg-black/70 backdrop-blur-sm animate-modal-overlay" id="auth-modal-overlay"></div>
-        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-sm mx-auto bg-white dark:bg-neutral-950 rounded-3xl shadow-2xl animate-modal-in modal-panel-centered max-h-[90vh] overflow-y-auto">
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-sm mx-auto bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl animate-modal-in modal-panel-centered max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between p-4 border-b border-instagram-border dark:border-neutral-800">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl overflow-hidden">
+                    <!-- <div class="w-10 h-10 rounded-xl overflow-hidden">
                         <img src="./images/ui/logo.svg" alt="MickaStore" class="w-full h-full object-cover">
-                    </div>
+                    </div> -->
                     <div>
                         <h3 class="font-extrabold text-sm">
                             <span class="text-instagram-text dark:text-neutral-100">Micka</span><span class="bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange bg-clip-text text-transparent">Store</span>
@@ -100,12 +100,12 @@
                 <div id="auth-login" class="space-y-3 animate-fade-in">
                     <div class="relative">
                         <input id="login-email" type="email" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
-                        <label for="login-email" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-950 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-950">Email</label>
+                        <label for="login-email" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Email</label>
                         <p id="login-email-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre adresse email.</p>
                     </div>
                     <div class="relative">
                         <input id="login-password" type="password" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
-                        <label for="login-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-950 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-950">Mot de passe</label>
+                        <label for="login-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Mot de passe</label>
                         <p id="login-password-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre mot de passe.</p>
                     </div>
                     <button id="btn-login" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99]">Se connecter</button>
@@ -114,17 +114,17 @@
                 <div id="auth-register" class="space-y-3 hidden animate-fade-in">
                     <div class="relative">
                         <input id="register-name" type="text" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
-                        <label for="register-name" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-950 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-950">Nom complet</label>
+                        <label for="register-name" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Nom complet</label>
                         <p id="register-name-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre nom complet.</p>
                     </div>
                     <div class="relative">
                         <input id="register-email" type="email" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
-                        <label for="register-email" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-950 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-950">Email</label>
+                        <label for="register-email" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Email</label>
                         <p id="register-email-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre adresse email.</p>
                     </div>
                     <div class="relative">
                         <input id="register-password" type="password" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
-                        <label for="register-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-950 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-950">Mot de passe</label>
+                        <label for="register-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Mot de passe</label>
                         <p id="register-password-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre mot de passe.</p>
                     </div>
                     <button id="btn-register" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99]">S'inscrire</button>
@@ -145,11 +145,11 @@
     </div>
 
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-instagram-border dark:border-neutral-800 px-4 py-2.5 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-instagram-border dark:border-neutral-800 px-4 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-0">
-            <div class="w-9 h-9 rounded-xl overflow-hidden shadow-lg shadow-instagram-purple/30 flex-shrink-0">
+            <!-- <div class="w-9 h-9 rounded-xl overflow-hidden shadow-lg shadow-instagram-purple/30 flex-shrink-0">
                 <img src="./images/ui/logo.svg" alt="MickaStore" class="w-full h-full object-cover">
-            </div>
+            </div> -->
             <div class="flex flex-col min-w-0">
                 <h1 class="text-lg font-black leading-tight">
                     <span class="text-instagram-text dark:text-neutral-100">Micka</span><span class="bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange bg-clip-text text-transparent">Store</span>
@@ -161,14 +161,29 @@
             </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button id="btn-theme-toggle" class="w-9 h-9 rounded-full hover:bg-instagram-bgSecondary dark:hover:bg-neutral-900 flex items-center justify-center transition-colors" aria-label="Toggle theme">
+            <!-- <button id="btn-theme-toggle" class="w-9 h-9 rounded-full hover:bg-instagram-bgSecondary dark:hover:bg-neutral-900 flex items-center justify-center transition-colors" aria-label="Toggle theme">
                 <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                 <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
             </button>
             <button id="btn-balance-ar" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-instagram-bgSecondary dark:bg-neutral-900 hover:border-instagram-blue hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all text-sm font-bold">
                 <span id="balance-ar">0</span>
                 <span class="text-xs text-instagram-textSecondary dark:text-neutral-400 font-medium">Ar</span>
+            </button> -->
+
+            <button id="btn-theme-toggle" class="w-9 h-9 flex items-center justify-center transition-colors rounded-xl border border-instagram-border dark:border-neutral-800 bg-instagram-bgSecondary dark:bg-neutral-900 hover:border-instagram-blue hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all" aria-label="Toggle theme">
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
             </button>
+
+            <button id="btn-notification-toggle" class="w-9 h-9 flex items-center justify-center rounded-xl border border-instagram-border dark:border-neutral-800 bg-instagram-bgSecondary dark:bg-neutral-900 hover:border-instagram-blue hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all" aria-label="Notifications">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+            </button>
+
+            <button id="btn-balance-ar" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-instagram-bgSecondary dark:bg-neutral-900 hover:border-instagram-blue hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all text-sm font-bold">
+                <span id="balance-ar">0</span>
+                <span class="text-xs text-instagram-textSecondary dark:text-neutral-400 font-medium">Ar</span>
+            </button>
+          
             <!-- <button id="btn-balance-diamonds" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 hover:border-instagram-rose transition-all text-sm font-bold text-instagram-rose">
                 <i data-lucide="gem" class="w-4 h-4"></i>
                 <span id="balance-diamonds">15</span>
@@ -186,9 +201,9 @@
                 <p class="text-sm text-instagram-textSecondary dark:text-neutral-400">Rechargez vos jeux au meilleur prix</p>
             </div>
 
-            <div class="relative mb-4">
+            <div class="relative mb-4 border rounded-xl">
                 <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-instagram-textSecondary dark:text-neutral-500"></i>
-                <input type="text" id="search-input" placeholder="Rechercher un jeu..." autocomplete="off" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm">
+                <input type="text" id="search-input" placeholder="Rechercher un jeu..." autocomplete="off" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-900 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all text-sm">
             </div>
 
             <div class="mb-4"></div>
@@ -221,15 +236,15 @@
             </div>
 
             <div class="flex gap-2 mb-5 overflow-x-auto pb-1" id="service-tabs">
-                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all active" data-service="topup">
+                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all active" data-service="topup">
                     <i data-lucide="zap" class="w-4 h-4"></i>
                     Top Up
                 </button>
-                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all" data-service="weekly">
+                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all" data-service="weekly">
                     <i data-lucide="calendar" class="w-4 h-4"></i>
                     Hebdomadaire
                 </button>
-                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all" data-service="monthly">
+                <button class="service-tab flex items-center gap-1.5 px-4 py-2 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all" data-service="monthly">
                     <i data-lucide="calendar-range" class="w-4 h-4"></i>
                     Mensuel
                 </button>
@@ -248,10 +263,10 @@
             </div>
 
             <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
-                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all active" data-filter="all">Tout</button>
-                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all" data-filter="pending">En attente</button>
-                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all" data-filter="completed">Terminé</button>
-                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-semibold whitespace-nowrap transition-all" data-filter="cancelled">Annulé</button>
+                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all active" data-filter="all">Tout</button>
+                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all" data-filter="pending">En attente</button>
+                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all" data-filter="completed">Terminé</button>
+                <button class="filter-tab px-4 py-1.5 rounded-full border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-semibold whitespace-nowrap transition-all" data-filter="cancelled">Annulé</button>
             </div>
 
             <div class="space-y-3" id="history-list">
@@ -356,8 +371,8 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-instagram-border dark:border-neutral-800 px-2 pb-safe">
-        <div class="max-w-2xl mx-auto flex items-center justify-around">
+    <nav id="bottom-nav" class="fixed bottom-1 left-3 right-3 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border border-instagram-border dark:border-neutral-800 rounded-3xl p-2">
+        <div class="max-w-2xl flex items-center justify-around">
             <button class="nav-item flex flex-col items-center gap-1 px-3 py-2 transition-colors active text-instagram-rose" data-page="home">
                 <i data-lucide="home" class="w-5 h-5"></i>
                 <span class="text-[10px] font-semibold">Accueil</span>
@@ -384,15 +399,15 @@
     </nav>
 
     <!-- AI Assistant Floating Button -->
-    <button id="btn-ai-assistant" class="fixed bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange text-white shadow-2xl shadow-instagram-rose/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 animate-pulse-slow" aria-label="Assistant IA">
-        <i data-lucide="bot" class="w-7 h-7"></i>
-        <span class="absolute -top-1 -right-1 w-4 h-4 bg-instagram-green rounded-full border-2 border-white dark:border-neutral-950"></span>
+    <button id="btn-ai-assistant" class="fixed bottom-[6rem] right-4 z-50 w-12 h-12 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange text-white shadow-2xl shadow-instagram-rose/40 flex items-center justify-center" aria-label="Assistant IA">
+        <i data-lucide="bot" class="w-7 h-7 absolute top-2"></i>
+        <span class="absolute -top-1 right-0 w-4 h-4 bg-instagram-green rounded-full border-2 border-white dark:border-neutral-950"></span>
     </button>
 
     <!-- AI Assistant Modal -->
     <div id="ai-modal" class="fixed inset-0 z-[60] hidden">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm animate-modal-overlay" id="ai-modal-overlay"></div>
-        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md mx-auto bg-white dark:bg-neutral-950 rounded-3xl shadow-2xl max-h-[80vh] flex flex-col animate-modal-in modal-panel-centered">
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-md mx-auto bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl max-h-[80vh] flex flex-col animate-modal-in modal-panel-centered">
             <div class="flex items-center justify-between p-4 border-b border-instagram-border dark:border-neutral-800">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange flex items-center justify-center">
@@ -422,7 +437,7 @@
             </div>
             <div class="p-3 border-t border-instagram-border dark:border-neutral-800">
                 <div class="flex gap-2">
-                    <input type="text" id="ai-input" placeholder="Ex: Je veux recharger 100 diamants Free Fire..." class="flex-1 px-4 py-2.5 rounded-full bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-blue-500/10 outline-none text-sm" autocomplete="off">
+                    <input type="text" id="ai-input" placeholder="Ex: Je veux recharger 100 diamants Free Fire..." class="flex-1 px-4 py-2.5 rounded-full bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-900 focus:ring-4 focus:ring-blue-500/10 outline-none text-sm" autocomplete="off">
                     <button id="btn-send-ai" class="w-10 h-10 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
                         <i data-lucide="send" class="w-4 h-4"></i>
                     </button>
@@ -433,7 +448,7 @@
 
     <!-- Cart Drawer -->
     <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] hidden opacity-0 transition-opacity duration-300"></div>
-    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-neutral-950 z-[80] transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-neutral-900 z-[80] transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
         <div class="flex items-center justify-between p-4 border-b border-instagram-border dark:border-neutral-800">
             <h3 class="font-extrabold text-lg flex items-center gap-2">
                 <i data-lucide="shopping-cart" class="w-5 h-5"></i>
@@ -468,7 +483,7 @@
     <!-- UID Modal -->
     <div id="uid-modal" class="fixed inset-0 z-[95] hidden">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm animate-modal-overlay" id="uid-modal-overlay"></div>
-        <div class="absolute bottom-0 left-0 right-0 sm:bottom-1/2 sm:translate-y-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-sm mx-auto bg-white dark:bg-neutral-950 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-modal-in modal-panel-sheet">
+        <div class="absolute bottom-0 left-0 right-0 sm:bottom-1/2 sm:translate-y-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-sm mx-auto bg-white dark:bg-neutral-900 rounded-t-3xl sm:rounded-3xl shadow-2xl animate-modal-in modal-panel-sheet">
             <div class="flex items-center justify-between p-4 border-b border-instagram-border dark:border-neutral-800">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-instagram-bgSecondary dark:bg-neutral-900 flex items-center justify-center">
@@ -484,7 +499,7 @@
                 </button>
             </div>
             <div class="p-4 space-y-3">
-                <input type="text" id="uid-input" placeholder="Entrez votre UID/ID Joueur" class="w-full px-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-950 focus:ring-4 focus:ring-blue-500/10 outline-none text-sm" autocomplete="off">
+                <input type="text" id="uid-input" placeholder="Entrez votre UID/ID Joueur" class="w-full px-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-transparent focus:border-instagram-blue focus:bg-white dark:focus:bg-neutral-900 focus:ring-4 focus:ring-blue-500/10 outline-none text-sm" autocomplete="off">
                 <button id="btn-save-uid" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-blue to-cyan-500 text-white font-bold text-sm">Enregistrer</button>
             </div>
         </div>
