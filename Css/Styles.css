@@ -16,12 +16,19 @@
 *   #FF3B30  — Rouge erreur
 */
 
+.*::-webkit-scrollbar {
+  display: none;
+}
+
 /* ─── RESET & BASE ─── */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: non;
 }
 
 html {
