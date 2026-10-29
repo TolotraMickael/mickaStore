@@ -1,0 +1,606 @@
+// @ts-nocheck
+
+/**
+ * STORE MODEL - Plaque tournante / Vente de comptes
+ * Persistance localStorage (prototype front-end).
+ */
+
+const RESERVATION_MINUTES = 15;
+const ADMIN_SMS_PHONE = "034 80 970 30";
+const ADMIN_USER_ID = "U-ADMIN";
+const PAYMENT_OPERATORS = {
+  Yas: { label: "Yas (Telma Money)", number: "034 80 970 30", holder: "Tolotra Michaël", color: "#F5B800" },
+  Airtel: { label: "Airtel Money", number: "033 36 665 25", holder: "Miora Marinah", color: "#E40000" },
+  Orange: { label: "Orange Money", number: "032 65 290 99", holder: "Tolotra Michaël", color: "#FF7900" },
+};
+
+function storeRead(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function storeWrite(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.warn("localStorage write failed", key, e);
+    return false;
+  }
+}
+
+function gameCoverFor(gameType) {
+  return String(gameType || "").toLowerCase().includes("pubg")
+    ? "./images/games/pubg.png"
+    : "./images/games/freefire.png";
+}
+
+function storeUid(prefix) {
+  return prefix + "-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+
+function formatAr(value) {
+  return Number(value || 0).toLocaleString("fr-FR") + " Ar";
+}
+
+function formatDate(ts) {
+  if (!ts) return "-";
+  return new Date(ts).toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function statusLabelFor(status) {
+  return {
+    en_attente: "En attente de modération",
+    en_ligne: "En ligne",
+    reserve: "Réservé / En validation",
+    vendu: "Vendu",
+    rejete: "Refusé",
+  }[status] || status;
+}
+
+const ImageUtil = {
+  compress(file, maxDim = 1200, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file) {
+        reject(new Error("Fichier manquant"));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Lecture du fichier impossible"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Image invalide"));
+        img.onload = () => {
+          const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * ratio);
+          canvas.height = Math.round(img.height * ratio);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  },
+};
+
+const AccountStoreModel = {
+  KEY: "mickastore_game_accounts",
+  accounts: [],
+  seeded: false,
+
+  load() {
+    const data = storeRead(this.KEY, null);
+    if (!Array.isArray(data) || data.length === 0) {
+      this.accounts = this.demoAccounts();
+      this.save();
+      return;
+    }
+    this.accounts = data;
+  },
+
+  save() {
+    return storeWrite(this.KEY, this.accounts);
+  },
+
+  demoAccounts() {
+    const now = Date.now();
+    return [
+      {
+        id: "ACC-DEMO-FF1",
+        vender_id: "U-SELLER-TAHIRY",
+        seller_name: "Tahiry Rakoto",
+        seller_phone: "034 12 345 67",
+        game_type: "Free Fire",
+        title: "Compte Free Fire — Niveau 65, skins rares",
+        description:
+          "Compte personnel très bien entretenu. Niveau 65, plusieurs sets légendaires, pets évolués et armes exclusives. Aucune sanction, aucun bannissement. Connexion Facebook principale.",
+        price_ar: 85000,
+        status: "en_ligne",
+        images_proof: ["./images/games/freefire.png", "./images/games/freefire.svg"],
+        login_method: "Facebook",
+        account_email: "ff.compte.prive@example.com",
+        account_password: "FF-Pr0tected-2024",
+        recovery_email: "ff.recup@example.com",
+        backup_email: "ff.secours@example.com",
+        created_at: now - 1000 * 60 * 60 * 26,
+      },
+      {
+        id: "ACC-DEMO-FF2",
+        vender_id: "U-SELLER-MIORA",
+        seller_name: "Miora Marinah",
+        seller_phone: "033 44 556 77",
+        game_type: "Free Fire",
+        title: "Compte FF — Collection complète saison 2023",
+        description:
+          "Collection de saisons complètes, plus de 120 skins d'armes, 45 tenues. Compte lié à Google, email de récupération inclus. Prêt pour transfert immédiat après validation.",
+        price_ar: 150000,
+        status: "en_ligne",
+        images_proof: ["./images/games/freefire.svg"],
+        login_method: "Google",
+        account_email: "ff.collection@example.com",
+        account_password: "C0llect!on2023",
+        recovery_email: "ff.collection.recup@example.com",
+        backup_email: "",
+        created_at: now - 1000 * 60 * 60 * 48,
+      },
+      {
+        id: "ACC-DEMO-PUBG1",
+        vender_id: "U-SELLER-JOHAN",
+        seller_name: "Johan Razafy",
+        seller_phone: "032 98 765 43",
+        game_type: "PUBG",
+        title: "Compte PUBG Mobile — Conqueror + Mythic",
+        description:
+          "Compte Conqueror saison passée, tenue Mythic complète, M416 Glacier niveau 4. Connexion VK. Toutes les informations de récupération sont disponibles.",
+        price_ar: 120000,
+        status: "en_ligne",
+        images_proof: ["./images/games/pubg.png", "./images/games/pubg.svg"],
+        login_method: "VK",
+        account_email: "pubg.conqueror@example.com",
+        account_password: "Pubg-C0nqueror!",
+        recovery_email: "pubg.recup@example.com",
+        backup_email: "pubg.secours@example.com",
+        created_at: now - 1000 * 60 * 60 * 10,
+      },
+      {
+        id: "ACC-DEMO-PUBG2",
+        vender_id: "U-SELLER-JOHAN",
+        seller_name: "Johan Razafy",
+        seller_phone: "032 98 765 43",
+        game_type: "PUBG",
+        title: "Compte PUBG — Pack UC + skins premium",
+        description:
+          "Compte de niveau 42 avec 660 UC restants, plusieurs skins premium et passe de combat acheté. Idéal pour démarrer. Connexion Google.",
+        price_ar: 45000,
+        status: "en_ligne",
+        images_proof: ["./images/games/pubg.svg"],
+        login_method: "Google",
+        account_email: "pubg.pack@example.com",
+        account_password: "PackUC#2024",
+        recovery_email: "",
+        backup_email: "",
+        created_at: now - 1000 * 60 * 60 * 72,
+      },
+      {
+        id: "ACC-DEMO-FF3",
+        vender_id: "U-SELLER-TAHIRY",
+        seller_name: "Tahiry Rakoto",
+        seller_phone: "034 12 345 67",
+        game_type: "Free Fire",
+        title: "Compte Free Fire — Niveau 48 débutant",
+        description:
+          "Compte propre, niveau 48, quelques skins simples. Parfait pour repartir sur une base saine. Connexion Facebook.",
+        price_ar: 25000,
+        status: "en_attente",
+        images_proof: ["./images/games/freefire.png"],
+        login_method: "Facebook",
+        account_email: "ff.debutant@example.com",
+        account_password: "FFdebut48",
+        recovery_email: "",
+        backup_email: "",
+        created_at: now - 1000 * 60 * 30,
+      },
+    ];
+  },
+
+  all() {
+    return [...this.accounts];
+  },
+
+  online() {
+    return this.accounts.filter((a) => a.status === "en_ligne");
+  },
+
+  find(id) {
+    return this.accounts.find((a) => a.id === id) || null;
+  },
+
+  forSeller(userId) {
+    return this.accounts.filter((a) => a.vender_id === userId);
+  },
+
+  pendingModeration() {
+    return this.accounts.filter((a) => a.status === "en_attente");
+  },
+
+  add(data, seller) {
+    const account = {
+      id: storeUid("ACC"),
+      vender_id: seller?.id || "U-ANONYME",
+      seller_name: seller?.name || "Vendeur",
+      seller_phone: data.seller_phone || "",
+      game_type: data.game_type,
+      title: data.title,
+      description: data.description,
+      price_ar: Number(data.price_ar || 0),
+      status: "en_attente",
+      images_proof: Array.isArray(data.images_proof) ? data.images_proof.slice(0, 50) : [],
+      login_method: data.login_method,
+      account_email: data.account_email,
+      account_password: data.account_password,
+      recovery_email: data.recovery_email || "",
+      backup_email: data.backup_email || "",
+      created_at: Date.now(),
+    };
+    this.accounts.unshift(account);
+    if (!this.save()) {
+      this.accounts.shift();
+      throw new Error("Stockage local plein — réduisez le nombre ou la taille des images.");
+    }
+    return account;
+  },
+
+  publish(id) {
+    const account = this.find(id);
+    if (!account) return null;
+    account.status = "en_ligne";
+    account.published_at = Date.now();
+    delete account.reserved_by;
+    delete account.reserved_until;
+    delete account.awaiting_validation;
+    this.save();
+    return account;
+  },
+
+  refuse(id, reason = "") {
+    const account = this.find(id);
+    if (!account) return null;
+    account.status = "rejete";
+    account.rejection_reason = reason;
+    this.save();
+    return account;
+  },
+
+  reserve(id, userId) {
+    const account = this.find(id);
+    if (!account || account.status !== "en_ligne") return null;
+    account.status = "reserve";
+    account.reserved_by = userId;
+    account.reserved_until = Date.now() + RESERVATION_MINUTES * 60 * 1000;
+    account.awaiting_validation = false;
+    this.save();
+    return account;
+  },
+
+  release(id, userId) {
+    const account = this.find(id);
+    if (!account || account.status !== "reserve") return null;
+    if (account.awaiting_validation) return null;
+    if (userId && account.reserved_by && account.reserved_by !== userId) return null;
+    account.status = "en_ligne";
+    delete account.reserved_by;
+    delete account.reserved_until;
+    this.save();
+    return account;
+  },
+
+  markAwaitingValidation(id, buyerId) {
+    const account = this.find(id);
+    if (!account) return null;
+    account.status = "reserve";
+    account.reserved_by = buyerId;
+    account.awaiting_validation = true;
+    account.reserved_until = null;
+    this.save();
+    return account;
+  },
+
+  markSold(id) {
+    const account = this.find(id);
+    if (!account) return null;
+    account.status = "vendu";
+    account.sold_at = Date.now();
+    delete account.reserved_until;
+    this.save();
+    return account;
+  },
+
+  reopen(id) {
+    const account = this.find(id);
+    if (!account) return null;
+    account.status = "en_ligne";
+    delete account.reserved_by;
+    delete account.reserved_until;
+    delete account.awaiting_validation;
+    this.save();
+    return account;
+  },
+
+  expireReservations() {
+    const now = Date.now();
+    const expired = [];
+    this.accounts.forEach((account) => {
+      if (
+        account.status === "reserve" &&
+        !account.awaiting_validation &&
+        account.reserved_until &&
+        now > account.reserved_until
+      ) {
+        account.status = "en_ligne";
+        delete account.reserved_by;
+        delete account.reserved_until;
+        expired.push(account.id);
+      }
+    });
+    if (expired.length) this.save();
+    return expired;
+  },
+};
+
+const TransactionStoreModel = {
+  KEY: "mickastore_transactions",
+  transactions: [],
+
+  load() {
+    const data = storeRead(this.KEY, []);
+    this.transactions = Array.isArray(data) ? data : [];
+  },
+
+  save() {
+    return storeWrite(this.KEY, this.transactions);
+  },
+
+  all() {
+    return [...this.transactions];
+  },
+
+  find(id) {
+    return this.transactions.find((t) => t.id === id) || null;
+  },
+
+  pending() {
+    return this.transactions.filter((t) => t.status === "en_attente");
+  },
+
+  forBuyer(userId) {
+    return this.transactions.filter((t) => t.buyer_id === userId);
+  },
+
+  forSeller(userId) {
+    return this.transactions.filter((t) => t.seller_id === userId);
+  },
+
+  create(data) {
+    const tx = {
+      id: storeUid("TRX"),
+      group_id: data.group_id || storeUid("GRP"),
+      buyer_id: data.buyer_id,
+      buyer_name: data.buyer_name,
+      account_id: data.account_id,
+      seller_id: data.seller_id || "",
+      account_title: data.account_title || "",
+      price_ar: Number(data.price_ar || 0),
+      payment_operator: data.payment_operator,
+      buyer_phone: data.buyer_phone,
+      sms_reference: data.sms_reference,
+      screenshot_url: data.screenshot_url || "",
+      status: "en_attente",
+      created_at: Date.now(),
+    };
+    this.transactions.unshift(tx);
+    this.save();
+    return tx;
+  },
+
+  validate(id) {
+    const tx = this.find(id);
+    if (!tx || tx.status !== "en_attente") return null;
+    tx.status = "valide";
+    tx.validated_at = Date.now();
+    this.save();
+    return tx;
+  },
+
+  reject(id, reason = "") {
+    const tx = this.find(id);
+    if (!tx || tx.status !== "en_attente") return null;
+    tx.status = "rejete";
+    tx.rejected_at = Date.now();
+    tx.rejection_reason = reason;
+    this.save();
+    return tx;
+  },
+};
+
+const NotificationStoreModel = {
+  KEY: "mickastore_notifications",
+  notifications: [],
+
+  load() {
+    const data = storeRead(this.KEY, []);
+    this.notifications = Array.isArray(data) ? data : [];
+  },
+
+  save() {
+    return storeWrite(this.KEY, this.notifications);
+  },
+
+  add(userId, type, title, message, meta = {}) {
+    if (!userId) return null;
+    const notif = {
+      id: storeUid("NTF"),
+      user_id: userId,
+      type,
+      title,
+      message,
+      meta,
+      read: false,
+      created_at: Date.now(),
+    };
+    this.notifications.unshift(notif);
+    this.save();
+    return notif;
+  },
+
+  forUser(userId) {
+    return this.notifications.filter((n) => n.user_id === userId);
+  },
+
+  unreadCount(userId) {
+    return this.notifications.filter((n) => n.user_id === userId && !n.read).length;
+  },
+
+  markRead(id) {
+    const notif = this.notifications.find((n) => n.id === id);
+    if (notif) {
+      notif.read = true;
+      this.save();
+    }
+  },
+
+  markAllRead(userId) {
+    this.notifications.forEach((n) => {
+      if (n.user_id === userId) n.read = true;
+    });
+    this.save();
+  },
+};
+
+const SmsStoreModel = {
+  KEY: "mickastore_sms_log",
+  messages: [],
+
+  load() {
+    const data = storeRead(this.KEY, []);
+    this.messages = Array.isArray(data) ? data : [];
+  },
+
+  save() {
+    return storeWrite(this.KEY, this.messages);
+  },
+
+  send(to, message, kind = "info", relatedId = "") {
+    const sms = {
+      id: storeUid("SMS"),
+      to,
+      message,
+      kind,
+      related_id: relatedId,
+      status: "simule",
+      created_at: Date.now(),
+    };
+    this.messages.unshift(sms);
+    this.save();
+    console.info("[SMS simulé] " + to + " : " + message);
+    return sms;
+  },
+
+  all() {
+    return [...this.messages];
+  },
+};
+
+const AuditStoreModel = {
+  KEY: "mickastore_audit_log",
+  entries: [],
+
+  load() {
+    const data = storeRead(this.KEY, []);
+    this.entries = Array.isArray(data) ? data : [];
+  },
+
+  save() {
+    return storeWrite(this.KEY, this.entries);
+  },
+
+  add(action, email, details = {}) {
+    const entry = {
+      id: storeUid("AUD"),
+      action,
+      email: email || "inconnu",
+      details,
+      user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "n/a",
+      created_at: Date.now(),
+    };
+    this.entries.unshift(entry);
+    if (this.entries.length > 300) this.entries = this.entries.slice(0, 300);
+    this.save();
+    return entry;
+  },
+
+  all() {
+    return [...this.entries];
+  },
+};
+
+const AdminAuthModel = {
+  SESSION_KEY: "mickastore_admin_session",
+  SESSION_MINUTES: 60,
+
+  login(email, password) {
+    const clean = String(email || "").toLowerCase().trim();
+    const user = (AuthModel.users || []).find(
+      (u) => u.email === clean && u.password === password && u.role === "admin"
+    );
+    if (!user) {
+      AuditStoreModel.add("admin_login_failed", clean, { reason: "Identifiants ou rôle invalides" });
+      throw new Error("Identifiants administrateur invalides.");
+    }
+    const session = { user_id: user.id, email: user.email, login_at: Date.now(), expires_at: Date.now() + this.SESSION_MINUTES * 60 * 1000 };
+    storeWrite(this.SESSION_KEY, session);
+    AuditStoreModel.add("admin_login_success", user.email, { user_id: user.id });
+    return session;
+  },
+
+  current() {
+    const session = storeRead(this.SESSION_KEY, null);
+    if (!session) return null;
+    if (!session.expires_at || Date.now() > session.expires_at) {
+      storeWrite(this.SESSION_KEY, null);
+      AuditStoreModel.add("admin_session_expired", session.email, {});
+      return null;
+    }
+    return session;
+  },
+
+  logout() {
+    const session = this.current();
+    if (session) AuditStoreModel.add("admin_logout", session.email, {});
+    storeWrite(this.SESSION_KEY, null);
+  },
+};
+
+const StoreModel = {
+  load() {
+    AccountStoreModel.load();
+    TransactionStoreModel.load();
+    NotificationStoreModel.load();
+    SmsStoreModel.load();
+    AuditStoreModel.load();
+  },
+};
+
+console.log("StoreModel loaded");

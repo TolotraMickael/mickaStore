@@ -2,8 +2,14 @@
  * APP - Bootstrap
  */
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.__mickaStoreBooted) return;
+    window.__mickaStoreBooted = true;
+
+    if (window.Components) window.Components.mount();
+
     GameModel.init();
     AuthModel.init();
+    StoreModel.load();
     Storage.load();
     if (AuthModel.currentUser) {
         UserModel.applyUser(AuthModel.currentUser);
@@ -16,6 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
     CartView.render();
     ProfilView.render();
     HistoriqueView.render("all");
+    AccountsView.render();
+    AccountsView.renderSellerList();
+    AccountsView.renderNotifications();
+    AccountsView.updateNotificationBadge();
     
     HomeController.init();
     DetailController.init();
@@ -23,6 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ProfilController.init();
     HistoriqueController.init();
     AIController.init();
+    AccountsController.init();
+    ReservationTicker.init();
+    StorageSyncController.init();
     ThemeController.init();
     HeaderView.render();
     

@@ -150,6 +150,21 @@ const AuthModel = {
       this.users = [];
       this.currentUser = null;
     }
+    this.users = this.users.map((u) => ({ ...u, role: u.role || "client" }));
+    if (!this.users.some((u) => u.role === "admin")) {
+      this.users.push({
+        id: "U-ADMIN",
+        name: "Administrateur MickaStore",
+        email: "admin@mickastore.mg",
+        password: "admin123",
+        provider: "local",
+        role: "admin",
+        balance_ar: 0,
+        avatar: "",
+        createdAt: Date.now(),
+      });
+      this.saveUsers();
+    }
   },
   saveUsers() {
     try {
@@ -175,6 +190,8 @@ const AuthModel = {
       email,
       password: provider === "local" ? password : null,
       provider,
+      role: "client",
+      balance_ar: 0,
       avatar: "https://ui-avatars.com/api/?name=" + encodeURIComponent(name || email) + "&background=0095F6&color=fff",
       createdAt: Date.now(),
     };
@@ -297,6 +314,33 @@ const CartModel = {
   get count() {
     return this.items.reduce((sum, item) => sum + item.quantity, 0);
   },
+  get accountItems() {
+    return this.items.filter((item) => item.kind === "account");
+  },
+  get hasAccounts() {
+    return this.items.some((item) => item.kind === "account");
+  },
+  addAccount(account, userId) {
+    if (!account) return;
+    const existing = this.items.find((item) => item.kind === "account" && item.accountId === account.id);
+    if (existing) return;
+    this.items.push({
+      kind: "account",
+      productId: "account-" + account.id,
+      accountId: account.id,
+      productName: account.title,
+      title: account.title,
+      gameId: account.game_type,
+      gameType: account.game_type,
+      price: Number(account.price_ar || 0),
+      quantity: 1,
+      uid: "",
+      nickname: "",
+      reservedBy: userId,
+      reservedUntil: account.reserved_until,
+    });
+    Storage.save();
+  },
   addItem(product, uid, nickname = "") {
     const existing = this.items.find((item) => item.productId === product.id && item.uid === uid);
     if (existing) {
@@ -316,7 +360,16 @@ const CartModel = {
     Storage.save();
   },
   removeItem(productId) {
+    const removed = this.items.find((item) => item.productId === productId);
     this.items = this.items.filter((item) => item.productId !== productId);
+    if (removed?.kind === "account" && typeof AccountStoreModel !== "undefined") {
+      AccountStoreModel.release(removed.accountId, removed.reservedBy);
+    }
+    Storage.save();
+  },
+
+  removeAccountSilently(accountId) {
+    this.items = this.items.filter((item) => !(item.kind === "account" && item.accountId === accountId));
     Storage.save();
   },
 
@@ -335,6 +388,11 @@ const CartModel = {
     Storage.save();
   },
   clear() {
+    if (typeof AccountStoreModel !== "undefined") {
+      this.items
+        .filter((item) => item.kind === "account")
+        .forEach((item) => AccountStoreModel.release(item.accountId, item.reservedBy));
+    }
     this.items = [];
     Storage.save();
   },

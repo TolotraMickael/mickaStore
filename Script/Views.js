@@ -10,6 +10,7 @@ class HeaderView {
     if (profileDia) profileDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
     this.updateCartBadge();
     this.updateHistoryBadge();
+    if (typeof AccountsView !== "undefined") AccountsView.updateNotificationBadge();
   }
   static updateCartBadge() {
     const navBadge = document.getElementById("nav-cart-badge");
@@ -162,21 +163,101 @@ class ProfilView {
 }
 
 class HistoriqueView {
+  static esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  static txStatus(status) {
+    if (status === "valide") return { key: "completed", className: "bg-green-50 dark:bg-green-950/30 text-instagram-green", text: "Terminé" };
+    if (status === "rejete") return { key: "cancelled", className: "bg-red-50 dark:bg-red-950/30 text-instagram-red", text: "Rejeté" };
+    return { key: "pending", className: "bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow", text: "En validation" };
+  }
+
+  static transactionCard(tx) {
+    const account = AccountStoreModel.find(tx.account_id);
+    const gameType = account?.game_type || "Compte";
+    const cover = account?.images_proof?.[0] || gameCoverFor(gameType);
+    const status = this.txStatus(tx.status);
+    const revealId = "tx-secret-" + tx.id;
+    const credentials =
+      tx.status === "valide" && account
+        ? `
+          <button class="tx-reveal-btn w-full py-2 rounded-lg bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white text-xs font-extrabold flex items-center justify-center gap-2" data-target="${revealId}">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            Afficher mes accès secrets
+          </button>
+          <div id="${revealId}" class="hidden mt-2 rounded-xl border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/30 p-3 space-y-2">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-green-700 dark:text-green-400 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> Accès validés par MickaStore</p>
+            ${this.secretRow("Méthode", account.login_method)}
+            ${this.secretRow("Email principal", account.account_email)}
+            ${this.secretRow("Mot de passe", account.account_password, true)}
+            ${account.recovery_email ? this.secretRow("Email de récupération", account.recovery_email) : ""}
+            ${account.backup_email ? this.secretRow("Email de secours", account.backup_email) : ""}
+            <button class="tx-copy-all-btn w-full py-1.5 rounded-lg border border-green-300 dark:border-green-900 text-[10px] font-bold text-green-700 dark:text-green-400" data-account-id="${account.id}">Copier tous les accès</button>
+          </div>`
+        : "";
+    return `
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden animate-slide-up">
+        <div class="flex items-center justify-between p-3 border-b border-instagram-border dark:border-neutral-800">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${cover}" alt="" class="w-10 h-10 object-cover rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900 shrink-0"/>
+            <div class="min-w-0">
+              <p class="text-sm font-bold truncate">${this.esc(tx.account_title || "Compte de jeu")}</p>
+              <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${this.esc(gameType)} · Compte</p>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 ${status.className}">${status.text}</span>
+        </div>
+        <div class="p-3 space-y-1.5 text-sm">
+          <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Montant</span><span class="font-extrabold text-instagram-blue">${formatAr(tx.price_ar)}</span></div>
+          <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Opérateur</span><span class="font-semibold">${this.esc(tx.payment_operator)}</span></div>
+          <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Référence SMS</span><span class="font-mono text-xs font-semibold">${this.esc(tx.sms_reference)}</span></div>
+          <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">N° Transaction</span><span class="font-mono text-[10px] text-instagram-textSecondary dark:text-neutral-400">${this.esc(tx.id)}</span></div>
+          <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Date</span><span class="text-xs text-instagram-textSecondary dark:text-neutral-400">${formatDate(tx.created_at)}</span></div>
+          ${tx.status === "en_attente" ? `<p class="mt-2 px-3 py-2 rounded-lg bg-yellow-50 dark:bg-yellow-950/30 text-[11px] font-semibold text-instagram-yellow flex items-center gap-2"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Vérification manuelle du paiement en cours par l'administrateur.</p>` : ""}
+          ${tx.status === "rejete" ? `<p class="mt-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30 text-[11px] font-semibold text-instagram-red">Paiement rejeté${tx.rejection_reason ? " : " + this.esc(tx.rejection_reason) : ""}. Contactez le support.</p>` : ""}
+          ${tx.status === "valide" ? `<p class="mt-2 px-3 py-2 rounded-lg bg-green-50 dark:bg-green-950/30 text-[11px] font-semibold text-green-700 dark:text-green-400 flex items-center gap-2"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Paiement validé — vos accès sont disponibles ci-dessous.</p>` : ""}
+          ${credentials}
+        </div>
+      </div>`;
+  }
+
+  static secretRow(label, value, mono = false) {
+    const safe = this.esc(value || "-");
+    return `
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">${label}</span>
+        <button class="tx-copy-btn text-[11px] font-bold ${mono ? "font-mono" : ""} text-right truncate max-w-[60%] hover:text-instagram-blue" data-copy="${encodeURIComponent(value || "")}" title="Copier">${safe}</button>
+      </div>`;
+  }
+
   static render(filter = "all") {
     const list = document.getElementById("history-list");
     if (!list) return;
-    let orders = [...OrderStoreModel.orders];
-    if (filter !== "all") {
-      orders = orders.filter((o) => o.status === filter);
-    }
-    if (orders.length === 0) {
+    const user = AuthModel.currentUser;
+    const transactions = user ? TransactionStoreModel.forBuyer(user.id) : [];
+    const entries = [
+      ...OrderStoreModel.orders.map((order) => ({ kind: "order", data: order, status: order.status, created: order.id?.includes("-") ? parseInt(order.id.split("-")[1]) || 0 : 0 })),
+      ...transactions.map((tx) => ({ kind: "tx", data: tx, status: this.txStatus(tx.status).key, created: tx.created_at || 0 })),
+    ]
+      .filter((entry) => filter === "all" || entry.status === filter)
+      .sort((a, b) => b.created - a.created);
+
+    if (entries.length === 0) {
       list.innerHTML = `<div class="text-center py-10 text-instagram-textSecondary dark:text-neutral-400"><i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i><p class="text-sm">Aucune commande</p></div>`;
       try { lucide.createIcons(); } catch (e) {}
       HeaderView.updateHistoryBadge();
       return;
     }
-    list.innerHTML = orders
-      .map((order) => {
+
+    list.innerHTML = entries
+      .map((entry) => {
+        if (entry.kind === "tx") return this.transactionCard(entry.data);
+        const order = entry.data;
         const game = GameModel.games.find((g) => g.id === order.gameId);
         const statusClass = order.status === 'completed' ? 'bg-green-50 dark:bg-green-950/30 text-instagram-green' : order.status === 'cancelled' ? 'bg-red-50 dark:bg-red-950/30 text-instagram-red' : 'bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow';
         const statusText = order.status === 'completed' ? 'Terminé' : order.status === 'cancelled' ? 'Annulé' : 'En attente';
@@ -226,7 +307,7 @@ class CartView {
     return `
       <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden" data-credentials-game="${gameId}">
         <div class="flex items-center gap-2 px-4 py-3 border-b border-instagram-border dark:border-neutral-800">
-          <div class="w-6 h-6 rounded-full bg-instagram-green flex items-center justify-center flex-shrink-0">
+          <div class="w-6 h-6 rounded-full bg-instagram-green flex items-center justify-center shrink-0">
             <i data-lucide="check" class="w-4 h-4 text-white"></i>
           </div>
           <div class="min-w-0">
@@ -239,7 +320,7 @@ class CartView {
             <label for="player-id-${gameId}" class="block text-xs font-semibold text-instagram-textSecondary dark:text-neutral-400 mb-1">Player ID</label>
             <div class="flex gap-2">
               <input id="player-id-${gameId}" type="text" inputmode="numeric" pattern="[0-9]*" value="${safeUid}" class="player-id-input flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-white dark:bg-neutral-950 border ${verified ? "border-instagram-green dark:border-instagram-green" : "border-instagram-border dark:border-neutral-700"} focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none transition-all text-sm" autocomplete="off">
-              <button type="button" class="verify-player-btn inline-flex items-center justify-center gap-1.5 min-w-[96px] flex-shrink-0 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-all">Vérifier</button>
+              <button type="button" class="verify-player-btn inline-flex items-center justify-center gap-1.5 min-w-[96px] shrink-0 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-all">Vérifier</button>
             </div>
             <p class="player-id-error text-[10px] text-instagram-red mt-1 hidden">Player ID invalide (8 chiffres minimum).</p>
           </div>
@@ -273,10 +354,38 @@ class CartView {
       HeaderView.updateCartBadge();
       return;
     }
-    const gameIds = [...new Set(CartModel.items.map((item) => item.gameId))];
+    const topupItems = CartModel.items.filter((item) => item.kind !== "account");
+    const gameIds = [...new Set(topupItems.map((item) => item.gameId))];
     const credentials = gameIds.map((gameId) => this.credentialsTemplate(gameId)).join("");
     const items = CartModel.items
       .map((item) => {
+        if (item.kind === "account") {
+          const account = AccountStoreModel.find(item.accountId);
+          const until = account?.reserved_until || item.reservedUntil || 0;
+          const accountImage = account?.images_proof?.[0] || gameCoverFor(item.gameType);
+          return `
+            <div class="p-3 rounded-xl bg-white dark:bg-neutral-950 border border-yellow-200 dark:border-yellow-900">
+              <div class="flex items-start gap-3">
+                <img src="${accountImage}" alt="" class="w-12 h-12 object-cover rounded-lg shrink-0"/>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[9px] font-extrabold uppercase tracking-wider text-instagram-rose">Compte ${item.gameType}</p>
+                  <p class="text-xs font-bold leading-snug line-clamp-2">${item.productName}</p>
+                  <div class="flex items-center gap-1.5 mt-1 text-[10px] font-bold text-instagram-yellow">
+                    <i data-lucide="timer" class="w-3 h-3"></i>
+                    <span class="js-cart-countdown" data-until="${until}">${AccountsView.countdownText(until)}</span>
+                    <span class="font-normal text-instagram-textSecondary dark:text-neutral-400">restantes</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <span class="text-sm font-extrabold">${formatAr(item.price * item.quantity)}</span>
+                  <button class="cart-remove-btn w-7 h-7 rounded-full bg-white dark:bg-neutral-950 border border-instagram-border dark:border-neutral-800 flex items-center justify-center hover:bg-red-50 hover:border-instagram-red hover:text-instagram-red transition-colors" data-product-id="${item.productId}">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
         const game = GameModel.games.find((g) => g.id === item.gameId);
         return `
           <div class="flex items-center justify-between p-3 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-instagram-border dark:border-neutral-800">
@@ -311,6 +420,19 @@ class CartView {
 }
 
 class AIView {
+  static escape(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  static format(text) {
+    return this.escape(text).replace(/\n/g, "<br>");
+  }
+
   static addMessage(text, isUser = false) {
     const container = document.getElementById("ai-messages");
     if (!container) return;
@@ -319,7 +441,7 @@ class AIView {
       msg.className = "flex gap-2 justify-end animate-slide-up";
       msg.innerHTML = `
         <div class="bg-gradient-to-r from-instagram-blue to-cyan-500 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[80%]">
-          <p class="text-sm">${text.replace(/\n/g, '<br>')}</p>
+          <p class="text-sm">${this.format(text)}</p>
         </div>
       `;
       container.appendChild(msg);
@@ -327,32 +449,63 @@ class AIView {
       const msg = document.createElement("div");
       msg.className = "flex gap-2 animate-slide-up";
       msg.innerHTML = `
-        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange flex items-center justify-center flex-shrink-0">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange flex items-center justify-center shrink-0">
           <i data-lucide="bot" class="w-4 h-4 text-white"></i>
         </div>
         <div class="bg-instagram-bgSecondary dark:bg-neutral-900 rounded-2xl rounded-tl-sm px-4 py-2.5 max-w-[80%]">
-          <p class="text-sm">${text.replace(/\n/g, '<br>')}</p>
+          <p class="text-sm">${this.format(text)}</p>
         </div>
       `;
       container.appendChild(msg);
     }
     container.scrollTop = container.scrollHeight;
-    lucide.createIcons();
+    try { lucide.createIcons(); } catch (e) {}
+  }
+
+  static showTyping() {
+    const container = document.getElementById("ai-messages");
+    if (!container || document.getElementById("ai-typing")) return;
+    const msg = document.createElement("div");
+    msg.id = "ai-typing";
+    msg.className = "flex gap-2 animate-slide-up";
+    msg.innerHTML = `
+      <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-instagram-purple via-instagram-rose to-instagram-orange flex items-center justify-center shrink-0">
+        <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+      </div>
+      <div class="bg-instagram-bgSecondary dark:bg-neutral-900 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[80%] flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-instagram-textSecondary dark:bg-neutral-400 animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-instagram-textSecondary dark:bg-neutral-400 animate-bounce" style="animation-delay:-0.15s"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-instagram-textSecondary dark:bg-neutral-400 animate-bounce" style="animation-delay:-0.3s"></span>
+      </div>
+    `;
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+    try { lucide.createIcons(); } catch (e) {}
+  }
+
+  static hideTyping() {
+    document.getElementById("ai-typing")?.remove();
   }
 }
 
 class ToastView {
-  static show(message, duration = 2500) {
+  static show(message, duration = 2500, variant = "default") {
     const toast = document.getElementById("toast");
     const msg = document.getElementById("toast-message");
     if (!toast || !msg) return;
     msg.textContent = message;
+    toast.classList.toggle("toast-lux", variant === "lux");
     toast.classList.remove("opacity-0", "pointer-events-none");
     toast.classList.add("opacity-100");
-    setTimeout(() => {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
       toast.classList.add("opacity-0", "pointer-events-none");
       toast.classList.remove("opacity-100");
     }, duration);
+  }
+
+  static showLux(message, duration = 3500) {
+    this.show(message, duration, "lux");
   }
 }
 
