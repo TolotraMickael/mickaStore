@@ -151,7 +151,7 @@ function bindAdminEvents() {
       if (account) {
         const win = window.open("", "_blank");
         if (win) {
-          win.document.write(`<title>Preuves — ${adminEscape(account.title)}</title><body style="margin:0;background:#111;color:#fff;font-family:sans-serif;padding:16px"><h2 style="font-size:16px">${adminEscape(account.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${(account.images_proof || []).map((src) => `<img src="${src}" style="width:100%;border-radius:12px"/>`).join("")}</div></body>`);
+          win.document.write(`<title>Preuves - ${adminEscape(account.title)}</title><body style="margin:0;background:#111;color:#fff;font-family:sans-serif;padding:16px"><h2 style="font-size:16px">${adminEscape(account.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${(account.images_proof || []).map((src) => `<img src="${src}" style="width:100%;border-radius:12px"/>`).join("")}</div></body>`);
           win.document.close();
         }
       }
@@ -236,7 +236,7 @@ function bindAdminEvents() {
           );
         }
       }
-      adminToast("Paiement validé — accès libérés");
+      adminToast("Paiement validé - accès libérés");
       renderAll();
       return;
     }
@@ -266,7 +266,7 @@ function bindAdminEvents() {
         "buyer_rejection",
         tx.id
       );
-      adminToast("Paiement rejeté — compte remis en vente");
+      adminToast("Paiement rejeté - compte remis en vente");
       renderAll();
       return;
     }
@@ -479,10 +479,10 @@ function renderSms() {
     return;
   }
   const kinds = {
-    admin_transaction: "Alerte admin — transaction",
-    admin_moderation: "Alerte admin — modération",
-    seller_sale: "Vendeur — compte vendu",
-    buyer_rejection: "Acheteur — paiement rejeté",
+    admin_transaction: "Alerte admin - transaction",
+    admin_moderation: "Alerte admin - modération",
+    seller_sale: "Vendeur - compte vendu",
+    buyer_rejection: "Acheteur - paiement rejeté",
     info: "Information",
   };
   container.innerHTML = messages

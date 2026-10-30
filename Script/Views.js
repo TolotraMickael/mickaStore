@@ -5,12 +5,18 @@ class HeaderView {
     const balAr = document.getElementById("balance-ar");
     const balDia = document.getElementById("balance-diamonds");
     const profileDia = document.getElementById("profile-diamonds");
-    if (balAr) balAr.textContent = AuthModel.currentUser ? UserModel.balanceAr.toLocaleString("fr-FR") : "0";
-    if (balDia) balDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
-    if (profileDia) profileDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
+    if (balAr)
+      balAr.textContent = AuthModel.currentUser
+        ? UserModel.balanceAr.toLocaleString("fr-FR")
+        : "0";
+    if (balDia)
+      balDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
+    if (profileDia)
+      profileDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
     this.updateCartBadge();
     this.updateHistoryBadge();
-    if (typeof AccountsView !== "undefined") AccountsView.updateNotificationBadge();
+    if (typeof AccountsView !== "undefined")
+      AccountsView.updateNotificationBadge();
   }
   static updateCartBadge() {
     const navBadge = document.getElementById("nav-cart-badge");
@@ -28,7 +34,9 @@ class HeaderView {
   static updateHistoryBadge() {
     const badge = document.getElementById("nav-history-badge");
     if (!badge) return;
-    const pending = OrderStoreModel.orders.filter((o) => o.status === "pending").length;
+    const pending = OrderStoreModel.orders.filter(
+      (o) => o.status === "pending",
+    ).length;
     if (pending > 0) {
       badge.textContent = pending > 9 ? "9+" : pending;
       badge.classList.remove("hidden");
@@ -41,15 +49,27 @@ class HeaderView {
 }
 
 class HomeView {
+  static games = [];
+  static showAllGames = false;
+  static visibleGamesLimit = 10;
+
   static render(games) {
     const grid = document.getElementById("games-grid");
     if (!grid) return;
+    this.games = games;
+    const showMore = document.getElementById("games-show-more");
     if (games.length === 0) {
       grid.innerHTML = `<div class="col-span-full text-center py-10 text-instagram-textSecondary dark:text-neutral-400"><p class="text-sm">Aucun jeu trouvé</p></div>`;
-      try { lucide.createIcons(); } catch (e) {}
+      if (showMore) showMore.hidden = true;
+      try {
+        lucide.createIcons();
+      } catch (e) {}
       return;
     }
-    grid.innerHTML = games
+    const visibleGames = this.showAllGames
+      ? games
+      : games.slice(0, this.visibleGamesLimit);
+    grid.innerHTML = visibleGames
       .map(
         (game) => `
             <div class="game-card group relative bg-white dark:bg-neutral-800 rounded-2xl overflow-hidden border border-instagram-border dark:border-neutral-800 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-white/5 hover:border-instagram-blue dark:hover:border-instagram-blue animate-scale-in" data-game-id="${game.id}">
@@ -67,10 +87,24 @@ class HomeView {
                     </div>
                 </div>
             </div>
-        `
+        `,
       )
       .join("");
-    try { lucide.createIcons(); } catch (e) {}
+    if (showMore) {
+      const hasMore = games.length > visibleGames.length;
+      showMore.hidden = !hasMore;
+      showMore.innerHTML = this.showAllGames
+        ? 'Afficher moins <i data-lucide="chevron-up"></i>'
+        : 'Voir plus de jeux <i data-lucide="chevron-down"></i>';
+    }
+    try {
+      lucide.createIcons();
+    } catch (e) {}
+  }
+
+  static toggleMoreGames() {
+    this.showAllGames = !this.showAllGames;
+    this.render(this.games);
   }
 }
 
@@ -79,18 +113,20 @@ class DetailView {
     if (!game) return;
     const titleEl = document.getElementById("detail-game-title");
     const descEl = document.getElementById("detail-game-desc");
-    // const coverEl = document.getElementById("detail-game-cover");
+    const coverEl = document.getElementById("detail-game-cover");
     if (titleEl) titleEl.textContent = game.name;
     if (descEl) descEl.textContent = game.description;
-    // if (coverEl) coverEl.textContent = game.image;
-    
+    if (coverEl && game.coverImage) {
+      coverEl.style.backgroundImage = `url("${game.coverImage}")`;
+    }
+
     const grid = document.getElementById("products-grid");
     if (!grid) return;
     grid.innerHTML = game.products
       .map(
         (product) => `
             <div class="product-card relative bg-white dark:bg-neutral-800 rounded-2xl border border-instagram-border dark:border-neutral-800 p-4 flex flex-col items-center gap-2 hover:border-instagram-blue dark:hover:border-instagram-blue hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-white/5 transition-all duration-300 group animate-scale-in">
-                ${product.badge ? `<span class="absolute -top-2 right-2 px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${product.badge === 'CHEAPEST' ? 'bg-instagram-green text-white' : product.badge === 'POPULAIRE' ? 'bg-instagram-blue text-white' : product.badge === 'HOT' ? 'bg-instagram-yellow text-white' : 'bg-instagram-rose text-white'}">${product.badge}</span>` : ''}
+                ${product.badge ? `<span class="absolute -top-2 right-2 px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${product.badge === "CHEAPEST" ? "bg-instagram-green text-white" : product.badge === "POPULAIRE" ? "bg-instagram-blue text-white" : product.badge === "HOT" ? "bg-instagram-yellow text-white" : "bg-instagram-rose text-white"}">${product.badge}</span>` : ""}
                 <div class="w-16 h-16 rounded-full bg-gradient-to-br from-instagram-bgSecondary to-white dark:from-neutral-900 dark:to-neutral-950 flex items-center justify-center">
                     <i data-lucide="gem" class="w-8 h-8 text-instagram-blue"></i>
                 </div>
@@ -100,10 +136,12 @@ class DetailView {
                 </div>
                 <button class="add-to-cart-btn w-full py-2 rounded-xl border bg-neutral-300 dark:bg-neutral-600 hover:bg-neutral-600 text-white text-xs font-bold uppercase tracking-wider transition-colors" data-product-id="${product.id}">AJOUTER</button>
             </div>
-        `
+        `,
       )
       .join("");
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
   }
 }
 
@@ -121,7 +159,7 @@ class ProfilView {
                       <img src="${game.image}" alt="${game.name}" class="w-10 h-10 object-contain" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(game.name)}&background=833AB4&color=fff&size=80'"/>
                       <span class="text-xs font-bold truncate">${game.name}</span>
                   </button>
-              `
+              `,
           )
           .join("");
       }
@@ -155,9 +193,13 @@ class ProfilView {
     }
 
     const nameEl = document.querySelector("#page-profil h3");
-    if (nameEl) nameEl.textContent = AuthModel.currentUser ? (UserModel.name || AuthModel.currentUser.name) : "Invité";
+    if (nameEl)
+      nameEl.textContent = AuthModel.currentUser
+        ? UserModel.name || AuthModel.currentUser.name
+        : "Invité";
     const profileDia = document.getElementById("profile-diamonds");
-    if (profileDia) profileDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
+    if (profileDia)
+      profileDia.textContent = AuthModel.currentUser ? UserModel.diamonds : 0;
     try {
       lucide.createIcons();
     } catch (e) {}
@@ -174,9 +216,23 @@ class HistoriqueView {
   }
 
   static txStatus(status) {
-    if (status === "valide") return { key: "completed", className: "bg-green-50 dark:bg-green-950/30 text-instagram-green", text: "Terminé" };
-    if (status === "rejete") return { key: "cancelled", className: "bg-red-50 dark:bg-red-950/30 text-instagram-red", text: "Rejeté" };
-    return { key: "pending", className: "bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow", text: "En validation" };
+    if (status === "valide")
+      return {
+        key: "completed",
+        className: "bg-green-50 dark:bg-green-950/30 text-instagram-green",
+        text: "Terminé",
+      };
+    if (status === "rejete")
+      return {
+        key: "cancelled",
+        className: "bg-red-50 dark:bg-red-950/30 text-instagram-red",
+        text: "Rejeté",
+      };
+    return {
+      key: "pending",
+      className: "bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow",
+      text: "En validation",
+    };
   }
 
   static transactionCard(tx) {
@@ -243,15 +299,29 @@ class HistoriqueView {
     const user = AuthModel.currentUser;
     const transactions = user ? TransactionStoreModel.forBuyer(user.id) : [];
     const entries = [
-      ...OrderStoreModel.orders.map((order) => ({ kind: "order", data: order, status: order.status, created: order.id?.includes("-") ? parseInt(order.id.split("-")[1]) || 0 : 0 })),
-      ...transactions.map((tx) => ({ kind: "tx", data: tx, status: this.txStatus(tx.status).key, created: tx.created_at || 0 })),
+      ...OrderStoreModel.orders.map((order) => ({
+        kind: "order",
+        data: order,
+        status: order.status,
+        created: order.id?.includes("-")
+          ? parseInt(order.id.split("-")[1]) || 0
+          : 0,
+      })),
+      ...transactions.map((tx) => ({
+        kind: "tx",
+        data: tx,
+        status: this.txStatus(tx.status).key,
+        created: tx.created_at || 0,
+      })),
     ]
       .filter((entry) => filter === "all" || entry.status === filter)
       .sort((a, b) => b.created - a.created);
 
     if (entries.length === 0) {
       list.innerHTML = `<div class="text-center py-10 text-instagram-textSecondary dark:text-neutral-400"><i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i><p class="text-sm">Aucune commande</p></div>`;
-      try { lucide.createIcons(); } catch (e) {}
+      try {
+        lucide.createIcons();
+      } catch (e) {}
       HeaderView.updateHistoryBadge();
       return;
     }
@@ -261,14 +331,27 @@ class HistoriqueView {
         if (entry.kind === "tx") return this.transactionCard(entry.data);
         const order = entry.data;
         const game = GameModel.games.find((g) => g.id === order.gameId);
-        const statusClass = order.status === 'completed' ? 'bg-green-50 dark:bg-green-950/30 text-instagram-green' : order.status === 'cancelled' ? 'bg-red-50 dark:bg-red-950/30 text-instagram-red' : 'bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow';
-        const statusText = order.status === 'completed' ? 'Terminé' : order.status === 'cancelled' ? 'Annulé' : 'En attente';
-        const dateStr = order.id && order.id.includes("-") ? new Date(parseInt(order.id.split("-")[1])).toLocaleString("fr-FR") : "";
+        const statusClass =
+          order.status === "completed"
+            ? "bg-green-50 dark:bg-green-950/30 text-instagram-green"
+            : order.status === "cancelled"
+              ? "bg-red-50 dark:bg-red-950/30 text-instagram-red"
+              : "bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow";
+        const statusText =
+          order.status === "completed"
+            ? "Terminé"
+            : order.status === "cancelled"
+              ? "Annulé"
+              : "En attente";
+        const dateStr =
+          order.id && order.id.includes("-")
+            ? new Date(parseInt(order.id.split("-")[1])).toLocaleString("fr-FR")
+            : "";
         return `
           <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden animate-slide-up">
             <div class="flex items-center justify-between p-3 border-b border-instagram-border dark:border-neutral-800">
               <div class="flex items-center gap-3">
-                <img src="${game?.image || './images/games/freefire.png'}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
+                <img src="${game?.image || "./images/games/freefire.png"}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
                 <div>
                   <p class="text-sm font-bold">${game?.name || order.gameId}</p>
                   <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${order.productName} x${order.quantity}</p>
@@ -280,7 +363,7 @@ class HistoriqueView {
             </div>
             <div class="p-3 space-y-1.5 text-sm">
               <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">UID</span><span class="font-mono font-semibold text-instagram-blue">${order.uid}</span></div>
-              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Total</span><span class="font-extrabold">${order.total.toLocaleString('fr-FR')} Ar</span></div>
+              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Total</span><span class="font-extrabold">${order.total.toLocaleString("fr-FR")} Ar</span></div>
               <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">N° Commande</span><span class="font-mono text-xs text-instagram-textSecondary dark:text-neutral-400">${order.id}</span></div>
               ${dateStr ? `<div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Date</span><span class="text-xs text-instagram-textSecondary dark:text-neutral-400">${dateStr}</span></div>` : ""}
               <div class="flex gap-2 pt-2">
@@ -292,7 +375,9 @@ class HistoriqueView {
         `;
       })
       .join("");
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
     HeaderView.updateHistoryBadge();
   }
 }
@@ -303,8 +388,17 @@ class CartView {
     const item = CartModel.items.find((i) => i.gameId === gameId);
     const uid = String(item?.uid || "");
     const safeUid = uid.replace(/"/g, "&quot;");
-    const nickname = String(item?.nickname || (uid === UserModel.getGameId(gameId) ? UserModel.getGameNickname(gameId) : "") || "");
-    const safeNickname = nickname.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const nickname = String(
+      item?.nickname ||
+        (uid === UserModel.getGameId(gameId)
+          ? UserModel.getGameNickname(gameId)
+          : "") ||
+        "",
+    );
+    const safeNickname = nickname
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
     const verified = uid !== "" && nickname !== "";
     return `
       <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden" data-credentials-game="${gameId}">
@@ -336,7 +430,9 @@ class CartView {
   }
 
   static focusCredentials(gameId) {
-    const section = document.querySelector(`[data-credentials-game="${gameId}"]`);
+    const section = document.querySelector(
+      `[data-credentials-game="${gameId}"]`,
+    );
     if (!section) return;
     section.scrollIntoView({ behavior: "smooth", block: "center" });
     const input = section.querySelector(".player-id-input");
@@ -352,19 +448,26 @@ class CartView {
       container.innerHTML = `<div class="text-center py-10 text-instagram-textSecondary dark:text-neutral-400"><i data-lucide="shopping-cart" class="w-12 h-12 mx-auto mb-2 opacity-50"></i><p class="text-sm">Panier vide</p></div>`;
       if (totalEl) totalEl.textContent = "0 Ar";
       if (countEl) countEl.textContent = "0 article(s)";
-      try { lucide.createIcons(); } catch (e) {}
+      try {
+        lucide.createIcons();
+      } catch (e) {}
       HeaderView.updateCartBadge();
       return;
     }
-    const topupItems = CartModel.items.filter((item) => item.kind !== "account");
+    const topupItems = CartModel.items.filter(
+      (item) => item.kind !== "account",
+    );
     const gameIds = [...new Set(topupItems.map((item) => item.gameId))];
-    const credentials = gameIds.map((gameId) => this.credentialsTemplate(gameId)).join("");
+    const credentials = gameIds
+      .map((gameId) => this.credentialsTemplate(gameId))
+      .join("");
     const items = CartModel.items
       .map((item) => {
         if (item.kind === "account") {
           const account = AccountStoreModel.find(item.accountId);
           const until = account?.reserved_until || item.reservedUntil || 0;
-          const accountImage = account?.images_proof?.[0] || gameCoverFor(item.gameType);
+          const accountImage =
+            account?.images_proof?.[0] || gameCoverFor(item.gameType);
           return `
             <div class="p-3 rounded-xl bg-white dark:bg-neutral-950 border border-yellow-200 dark:border-yellow-900">
               <div class="flex items-start gap-3">
@@ -392,7 +495,7 @@ class CartView {
         return `
           <div class="flex items-center justify-between p-3 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-instagram-border dark:border-neutral-800">
             <div class="flex items-center gap-3 flex-1 min-w-0">
-              <img src="${game?.image || './images/games/freefire.png'}" alt="" class="w-10 h-10 object-contain rounded-lg"/>
+              <img src="${game?.image || "./images/games/freefire.png"}" alt="" class="w-10 h-10 object-contain rounded-lg"/>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold truncate">${game?.name || item.gameId} - ${item.productName}</p>
                 <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 font-mono">UID: ${item.uid || "-"}</p>
@@ -414,9 +517,12 @@ class CartView {
       })
       .join("");
     container.innerHTML = `${credentials}${items}`;
-    if (totalEl) totalEl.textContent = CartModel.total.toLocaleString("fr-FR") + " Ar";
+    if (totalEl)
+      totalEl.textContent = CartModel.total.toLocaleString("fr-FR") + " Ar";
     if (countEl) countEl.textContent = CartModel.count + " article(s)";
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
     HeaderView.updateCartBadge();
   }
 }
@@ -461,7 +567,9 @@ class AIView {
       container.appendChild(msg);
     }
     container.scrollTop = container.scrollHeight;
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
   }
 
   static showTyping() {
@@ -482,7 +590,9 @@ class AIView {
     `;
     container.appendChild(msg);
     container.scrollTop = container.scrollHeight;
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
   }
 
   static hideTyping() {

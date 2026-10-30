@@ -9,9 +9,24 @@ const RESERVATION_MINUTES = 15;
 const ADMIN_SMS_PHONE = "034 80 970 30";
 const ADMIN_USER_ID = "U-ADMIN";
 const PAYMENT_OPERATORS = {
-  Yas: { label: "Yas (Telma Money)", number: "034 80 970 30", holder: "Tolotra Michaël", color: "#1f4ffb" },
-  Airtel: { label: "Airtel Money", number: "033 36 665 25", holder: "Miora Marinah", color: "#E40000" },
-  Orange: { label: "Orange Money", number: "032 65 290 99", holder: "Tolotra Michaël", color: "#FF7900" },
+  Yas: {
+    label: "Yas (Telma Money)",
+    number: "034 80 970 30",
+    holder: "Tolotra Michaël",
+    image: "./images/operators/mvola.png",
+  },
+  Airtel: {
+    label: "Airtel Money",
+    number: "033 36 665 25",
+    holder: "Miora Marinah",
+    image: "./images/operators/airtel.png",
+  },
+  Orange: {
+    label: "Orange Money",
+    number: "032 65 290 99",
+    holder: "Tolotra Michaël",
+    image: "./images/operators/orange.png",
+  },
 };
 
 function storeRead(key, fallback) {
@@ -34,13 +49,21 @@ function storeWrite(key, value) {
 }
 
 function gameCoverFor(gameType) {
-  return String(gameType || "").toLowerCase().includes("pubg")
+  return String(gameType || "")
+    .toLowerCase()
+    .includes("pubg")
     ? "./images/games/pubg.png"
     : "./images/games/freefire.png";
 }
 
 function storeUid(prefix) {
-  return prefix + "-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  return (
+    prefix +
+    "-" +
+    Date.now().toString(36).toUpperCase() +
+    "-" +
+    Math.random().toString(36).slice(2, 6).toUpperCase()
+  );
 }
 
 function formatAr(value) {
@@ -59,13 +82,15 @@ function formatDate(ts) {
 }
 
 function statusLabelFor(status) {
-  return {
-    en_attente: "En attente de modération",
-    en_ligne: "En ligne",
-    reserve: "Réservé / En validation",
-    vendu: "Vendu",
-    rejete: "Refusé",
-  }[status] || status;
+  return (
+    {
+      en_attente: "En attente de modération",
+      en_ligne: "En ligne",
+      reserve: "Réservé / En validation",
+      vendu: "Vendu",
+      rejete: "Refusé",
+    }[status] || status
+  );
 }
 
 const ImageUtil = {
@@ -129,7 +154,10 @@ const AccountStoreModel = {
           "Compte personnel très bien entretenu. Niveau 65, plusieurs sets légendaires, pets évolués et armes exclusives. Aucune sanction, aucun bannissement. Connexion Facebook principale.",
         price_ar: 85000,
         status: "en_ligne",
-        images_proof: ["./images/games/freefire.png", "./images/games/freefire-bg.png"],
+        images_proof: [
+          "./images/games/freefire.png",
+          "./images/games/freefire-bg.png",
+        ],
         login_method: "Facebook",
         account_email: "ff.compte.prive@example.com",
         account_password: "FF-Pr0tected-2024",
@@ -247,7 +275,9 @@ const AccountStoreModel = {
       description: data.description,
       price_ar: Number(data.price_ar || 0),
       status: "en_attente",
-      images_proof: Array.isArray(data.images_proof) ? data.images_proof.slice(0, 50) : [],
+      images_proof: Array.isArray(data.images_proof)
+        ? data.images_proof.slice(0, 50)
+        : [],
       login_method: data.login_method,
       account_email: data.account_email,
       account_password: data.account_password,
@@ -258,7 +288,9 @@ const AccountStoreModel = {
     this.accounts.unshift(account);
     if (!this.save()) {
       this.accounts.shift();
-      throw new Error("Stockage local plein — réduisez le nombre ou la taille des images.");
+      throw new Error(
+        "Stockage local plein — réduisez le nombre ou la taille des images.",
+      );
     }
     return account;
   },
@@ -299,7 +331,8 @@ const AccountStoreModel = {
     const account = this.find(id);
     if (!account || account.status !== "reserve") return null;
     if (account.awaiting_validation) return null;
-    if (userId && account.reserved_by && account.reserved_by !== userId) return null;
+    if (userId && account.reserved_by && account.reserved_by !== userId)
+      return null;
     account.status = "en_ligne";
     delete account.reserved_by;
     delete account.reserved_until;
@@ -470,7 +503,8 @@ const NotificationStoreModel = {
   },
 
   unreadCount(userId) {
-    return this.notifications.filter((n) => n.user_id === userId && !n.read).length;
+    return this.notifications.filter((n) => n.user_id === userId && !n.read)
+      .length;
   },
 
   markRead(id) {
@@ -542,7 +576,8 @@ const AuditStoreModel = {
       action,
       email: email || "inconnu",
       details,
-      user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "n/a",
+      user_agent:
+        typeof navigator !== "undefined" ? navigator.userAgent : "n/a",
       created_at: Date.now(),
     };
     this.entries.unshift(entry);
@@ -561,17 +596,28 @@ const AdminAuthModel = {
   SESSION_MINUTES: 60,
 
   login(email, password) {
-    const clean = String(email || "").toLowerCase().trim();
+    const clean = String(email || "")
+      .toLowerCase()
+      .trim();
     const user = (AuthModel.users || []).find(
-      (u) => u.email === clean && u.password === password && u.role === "admin"
+      (u) => u.email === clean && u.password === password && u.role === "admin",
     );
     if (!user) {
-      AuditStoreModel.add("admin_login_failed", clean, { reason: "Identifiants ou rôle invalides" });
+      AuditStoreModel.add("admin_login_failed", clean, {
+        reason: "Identifiants ou rôle invalides",
+      });
       throw new Error("Identifiants administrateur invalides.");
     }
-    const session = { user_id: user.id, email: user.email, login_at: Date.now(), expires_at: Date.now() + this.SESSION_MINUTES * 60 * 1000 };
+    const session = {
+      user_id: user.id,
+      email: user.email,
+      login_at: Date.now(),
+      expires_at: Date.now() + this.SESSION_MINUTES * 60 * 1000,
+    };
     storeWrite(this.SESSION_KEY, session);
-    AuditStoreModel.add("admin_login_success", user.email, { user_id: user.id });
+    AuditStoreModel.add("admin_login_success", user.email, {
+      user_id: user.id,
+    });
     return session;
   },
 

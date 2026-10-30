@@ -29,7 +29,10 @@ function checkoutEscape(value) {
 }
 
 function checkoutTotal() {
-  return CheckoutState.accounts.reduce((sum, account) => sum + Number(account?.price_ar || 0), 0);
+  return CheckoutState.accounts.reduce(
+    (sum, account) => sum + Number(account?.price_ar || 0),
+    0,
+  );
 }
 
 function setupCheckout() {
@@ -37,7 +40,9 @@ function setupCheckout() {
   StoreModel.load();
   AuthModel.init();
   Storage.load();
-  try { lucide.createIcons(); } catch (e) {}
+  try {
+    lucide.createIcons();
+  } catch (e) {}
 
   const user = AuthModel.currentUser;
   if (!user) {
@@ -48,11 +53,20 @@ function setupCheckout() {
   AccountStoreModel.expireReservations();
   CheckoutState.accounts = CartModel.accountItems
     .map((item) => AccountStoreModel.find(item.accountId))
-    .filter((account) => account && account.status === "reserve" && (!account.reserved_until || account.reserved_until > Date.now()));
+    .filter(
+      (account) =>
+        account &&
+        account.status === "reserve" &&
+        (!account.reserved_until || account.reserved_until > Date.now()),
+    );
 
   CartModel.accountItems.forEach((item) => {
     const account = AccountStoreModel.find(item.accountId);
-    if (!account || account.status === "en_ligne" || account.status === "vendu") {
+    if (
+      !account ||
+      account.status === "en_ligne" ||
+      account.status === "vendu"
+    ) {
       CartModel.removeAccountSilently(item.accountId);
     }
   });
@@ -81,7 +95,8 @@ function renderAccounts() {
   if (!container) return;
   container.innerHTML = CheckoutState.accounts
     .map((account) => {
-      const cover = account.images_proof?.[0] || gameCoverFor(account.game_type);
+      const cover =
+        account.images_proof?.[0] || gameCoverFor(account.game_type);
       return `
         <div class="flex items-center gap-3 p-3 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-instagram-border dark:border-neutral-800">
           <img src="${cover}" alt="" class="w-14 h-14 rounded-xl object-cover bg-white dark:bg-neutral-950 shrink-0"/>
@@ -100,9 +115,10 @@ function renderOperators() {
   const container = document.getElementById("operator-list");
   if (!container) return;
   container.innerHTML = Object.entries(PAYMENT_OPERATORS)
-    .map(([key, operator]) => `
+    .map(
+      ([key, operator]) => `
       <div class="operator-option flex items-center gap-3 p-3 rounded-xl border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 cursor-pointer hover:border-instagram-blue transition-all" data-operator="${key}">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0" style="background:${operator.color}">${key === "Yas" ? "YAS" : key === "Airtel" ? "AM" : "OM"}</div>
+        <img src="${operator.image}" alt="${operator.label}" class="w-10 h-10 rounded-xl object-contain shrink-0" loading="lazy"/>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-extrabold">${operator.label}</p>
           <p class="text-xs font-mono font-bold text-instagram-blue">${operator.number}</p>
@@ -112,9 +128,12 @@ function renderOperators() {
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
         </button>
         <span class="operator-check w-5 h-5 rounded-full border-2 border-instagram-border dark:border-neutral-700 flex items-center justify-center shrink-0"></span>
-      </div>`)
+      </div>`,
+    )
     .join("");
-  try { lucide.createIcons(); } catch (e) {}
+  try {
+    lucide.createIcons();
+  } catch (e) {}
 }
 
 function selectOperator(key) {
@@ -129,7 +148,9 @@ function selectOperator(key) {
     if (check) {
       check.classList.toggle("border-instagram-blue", active);
       check.classList.toggle("bg-instagram-blue", active);
-      check.innerHTML = active ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : "";
+      check.innerHTML = active
+        ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>'
+        : "";
     }
   });
   const label = document.getElementById("selected-operator-label");
@@ -139,7 +160,9 @@ function selectOperator(key) {
       ? `Transfert via<br><span class="text-instagram-blue font-extrabold">${operator.label}</span><br><span class="font-mono">${operator.number}</span>`
       : "Aucun opérateur";
   }
-  try { lucide.createIcons(); } catch (e) {}
+  try {
+    lucide.createIcons();
+  } catch (e) {}
 }
 
 function updateTotal() {
@@ -148,7 +171,9 @@ function updateTotal() {
 }
 
 function earliestReservation() {
-  const untils = CheckoutState.accounts.map((a) => a.reserved_until).filter(Boolean);
+  const untils = CheckoutState.accounts
+    .map((a) => a.reserved_until)
+    .filter(Boolean);
   return untils.length ? Math.min(...untils) : 0;
 }
 
@@ -160,7 +185,8 @@ function updateCountdown() {
   const remaining = Math.max(0, until - Date.now());
   const m = Math.floor(remaining / 60000);
   const s = Math.floor((remaining % 60000) / 1000);
-  el.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  el.textContent =
+    String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   if (remaining <= 0) {
     el.textContent = "00:00";
     checkReservationState();
@@ -178,7 +204,8 @@ function checkReservationState() {
 
   CheckoutState.accounts.forEach((account) => {
     const fresh = AccountStoreModel.find(account.id);
-    if (!fresh || fresh.status !== "reserve") CartModel.removeAccountSilently(account.id);
+    if (!fresh || fresh.status !== "reserve")
+      CartModel.removeAccountSilently(account.id);
   });
   CheckoutState.accounts = stillReserved;
   if (CheckoutState.accounts.length === 0) {
@@ -186,9 +213,14 @@ function checkReservationState() {
     document.getElementById("reservation-banner")?.classList.add("hidden");
     document.getElementById("reservation-expired")?.classList.remove("hidden");
     document.getElementById("checkout-bar")?.classList.add("hidden");
-    document.getElementById("payment-form")?.querySelectorAll("input, button, textarea").forEach((el) => (el.disabled = true));
+    document
+      .getElementById("payment-form")
+      ?.querySelectorAll("input, button, textarea")
+      .forEach((el) => (el.disabled = true));
     checkoutToast("Réservation expirée — le compte est de nouveau en vente");
-    try { lucide.createIcons(); } catch (e) {}
+    try {
+      lucide.createIcons();
+    } catch (e) {}
     return;
   }
   renderAccounts();
@@ -220,20 +252,20 @@ function notifyPaymentSubmitted(transaction, account) {
     "payment_pending",
     "Nouvelle transaction en attente",
     `Compte ${account.game_type} #${account.id.slice(-4)} — ${formatAr(transaction.price_ar)} — Réf : ${transaction.sms_reference}.`,
-    { transaction_id: transaction.id, account_id: account.id }
+    { transaction_id: transaction.id, account_id: account.id },
   );
   SmsStoreModel.send(
     ADMIN_SMS_PHONE,
     `MickaStore : Nouvelle transaction en attente pour le compte ${account.game_type} #${account.id.slice(-4)}. Réf : ${transaction.sms_reference}.`,
     "admin_transaction",
-    transaction.id
+    transaction.id,
   );
   NotificationStoreModel.add(
     transaction.buyer_id,
     "payment_pending",
     "Paiement en cours de vérification",
     `Votre déclaration pour « ${account.title} » a bien été reçue. Référence : ${transaction.sms_reference}.`,
-    { transaction_id: transaction.id }
+    { transaction_id: transaction.id },
   );
 }
 
@@ -248,20 +280,30 @@ function submitPayment() {
     showPaymentError("Votre réservation a expiré. Retournez à la boutique.");
     return;
   }
-  if (!CheckoutState.operator) return showPaymentError("Sélectionnez un opérateur de paiement.");
+  if (!CheckoutState.operator)
+    return showPaymentError("Sélectionnez un opérateur de paiement.");
   const name = document.getElementById("buyer-name")?.value.trim() || "";
   const phone = document.getElementById("buyer-phone")?.value.trim() || "";
-  const reference = document.getElementById("sms-reference")?.value.trim() || "";
+  const reference =
+    document.getElementById("sms-reference")?.value.trim() || "";
   if (name.length < 3) return showPaymentError("Indiquez votre nom complet.");
-  if (!/^0(32|33|34|37|38)\s?\d{2}\s?\d{3}\s?\d{2}$/.test(phone)) return showPaymentError("Numéro expéditeur invalide (format malgache attendu).");
-  if (reference.length < 4) return showPaymentError("Le code de référence SMS est obligatoire.");
-  if (!CheckoutState.screenshot) return showPaymentError("Ajoutez la capture d'écran de votre ticket.");
+  if (!/^0(32|33|34|37|38)\s?\d{2}\s?\d{3}\s?\d{2}$/.test(phone))
+    return showPaymentError(
+      "Numéro expéditeur invalide (format malgache attendu).",
+    );
+  if (reference.length < 4)
+    return showPaymentError("Le code de référence SMS est obligatoire.");
+  if (!CheckoutState.screenshot)
+    return showPaymentError("Ajoutez la capture d'écran de votre ticket.");
 
   const btn = document.getElementById("btn-submit-payment");
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> Envoi en cours...';
-    try { lucide.createIcons(); } catch (e) {}
+    btn.innerHTML =
+      '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> Envoi en cours...';
+    try {
+      lucide.createIcons();
+    } catch (e) {}
   }
 
   const groupId = storeUid("GRP");
@@ -301,7 +343,9 @@ function submitPayment() {
       <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Transaction(s)</span><span class="font-mono text-[10px] text-right">${created.map((t) => checkoutEscape(t.id)).join("<br>")}</span></div>
       <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Statut</span><span class="font-bold text-instagram-yellow">En attente de validation</span></div>`;
   }
-  try { lucide.createIcons(); } catch (e) {}
+  try {
+    lucide.createIcons();
+  } catch (e) {}
   checkoutToast("Déclaration envoyée — vérification en cours");
 }
 
@@ -311,7 +355,9 @@ function bindEvents() {
     const copyBtn = e.target.closest(".operator-copy-btn");
     if (copyBtn) {
       try {
-        await navigator.clipboard.writeText(decodeURIComponent(copyBtn.dataset.copy || ""));
+        await navigator.clipboard.writeText(
+          decodeURIComponent(copyBtn.dataset.copy || ""),
+        );
         checkoutToast("Numéro copié");
       } catch (err) {
         checkoutToast("Copie impossible");
@@ -322,32 +368,38 @@ function bindEvents() {
     if (option) selectOperator(option.dataset.operator);
   });
 
-  document.getElementById("screenshot-input")?.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      checkoutToast("Fichier image requis");
-      return;
-    }
-    try {
-      CheckoutState.screenshot = await ImageUtil.compress(file, 1400, 0.75);
-      const preview = document.getElementById("screenshot-preview");
-      const img = document.getElementById("screenshot-img");
-      if (img) img.src = CheckoutState.screenshot;
-      preview?.classList.remove("hidden");
-    } catch (err) {
-      checkoutToast("Lecture de l'image impossible");
-    }
-  });
+  document
+    .getElementById("screenshot-input")
+    ?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        checkoutToast("Fichier image requis");
+        return;
+      }
+      try {
+        CheckoutState.screenshot = await ImageUtil.compress(file, 1400, 0.75);
+        const preview = document.getElementById("screenshot-preview");
+        const img = document.getElementById("screenshot-img");
+        if (img) img.src = CheckoutState.screenshot;
+        preview?.classList.remove("hidden");
+      } catch (err) {
+        checkoutToast("Lecture de l'image impossible");
+      }
+    });
 
-  document.getElementById("btn-remove-screenshot")?.addEventListener("click", () => {
-    CheckoutState.screenshot = "";
-    const input = document.getElementById("screenshot-input");
-    if (input) input.value = "";
-    document.getElementById("screenshot-preview")?.classList.add("hidden");
-  });
+  document
+    .getElementById("btn-remove-screenshot")
+    ?.addEventListener("click", () => {
+      CheckoutState.screenshot = "";
+      const input = document.getElementById("screenshot-input");
+      if (input) input.value = "";
+      document.getElementById("screenshot-preview")?.classList.add("hidden");
+    });
 
-  document.getElementById("btn-submit-payment")?.addEventListener("click", submitPayment);
+  document
+    .getElementById("btn-submit-payment")
+    ?.addEventListener("click", submitPayment);
   document.getElementById("payment-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     submitPayment();

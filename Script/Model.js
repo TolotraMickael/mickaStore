@@ -8,7 +8,10 @@ const Storage = {
     try {
       localStorage.setItem("mickastore_user", JSON.stringify(UserModel));
       localStorage.setItem("mickastore_cart", JSON.stringify(CartModel.items));
-      localStorage.setItem("mickastore_orders", JSON.stringify(OrderStoreModel.orders));
+      localStorage.setItem(
+        "mickastore_orders",
+        JSON.stringify(OrderStoreModel.orders),
+      );
     } catch (e) {
       console.warn("Storage save failed", e);
     }
@@ -21,7 +24,11 @@ const Storage = {
         UserModel.balanceAr = parsed.balanceAr || 0;
         UserModel.diamonds = parsed.diamonds || 0;
         UserModel.uids = parsed.uids || { freefire: "", pubg: "", mlbb: "" };
-        UserModel.nicknames = parsed.nicknames || { freefire: "", pubg: "", mlbb: "" };
+        UserModel.nicknames = parsed.nicknames || {
+          freefire: "",
+          pubg: "",
+          mlbb: "",
+        };
       }
       const cart = localStorage.getItem("mickastore_cart");
       if (cart) {
@@ -48,41 +55,99 @@ const GameModel = {
         id: "freefire",
         name: "Free Fire",
         image: "./images/games/freefire.png",
+        coverImage: "./images/games/freefire-bg.png",
         currency: "Diamonds",
         type: "mobile",
-        description: "Rechargez vos diamants Free Fire instantanément avec votre UID.",
+        description:
+          "Rechargez vos diamants Free Fire instantanément avec votre UID.",
         products: [
-          { id: "ff-100", gameId: "freefire", amount: "100 Diamonds", price: 5000, badge: "CHEAPEST" },
-          { id: "ff-210", gameId: "freefire", amount: "210 Diamonds", price: 10000 },
-          { id: "ff-530", gameId: "freefire", amount: "530 Diamonds", price: 25000, badge: "POPULAIRE" },
-          { id: "ff-1080", gameId: "freefire", amount: "1080 Diamonds", price: 50000, badge: "HOT" },
+          {
+            id: "ff-100",
+            gameId: "freefire",
+            amount: "100 Diamonds",
+            price: 5000,
+            badge: "CHEAPEST",
+          },
+          {
+            id: "ff-210",
+            gameId: "freefire",
+            amount: "210 Diamonds",
+            price: 10000,
+          },
+          {
+            id: "ff-530",
+            gameId: "freefire",
+            amount: "530 Diamonds",
+            price: 25000,
+            badge: "POPULAIRE",
+          },
+          {
+            id: "ff-1080",
+            gameId: "freefire",
+            amount: "1080 Diamonds",
+            price: 50000,
+            badge: "HOT",
+          },
         ],
       },
       {
         id: "pubg",
         name: "PUBG Mobile",
         image: "./images/games/pubg.png",
+        coverImage: "./images/games/pubg-bg.png",
         currency: "UC",
         type: "mobile",
-        description: "Achetez vos UC PUBG Mobile au meilleur prix instantanément.",
+        description:
+          "Achetez vos UC PUBG Mobile au meilleur prix instantanément.",
         products: [
           { id: "pubg-60", gameId: "pubg", amount: "60 UC", price: 6000 },
-          { id: "pubg-325", gameId: "pubg", amount: "325 UC", price: 30000, badge: "POPULAIRE" },
-          { id: "pubg-660", gameId: "pubg", amount: "660 UC", price: 60000, badge: "BEST" },
+          {
+            id: "pubg-325",
+            gameId: "pubg",
+            amount: "325 UC",
+            price: 30000,
+            badge: "POPULAIRE",
+          },
+          {
+            id: "pubg-660",
+            gameId: "pubg",
+            amount: "660 UC",
+            price: 60000,
+            badge: "BEST",
+          },
         ],
       },
       {
         id: "mlbb",
         name: "Mobile Legends",
         image: "./images/games/mlbb.png",
+        coverImage: "./images/games/mlbb-bg.png",
         currency: "Diamonds",
         type: "mobile",
-        description: "Recharge rapide de vos diamants Mobile Legends Bang Bang.",
+        description:
+          "Recharge rapide de vos diamants Mobile Legends Bang Bang.",
         products: [
           { id: "mlbb-86", gameId: "mlbb", amount: "86 Diamonds", price: 9000 },
-          { id: "mlbb-172", gameId: "mlbb", amount: "172 Diamonds", price: 18000 },
-          { id: "mlbb-257", gameId: "mlbb", amount: "257 Diamonds", price: 25000, badge: "POPULAIRE" },
-          { id: "mlbb-706", gameId: "mlbb", amount: "706 Diamonds", price: 65000, badge: "HOT" },
+          {
+            id: "mlbb-172",
+            gameId: "mlbb",
+            amount: "172 Diamonds",
+            price: 18000,
+          },
+          {
+            id: "mlbb-257",
+            gameId: "mlbb",
+            amount: "257 Diamonds",
+            price: 25000,
+            badge: "POPULAIRE",
+          },
+          {
+            id: "mlbb-706",
+            gameId: "mlbb",
+            amount: "706 Diamonds",
+            price: 65000,
+            badge: "HOT",
+          },
         ],
       },
     ];
@@ -95,7 +160,7 @@ const GameModel = {
     }
     if (query) {
       games = games.filter((g) =>
-        g.name.toLowerCase().includes(query.toLowerCase())
+        g.name.toLowerCase().includes(query.toLowerCase()),
       );
     }
     return games;
@@ -113,17 +178,24 @@ const GameModel = {
 const PlayerLookupModel = {
   knownPlayers: {
     freefire: {
-      "2858679068": "G2 KUROKO",
-      "12345678": "MICKA FF",
+      2858679068: "G2 KUROKO",
+      12345678: "MICKA FF",
     },
     pubg: {
-      "5123456789": "PUBG SNIPER",
+      5123456789: "PUBG SNIPER",
     },
     mlbb: {
-      "987654321": "MLBB LEGEND",
+      987654321: "MLBB LEGEND",
     },
   },
-  fallbackNames: ["SHADOW HUNTER", "DARK NINJA", "NOVA PREDATOR", "PHANTOM WOLF", "IRON FALCON", "NIGHT REAPER"],
+  fallbackNames: [
+    "SHADOW HUNTER",
+    "DARK NINJA",
+    "NOVA PREDATOR",
+    "PHANTOM WOLF",
+    "IRON FALCON",
+    "NIGHT REAPER",
+  ],
   getNickname(gameId, uid) {
     const cleanUid = (uid || "").trim();
     if (!cleanUid) return "";
@@ -174,7 +246,10 @@ const AuthModel = {
   saveCurrent() {
     try {
       if (this.currentUser) {
-        localStorage.setItem("mickastore_current_user", JSON.stringify(this.currentUser));
+        localStorage.setItem(
+          "mickastore_current_user",
+          JSON.stringify(this.currentUser),
+        );
       } else {
         localStorage.removeItem("mickastore_current_user");
       }
@@ -183,7 +258,8 @@ const AuthModel = {
   register({ name, email, password, provider = "local" }) {
     email = (email || "").toLowerCase().trim();
     if (!email) throw new Error("Email requis");
-    if (this.users.find((u) => u.email === email)) throw new Error("Cet email est déjà utilisé");
+    if (this.users.find((u) => u.email === email))
+      throw new Error("Cet email est déjà utilisé");
     const user = {
       id: "U-" + Date.now(),
       name: name || email.split("@")[0],
@@ -192,7 +268,10 @@ const AuthModel = {
       provider,
       role: "client",
       balance_ar: 0,
-      avatar: "https://ui-avatars.com/api/?name=" + encodeURIComponent(name || email) + "&background=0095F6&color=fff",
+      avatar:
+        "https://ui-avatars.com/api/?name=" +
+        encodeURIComponent(name || email) +
+        "&background=0095F6&color=fff",
       createdAt: Date.now(),
     };
     this.users.push(user);
@@ -201,11 +280,18 @@ const AuthModel = {
     return user;
   },
   login(userOrCreds) {
-    if (userOrCreds && userOrCreds.email && !userOrCreds.password && userOrCreds.provider) {
+    if (
+      userOrCreds &&
+      userOrCreds.email &&
+      !userOrCreds.password &&
+      userOrCreds.provider
+    ) {
       this.currentUser = userOrCreds;
     } else {
       const email = (userOrCreds.email || "").toLowerCase().trim();
-      const user = this.users.find((u) => u.email === email && u.password === userOrCreds.password);
+      const user = this.users.find(
+        (u) => u.email === email && u.password === userOrCreds.password,
+      );
       if (!user) throw new Error("Email ou mot de passe incorrect");
       this.currentUser = user;
     }
@@ -218,9 +304,12 @@ const AuthModel = {
     const email = prompt("Entrez votre email Google");
     if (!email) return null;
     email = email.toLowerCase().trim();
-    let user = this.users.find((u) => u.email === email && u.provider === "google");
+    let user = this.users.find(
+      (u) => u.email === email && u.provider === "google",
+    );
     if (!user) {
-      const name = prompt("Nom affiché", email.split("@")[0]) || email.split("@")[0];
+      const name =
+        prompt("Nom affiché", email.split("@")[0]) || email.split("@")[0];
       user = this.register({ name, email, provider: "google" });
     } else {
       this.login(user);
@@ -309,7 +398,10 @@ const UserModel = {
 const CartModel = {
   items: [],
   get total() {
-    return this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return this.items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
   },
   get count() {
     return this.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -322,7 +414,9 @@ const CartModel = {
   },
   addAccount(account, userId) {
     if (!account) return;
-    const existing = this.items.find((item) => item.kind === "account" && item.accountId === account.id);
+    const existing = this.items.find(
+      (item) => item.kind === "account" && item.accountId === account.id,
+    );
     if (existing) return;
     this.items.push({
       kind: "account",
@@ -342,7 +436,9 @@ const CartModel = {
     Storage.save();
   },
   addItem(product, uid, nickname = "") {
-    const existing = this.items.find((item) => item.productId === product.id && item.uid === uid);
+    const existing = this.items.find(
+      (item) => item.productId === product.id && item.uid === uid,
+    );
     if (existing) {
       existing.quantity++;
       if (nickname) existing.nickname = nickname;
@@ -362,14 +458,19 @@ const CartModel = {
   removeItem(productId) {
     const removed = this.items.find((item) => item.productId === productId);
     this.items = this.items.filter((item) => item.productId !== productId);
-    if (removed?.kind === "account" && typeof AccountStoreModel !== "undefined") {
+    if (
+      removed?.kind === "account" &&
+      typeof AccountStoreModel !== "undefined"
+    ) {
       AccountStoreModel.release(removed.accountId, removed.reservedBy);
     }
     Storage.save();
   },
 
   removeAccountSilently(accountId) {
-    this.items = this.items.filter((item) => !(item.kind === "account" && item.accountId === accountId));
+    this.items = this.items.filter(
+      (item) => !(item.kind === "account" && item.accountId === accountId),
+    );
     Storage.save();
   },
 
@@ -391,7 +492,9 @@ const CartModel = {
     if (typeof AccountStoreModel !== "undefined") {
       this.items
         .filter((item) => item.kind === "account")
-        .forEach((item) => AccountStoreModel.release(item.accountId, item.reservedBy));
+        .forEach((item) =>
+          AccountStoreModel.release(item.accountId, item.reservedBy),
+        );
     }
     this.items = [];
     Storage.save();
@@ -399,7 +502,16 @@ const CartModel = {
 };
 
 class Order {
-  constructor(id, gameId, productName, productId, quantity, total, uid, status) {
+  constructor(
+    id,
+    gameId,
+    productName,
+    productId,
+    quantity,
+    total,
+    uid,
+    status,
+  ) {
     this.id = id;
     this.gameId = gameId;
     this.productName = productName;

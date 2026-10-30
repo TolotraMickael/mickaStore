@@ -63,15 +63,15 @@
         }
     </script>
     <link rel="stylesheet" href="./Css/Styles.css">
-<body class="font-inter bg-white/98 dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
 </head>
+<body class="font-inter bg-white/98 dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
 
     <div data-component="auth-modal"></div>
 
     <div data-component="header"></div>
 
     <!-- Main Content -->
-    <main class="max-w-2xl mx-auto px-4">
+    <main class="max-w-6xl mx-auto px-4">
 
         <div data-component="home-page"></div>
 
@@ -84,6 +84,8 @@
         <div data-component="profile-page"></div>
 
     </main>
+
+    <footer class="site-footer"><span>©<span id="copyright-year"></span> MickaStore</span></footer>
 
     <div data-component="bottom-nav"></div>
 
@@ -102,28 +104,30 @@
     <div data-component="toast"></div>
 
     <!-- Scripts -->
-    <script src="./Script/StoreModel.js" defer></script>
     <script src="./Script/Model.js" defer></script>
-    <script src="./Script/MarketViews.js" defer></script>
     <script src="./Script/Views.js" defer></script>
-    <script src="./Script/MarketControllers.js" defer></script>
+    <script src="./Script/StoreModel.js" defer></script>
+    <script src="./Script/MarketViews.js" defer></script>
     <script src="./Script/Controllers.js" defer></script>
+    <script src="./Script/MarketControllers.js" defer></script>
+
     <script src="./components/Header.js" defer></script>
+    <script src="./components/HomePage.js" defer></script>
+    <script src="./components/UidModal.js" defer></script>
     <script src="./components/BottomNav.js" defer></script>
     <script src="./components/AuthModal.js" defer></script>
-    <script src="./components/HomePage.js" defer></script>
+    <script src="./components/SellModal.js" defer></script>
+    <script src="./components/CartDrawer.js" defer></script>
     <script src="./components/DetailPage.js" defer></script>
+    <script src="./components/Components.js" defer></script>
     <script src="./components/HistoryPage.js" defer></script>
-    <script src="./components/AccountsPage.js" defer></script>
     <script src="./components/ProfilePage.js" defer></script>
     <script src="./components/AiAssistant.js" defer></script>
-    <script src="./components/CartDrawer.js" defer></script>
-    <script src="./components/UidModal.js" defer></script>
+    <script src="./components/AccountsPage.js" defer></script>
     <script src="./components/AccountModal.js" defer></script>
-    <script src="./components/SellModal.js" defer></script>
     <script src="./components/NotificationsDrawer.js" defer></script>
     <script src="./components/Toast.js" defer></script>
-    <script src="./components/Components.js" defer></script>
+
     <script src="./Script/app.js" defer></script>
     <script>
         // Initialize Lucide icons
