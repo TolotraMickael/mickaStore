@@ -79,9 +79,11 @@ class DetailView {
     if (!game) return;
     const titleEl = document.getElementById("detail-game-title");
     const descEl = document.getElementById("detail-game-desc");
+    // const coverEl = document.getElementById("detail-game-cover");
     if (titleEl) titleEl.textContent = game.name;
     if (descEl) descEl.textContent = game.description;
-
+    // if (coverEl) coverEl.textContent = game.image;
+    
     const grid = document.getElementById("products-grid");
     if (!grid) return;
     grid.innerHTML = game.products
@@ -266,7 +268,7 @@ class HistoriqueView {
           <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden animate-slide-up">
             <div class="flex items-center justify-between p-3 border-b border-instagram-border dark:border-neutral-800">
               <div class="flex items-center gap-3">
-                <img src="${game?.image || './images/games/freefire.svg'}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
+                <img src="${game?.image || './images/games/freefire.png'}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
                 <div>
                   <p class="text-sm font-bold">${game?.name || order.gameId}</p>
                   <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${order.productName} x${order.quantity}</p>
@@ -390,7 +392,7 @@ class CartView {
         return `
           <div class="flex items-center justify-between p-3 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 border border-instagram-border dark:border-neutral-800">
             <div class="flex items-center gap-3 flex-1 min-w-0">
-              <img src="${game?.image || './images/games/freefire.svg'}" alt="" class="w-10 h-10 object-contain rounded-lg"/>
+              <img src="${game?.image || './images/games/freefire.png'}" alt="" class="w-10 h-10 object-contain rounded-lg"/>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold truncate">${game?.name || item.gameId} - ${item.productName}</p>
                 <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 font-mono">UID: ${item.uid || "-"}</p>

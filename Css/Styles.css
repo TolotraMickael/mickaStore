@@ -458,19 +458,23 @@ body {
   height: 36px;
   border-radius: 50%;
   border: 1px solid #dfdfdf;
-  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  margin-bottom: 12px;
-  color: #262626;
+  color: #ffffff;
   transition: all 0.2s;
+  background: transparent;
 }
 
-.back-btn:hover {
-  background: #f7f7f7;
-  border-color: #8e8e8e;
+.back-cover {
+  background-image: url("../images/games/freefire-bg.png");
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.banner-cover {
+  background: linear-gradient(0deg, #000000, #0000007b, #0000000b);
+  
 }
 
 /* Game Banner */
@@ -550,8 +554,8 @@ body {
 }
 
 .service-tab:hover:not(.active) {
-  border-color: #464646;
-  color: #464646;
+  border-color: #565656;
+  color: #565656;
 }
 
 .service-icon {
@@ -1473,6 +1477,7 @@ body {
   align-items: center;
   padding: 8px 0 env(safe-area-inset-bottom, 8px);
   padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .nav-item {

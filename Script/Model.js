@@ -244,7 +244,7 @@ const AuthModel = {
 const UserModel = {
   balanceAr: 0,
   diamonds: 15,
-  uids: { freefire: "12345678", pubg: "", mlbb: "" },
+  uids: { freefire: "Ex: 12345678", pubg: "", mlbb: "" },
   nicknames: { freefire: "", pubg: "", mlbb: "" },
   name: "Tolotra Michaël",
   email: "",

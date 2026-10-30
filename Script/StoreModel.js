@@ -9,7 +9,7 @@ const RESERVATION_MINUTES = 15;
 const ADMIN_SMS_PHONE = "034 80 970 30";
 const ADMIN_USER_ID = "U-ADMIN";
 const PAYMENT_OPERATORS = {
-  Yas: { label: "Yas (Telma Money)", number: "034 80 970 30", holder: "Tolotra Michaël", color: "#F5B800" },
+  Yas: { label: "Yas (Telma Money)", number: "034 80 970 30", holder: "Tolotra Michaël", color: "#1f4ffb" },
   Airtel: { label: "Airtel Money", number: "033 36 665 25", holder: "Miora Marinah", color: "#E40000" },
   Orange: { label: "Orange Money", number: "032 65 290 99", holder: "Tolotra Michaël", color: "#FF7900" },
 };
@@ -129,7 +129,7 @@ const AccountStoreModel = {
           "Compte personnel très bien entretenu. Niveau 65, plusieurs sets légendaires, pets évolués et armes exclusives. Aucune sanction, aucun bannissement. Connexion Facebook principale.",
         price_ar: 85000,
         status: "en_ligne",
-        images_proof: ["./images/games/freefire.png", "./images/games/freefire.svg"],
+        images_proof: ["./images/games/freefire.png", "./images/games/freefire-bg.png"],
         login_method: "Facebook",
         account_email: "ff.compte.prive@example.com",
         account_password: "FF-Pr0tected-2024",
@@ -148,7 +148,7 @@ const AccountStoreModel = {
           "Collection de saisons complètes, plus de 120 skins d'armes, 45 tenues. Compte lié à Google, email de récupération inclus. Prêt pour transfert immédiat après validation.",
         price_ar: 150000,
         status: "en_ligne",
-        images_proof: ["./images/games/freefire.svg"],
+        images_proof: ["./images/games/freefire-bg.png"],
         login_method: "Google",
         account_email: "ff.collection@example.com",
         account_password: "C0llect!on2023",
@@ -167,7 +167,7 @@ const AccountStoreModel = {
           "Compte Conqueror saison passée, tenue Mythic complète, M416 Glacier niveau 4. Connexion VK. Toutes les informations de récupération sont disponibles.",
         price_ar: 120000,
         status: "en_ligne",
-        images_proof: ["./images/games/pubg.png", "./images/games/pubg.svg"],
+        images_proof: ["./images/games/pubg.png", "./images/games/pubg-bg.png"],
         login_method: "VK",
         account_email: "pubg.conqueror@example.com",
         account_password: "Pubg-C0nqueror!",
@@ -186,7 +186,7 @@ const AccountStoreModel = {
           "Compte de niveau 42 avec 660 UC restants, plusieurs skins premium et passe de combat acheté. Idéal pour démarrer. Connexion Google.",
         price_ar: 45000,
         status: "en_ligne",
-        images_proof: ["./images/games/pubg.svg"],
+        images_proof: ["./images/games/pubg.png"],
         login_method: "Google",
         account_email: "pubg.pack@example.com",
         account_password: "PackUC#2024",

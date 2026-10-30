@@ -253,7 +253,7 @@ class AccountsController {
     if (!data.title || data.title.length < 4) fieldError("sell-title", "Le titre est obligatoire (4 caractères minimum).");
     if (!data.description || data.description.length < 20) fieldError("sell-description", "La description est obligatoire (20 caractères minimum).");
     if (!data.price_ar || data.price_ar < 1000) fieldError("sell-price", "Indiquez un prix valide (minimum 1 000 Ar).");
-    if (!data.seller_phone || !/^0(32|33|34|37|38)\s?\d{2}\s?\d{3}\s?\d{2}$/.test(data.seller_phone)) fieldError("sell-phone", "Numéro Mobile Money vendeur invalide (ex: 034 12 345 67).");
+    if (!data.seller_phone || !/^0(32|33|34|37|38)\s?\d{2}\s?\d{3}\s?\d{2}$/.test(data.seller_phone)) fieldError("sell-phone", "Numéro Mobile Money vendeur invalide (ex: 034 XX XXX XX).");
     if (!data.account_email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.account_email)) fieldError("sell-account-email", "Email principal du compte invalide.");
     if (!data.account_password) fieldError("sell-account-password", "Le mot de passe du compte est obligatoire.");
     if (this.sellImages.length === 0) fieldError("sell-images-input", "Ajoutez au moins une capture d'écran comme preuve.");
@@ -315,7 +315,7 @@ class AccountsController {
     }
     const reserved = AccountStoreModel.reserve(accountId, AuthModel.currentUser.id);
     if (!reserved) {
-      ToastView.show("Réservation impossible — compte déjà réservé");
+      ToastView.show("Réservation impossible - compte déjà réservé");
       return;
     }
     CartModel.addAccount(reserved, AuthModel.currentUser.id);
@@ -323,7 +323,7 @@ class AccountsController {
     AccountsView.render();
     AccountsView.closeDetail();
     CartController.open();
-    ToastView.showLux("Compte réservé 15 minutes — finalisez votre paiement");
+    ToastView.showLux("Compte réservé 15 minutes - finalisez votre paiement");
   }
 }
 
@@ -372,7 +372,7 @@ class ReservationTicker {
       });
       CartView.render();
       AccountsView.render();
-      ToastView.show("Réservation expirée — le compte est de nouveau en vente");
+      ToastView.show("Réservation expirée - le compte est de nouveau en vente");
     }
 
     document.querySelectorAll(".js-account-countdown").forEach((el) => {
