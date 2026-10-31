@@ -332,13 +332,22 @@ class ProfilController {
 
     document
       .getElementById("btn-wallet-recharge")
-      ?.addEventListener("click", () => {
-        const amount = prompt("Montant à recharger (Ar)", "10000");
-        if (amount !== null && !isNaN(amount) && Number(amount) > 0) {
-          UserModel.addBalance(Number(amount));
-          HeaderView.render();
-          ToastView.show("Recharge effectuée");
-        }
+      ?.addEventListener("click", async () => {
+        const amount = await MickaDialog.prompt({
+          title: "Recharger le portefeuille",
+          message: "Montant à recharger en Ariary.",
+          inputType: "number",
+          value: "10000",
+          placeholder: "Ex: 10000",
+          confirmText: "Recharger",
+          required: true,
+          validate: (value) =>
+            Number(value) > 0 ? "" : "Saisissez un montant valide.",
+        });
+        if (amount === null) return;
+        UserModel.addBalance(Number(amount));
+        HeaderView.render();
+        ToastView.show("Recharge effectuée");
       });
     document
       .getElementById("btn-wallet-withdraw")
@@ -347,7 +356,7 @@ class ProfilController {
       });
 
     document.querySelectorAll(".menu-item").forEach((item) => {
-      item.addEventListener("click", () => {
+      item.addEventListener("click", async () => {
         const action = item.dataset.action;
         switch (action) {
           case "settings":
@@ -360,9 +369,16 @@ class ProfilController {
             AccountsController.openSell();
             break;
           case "logout":
-            if (confirm("Voulez-vous vraiment vous déconnecter ?")) {
+            if (
+              await MickaDialog.confirm({
+                title: "Déconnexion",
+                message: "Voulez-vous vraiment vous déconnecter ?",
+                confirmText: "Se déconnecter",
+                danger: true,
+              })
+            ) {
               UserModel.logout();
-              AuthModel.logout();
+              await AuthModel.logout();
               ToastView.show("Déconnexion réussie");
               HeaderView.render();
               CartView.render();
@@ -602,21 +618,29 @@ class CartController {
       });
     }
 
-    document.getElementById("btn-clear-cart")?.addEventListener("click", () => {
-      if (CartModel.items.length === 0) {
-        ToastView.show("Panier vide");
-        return;
-      }
-      if (confirm("Vider le panier ?")) {
+    document
+      .getElementById("btn-clear-cart")
+      ?.addEventListener("click", async () => {
+        if (CartModel.items.length === 0) {
+          ToastView.show("Panier vide");
+          return;
+        }
+        const confirmed = await MickaDialog.confirm({
+          title: "Vider le panier",
+          message:
+            "Tous les articles seront retirés. Les réservations de comptes seront annulées.",
+          confirmText: "Vider le panier",
+          danger: true,
+        });
+        if (!confirmed) return;
         const hadAccounts = CartModel.hasAccounts;
         CartModel.clear();
         CartView.render();
         if (hadAccounts) AccountsView.render();
         ToastView.show("Panier vidé");
-      }
-    });
+      });
 
-    document.getElementById("btn-checkout")?.addEventListener("click", () => {
+    document.getElementById("btn-checkout")?.addEventListener("click", async () => {
       if (CartModel.items.length === 0) {
         ToastView.show("Panier vide");
         return;
@@ -652,28 +676,29 @@ class CartController {
       }
       const total = CartModel.total;
       if (UserModel.balanceAr < total) {
-        const confirmRecharge = confirm(
-          `Solde insuffisant (${UserModel.balanceAr.toLocaleString("fr-FR")} Ar). Voulez-vous recharger maintenant ?`,
-        );
-        if (confirmRecharge) {
-          const amount = prompt(
-            "Montant à recharger (Ar)",
-            String(Math.max(total - UserModel.balanceAr, 5000)),
-          );
-          if (amount !== null && !isNaN(amount) && Number(amount) > 0) {
-            UserModel.addBalance(Number(amount));
-            HeaderView.render();
-            ToastView.show("Recharge effectuée");
-            if (UserModel.balanceAr >= total) {
-              // proceed
-            } else {
-              ToastView.show("Solde toujours insuffisant");
-              return;
-            }
-          } else {
-            return;
-          }
-        } else {
+        const confirmRecharge = await MickaDialog.confirm({
+          title: "Solde insuffisant",
+          message: `Votre solde est de ${UserModel.balanceAr.toLocaleString("fr-FR")} Ar. Voulez-vous recharger maintenant ?`,
+          confirmText: "Recharger",
+        });
+        if (!confirmRecharge) return;
+        const amount = await MickaDialog.prompt({
+          title: "Recharger le portefeuille",
+          message: "Montant à recharger en Ariary.",
+          inputType: "number",
+          value: String(Math.max(total - UserModel.balanceAr, 5000)),
+          placeholder: "Ex: 10000",
+          confirmText: "Recharger",
+          required: true,
+          validate: (value) =>
+            Number(value) > 0 ? "" : "Saisissez un montant valide.",
+        });
+        if (amount === null) return;
+        UserModel.addBalance(Number(amount));
+        HeaderView.render();
+        ToastView.show("Recharge effectuée");
+        if (UserModel.balanceAr < total) {
+          ToastView.show("Solde toujours insuffisant");
           return;
         }
       }
@@ -2190,7 +2215,7 @@ class AuthController {
       t.classList.add("text-instagram-textSecondary", "dark:text-neutral-400");
     });
 
-    document.getElementById("btn-login")?.addEventListener("click", () => {
+    document.getElementById("btn-login")?.addEventListener("click", async () => {
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
       const emailErr = document.getElementById("login-email-error");
@@ -2214,11 +2239,12 @@ class AuthController {
       }
       if (hasError) return;
       try {
-        AuthModel.login({ email, password });
+        await AuthModel.login({ email, password });
         hideAuthError();
         document.getElementById("auth-gate")?.classList.add("hidden");
         document.body.style.overflow = "";
         UserModel.applyUser(AuthModel.currentUser);
+        await UserModel.hydrateBackendPlayerProfiles();
         HeaderView.render();
         ProfilView.render();
         ToastView.show("Connexion réussie");
@@ -2226,13 +2252,17 @@ class AuthController {
         const message =
           e.message || "Connexion impossible. Vérifiez vos informations.";
         if (message.toLowerCase().includes("incorrect")) {
-          const userExists = AuthModel.users.some(
-            (u) => u.email === email.toLowerCase(),
-          );
-          if (userExists) {
-            setFieldError(passErr, "Mot de passe incorrect.");
+          if (AuthModel.isBackendEnabled()) {
+            setFieldError(passErr, "Email ou mot de passe incorrect.");
           } else {
-            setFieldError(emailErr, "Aucun compte ne correspond à cet email.");
+            const userExists = AuthModel.users.some(
+              (u) => u.email === email.toLowerCase(),
+            );
+            if (userExists) {
+              setFieldError(passErr, "Mot de passe incorrect.");
+            } else {
+              setFieldError(emailErr, "Aucun compte ne correspond à cet email.");
+            }
           }
         } else {
           showAuthError(message);
@@ -2240,7 +2270,7 @@ class AuthController {
       }
     });
 
-    document.getElementById("btn-register")?.addEventListener("click", () => {
+    document.getElementById("btn-register")?.addEventListener("click", async () => {
       const name = document.getElementById("register-name").value.trim();
       const email = document.getElementById("register-email").value.trim();
       const password = document.getElementById("register-password").value;
@@ -2272,11 +2302,12 @@ class AuthController {
       }
       if (hasError) return;
       try {
-        AuthModel.register({ name, email, password, provider: "local" });
+        await AuthModel.register({ name, email, password, provider: "local" });
         hideAuthError();
         document.getElementById("auth-gate")?.classList.add("hidden");
         document.body.style.overflow = "";
         UserModel.applyUser(AuthModel.currentUser);
+        await UserModel.hydrateBackendPlayerProfiles();
         HeaderView.render();
         ProfilView.render();
         ToastView.show("Compte créé avec succès");
@@ -2293,15 +2324,16 @@ class AuthController {
 
     document
       .getElementById("btn-google-login")
-      ?.addEventListener("click", () => {
+      ?.addEventListener("click", async () => {
         hideAuthError();
         try {
-          const user = AuthModel.loginWithGoogle();
+          const user = await AuthModel.loginWithGoogle();
           if (user) {
             hideAuthError();
             document.getElementById("auth-gate")?.classList.add("hidden");
             document.body.style.overflow = "";
             UserModel.applyUser(user);
+            await UserModel.hydrateBackendPlayerProfiles();
             HeaderView.render();
             ProfilView.render();
             ToastView.show("Connexion Google réussie");

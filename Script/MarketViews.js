@@ -43,18 +43,18 @@ class AccountsView {
         const cover = account.images_proof?.[0] || gameCoverFor(account.game_type);
         const isPubg = account.game_type.toLowerCase().includes("pubg");
         return `
-          <div class="account-card group bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden hover:border-instagram-blue hover:shadow-lg transition-all cursor-pointer animate-scale-in" data-account-id="${account.id}">
+          <div class="account-card group bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden hover:border-instagram-blue hover:shadow-lg transition-all cursor-pointer animate-scale-in" data-account-id="${escapeHtml(account.id)}">
             <div class="relative aspect-[4/3] bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-neutral-900 dark:to-neutral-950 overflow-hidden">
-              <img src="${cover}" alt="${account.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${isPubg ? "bg-orange-500" : "bg-rose-500"} text-white">${account.game_type}</span>
+              <img src="${escapeHtml(cover)}" alt="${escapeHtml(account.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${isPubg ? "bg-orange-500" : "bg-rose-500"} text-white">${escapeHtml(account.game_type)}</span>
               <span class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/70 backdrop-blur text-white text-[10px] font-bold">${account.images_proof?.length || 0} preuve(s)</span>
             </div>
             <div class="p-3">
-              <h3 class="text-sm font-extrabold leading-snug line-clamp-2 mb-2 min-h-[2.5rem]">${account.title}</h3>
+              <h3 class="text-sm font-extrabold leading-snug line-clamp-2 mb-2 min-h-[2.5rem]">${escapeHtml(account.title)}</h3>
               <div class="flex items-end justify-between gap-2">
                 <div>
                   <p class="text-lg font-black text-instagram-blue leading-none">${formatAr(account.price_ar)}</p>
-                  <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 mt-1">Vendeur : ${account.seller_name || "MickaStore"}</p>
+                  <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 mt-1">Vendeur : ${escapeHtml(account.seller_name || "MickaStore")}</p>
                 </div>
                 <span class="w-8 h-8 rounded-full bg-instagram-blue/10 text-instagram-blue flex items-center justify-center group-hover:bg-instagram-blue group-hover:text-white transition-colors">
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -94,18 +94,18 @@ class AccountsView {
         return `
           <div class="rounded-2xl border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-950 p-3 space-y-2">
             <div class="flex items-start gap-3">
-              <img src="${account.images_proof?.[0] || gameCoverFor(account.game_type)}" alt="" class="w-14 h-14 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-900 shrink-0"/>
+              <img src="${escapeHtml(account.images_proof?.[0] || gameCoverFor(account.game_type))}" alt="" class="w-14 h-14 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-900 shrink-0"/>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-extrabold truncate">${account.title}</p>
-                <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">${account.game_type} · ${formatDate(account.created_at)}</p>
+                <p class="text-sm font-extrabold truncate">${escapeHtml(account.title)}</p>
+                <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">${escapeHtml(account.game_type)} · ${formatDate(account.created_at)}</p>
                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                   ${this.statusBadge(account.status)}
                   <span class="text-sm font-black text-instagram-blue">${formatAr(account.price_ar)}</span>
                 </div>
               </div>
             </div>
-            ${account.status === "vendu" && soldTx ? `<p class="text-[11px] px-3 py-2 rounded-xl bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 font-semibold flex items-center gap-2"><i data-lucide="wallet" class="w-3.5 h-3.5"></i> Vendu — transfert Mobile Money en cours vers ${account.seller_phone || "votre numéro"}</p>` : ""}
-            ${account.status === "rejete" ? `<p class="text-[11px] px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/30 text-instagram-red font-semibold">Annonce refusée${account.rejection_reason ? " : " + account.rejection_reason : ""}</p>` : ""}
+            ${account.status === "vendu" && soldTx ? `<p class="text-[11px] px-3 py-2 rounded-xl bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 font-semibold flex items-center gap-2"><i data-lucide="wallet" class="w-3.5 h-3.5"></i> Vendu — transfert Mobile Money en cours vers ${escapeHtml(account.seller_phone || "votre numéro")}</p>` : ""}
+            ${account.status === "rejete" ? `<p class="text-[11px] px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/30 text-instagram-red font-semibold">Annonce refusée${account.rejection_reason ? " : " + escapeHtml(account.rejection_reason) : ""}</p>` : ""}
             ${account.status === "en_attente" ? `<p class="text-[11px] text-instagram-textSecondary dark:text-neutral-400 px-1">En cours de vérification par l'administrateur (identifiants testés en jeu).</p>` : ""}
           </div>`;
       })
@@ -126,15 +126,15 @@ class AccountsView {
         : `<div class="w-full py-3 rounded-xl bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-900 text-instagram-yellow text-sm font-bold text-center">${statusLabelFor(account.status)}</div>`;
     body.innerHTML = `
       <div class="relative aspect-video bg-neutral-100 dark:bg-neutral-900 overflow-hidden">
-        <img id="account-modal-main-image" src="${images[0]}" alt="${account.title}" class="w-full h-full object-cover"/>
-        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${isPubg ? "bg-orange-500" : "bg-rose-500"} text-white">${account.game_type}</span>
+        <img id="account-modal-main-image" src="${escapeHtml(images[0])}" alt="${escapeHtml(account.title)}" class="w-full h-full object-cover"/>
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${isPubg ? "bg-orange-500" : "bg-rose-500"} text-white">${escapeHtml(account.game_type)}</span>
       </div>
       <div class="p-4 space-y-4">
         ${images.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">
-          ${images.slice(0, 12).map((src, i) => `<button class="account-thumb w-16 h-16 rounded-xl overflow-hidden shrink-0 border-2 ${i === 0 ? "border-instagram-blue" : "border-transparent"}" data-account-image="${src}"><img src="${src}" alt="" class="w-full h-full object-cover"/></button>`).join("")}
+          ${images.slice(0, 12).map((src, i) => `<button class="account-thumb w-16 h-16 rounded-xl overflow-hidden shrink-0 border-2 ${i === 0 ? "border-instagram-blue" : "border-transparent"}" data-account-image="${escapeHtml(src)}"><img src="${escapeHtml(src)}" alt="" class="w-full h-full object-cover"/></button>`).join("")}
         </div>` : ""}
         <div>
-          <h3 class="text-lg font-black leading-snug mb-1">${account.title}</h3>
+          <h3 class="text-lg font-black leading-snug mb-1">${escapeHtml(account.title)}</h3>
           <div class="flex items-center gap-2 flex-wrap">
             ${this.statusBadge(account.status)}
             <span class="text-2xl font-black text-instagram-blue">${formatAr(account.price_ar)}</span>
@@ -142,12 +142,12 @@ class AccountsView {
         </div>
         <div class="rounded-xl bg-instagram-bgSecondary dark:bg-neutral-900 p-3">
           <p class="text-xs font-bold mb-1 flex items-center gap-1.5"><i data-lucide="align-left" class="w-3.5 h-3.5"></i> Description</p>
-          <p class="text-sm text-instagram-textSecondary dark:text-neutral-300 whitespace-pre-line">${account.description}</p>
+          <p class="text-sm text-instagram-textSecondary dark:text-neutral-300 whitespace-pre-line">${escapeHtml(account.description)}</p>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="rounded-xl border border-instagram-border dark:border-neutral-800 p-2.5">
             <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">Vendeur</p>
-            <p class="font-bold truncate">${account.seller_name || "MickaStore"}</p>
+            <p class="font-bold truncate">${escapeHtml(account.seller_name || "MickaStore")}</p>
           </div>
           <div class="rounded-xl border border-instagram-border dark:border-neutral-800 p-2.5">
             <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">Preuves</p>
@@ -209,10 +209,10 @@ class AccountsView {
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
-                <p class="text-xs font-extrabold">${n.title}</p>
+                <p class="text-xs font-extrabold">${escapeHtml(n.title)}</p>
                 ${!n.read ? '<span class="w-2 h-2 rounded-full bg-instagram-rose shrink-0 mt-1"></span>' : ""}
               </div>
-              <p class="text-[11px] text-instagram-textSecondary dark:text-neutral-400 mt-0.5 leading-relaxed">${n.message}</p>
+              <p class="text-[11px] text-instagram-textSecondary dark:text-neutral-400 mt-0.5 leading-relaxed">${escapeHtml(n.message)}</p>
               <p class="text-[9px] text-instagram-textSecondary dark:text-neutral-500 mt-1">${formatDate(n.created_at)}</p>
             </div>
           </div>`;
@@ -247,7 +247,7 @@ class SellView {
       .map(
         (src, i) => `
         <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-instagram-border dark:border-neutral-800">
-          <img src="${src}" alt="" class="w-full h-full object-cover"/>
+          <img src="${escapeHtml(src)}" alt="" class="w-full h-full object-cover"/>
           <button type="button" class="sell-remove-image absolute top-0 right-0 w-5 h-5 rounded-bl-lg bg-black/70 text-white flex items-center justify-center" data-index="${i}">
             <i data-lucide="x" class="w-3 h-3"></i>
           </button>

@@ -70,6 +70,15 @@ function formatAr(value) {
   return Number(value || 0).toLocaleString("fr-FR") + " Ar";
 }
 
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatDate(ts) {
   if (!ts) return "-";
   return new Date(ts).toLocaleString("fr-FR", {
@@ -427,7 +436,11 @@ const TransactionStoreModel = {
   },
 
   create(data) {
-    const tx = {
+    return this.createMany([data])[0];
+  },
+
+  createMany(dataList) {
+    const txs = (dataList || []).map((data) => ({
       id: storeUid("TRX"),
       group_id: data.group_id || storeUid("GRP"),
       buyer_id: data.buyer_id,
@@ -442,10 +455,16 @@ const TransactionStoreModel = {
       screenshot_url: data.screenshot_url || "",
       status: "en_attente",
       created_at: Date.now(),
-    };
-    this.transactions.unshift(tx);
-    this.save();
-    return tx;
+    }));
+    this.transactions.unshift(...txs);
+    if (!this.save()) {
+      const ids = new Set(txs.map((tx) => tx.id));
+      this.transactions = this.transactions.filter((tx) => !ids.has(tx.id));
+      throw new Error(
+        "Stockage local plein — réduisez le nombre ou la taille des images.",
+      );
+    }
+    return txs;
   },
 
   validate(id) {
@@ -646,6 +665,88 @@ const StoreModel = {
     NotificationStoreModel.load();
     SmsStoreModel.load();
     AuditStoreModel.load();
+  },
+};
+
+const MarketNotifications = {
+  paymentSubmitted(transaction, account) {
+    const gameType = account?.game_type || "Compte";
+    const shortId = String(account?.id || transaction.account_id || "").slice(-4);
+    const title = account?.title || transaction.account_title || "votre compte";
+    NotificationStoreModel.add(
+      ADMIN_USER_ID,
+      "payment_pending",
+      "Nouvelle transaction en attente",
+      `Compte ${gameType} #${shortId} — ${formatAr(transaction.price_ar)} — Réf : ${transaction.sms_reference}.`,
+      { transaction_id: transaction.id, account_id: transaction.account_id },
+    );
+    SmsStoreModel.send(
+      ADMIN_SMS_PHONE,
+      `MickaStore : Nouvelle transaction en attente pour le compte ${gameType} #${shortId}. Réf : ${transaction.sms_reference}.`,
+      "admin_transaction",
+      transaction.id,
+    );
+    NotificationStoreModel.add(
+      transaction.buyer_id,
+      "payment_pending",
+      "Paiement en cours de vérification",
+      `Votre déclaration pour « ${title} » a bien été reçue. Référence : ${transaction.sms_reference}.`,
+      { transaction_id: transaction.id },
+    );
+  },
+
+  paymentValidated(transaction, account) {
+    const title = account?.title || transaction.account_title || "votre compte";
+    NotificationStoreModel.add(
+      transaction.buyer_id,
+      "payment_validated",
+      "Accès disponibles !",
+      `Paiement validé pour « ${title} ». Vos identifiants secrets sont disponibles dans l'historique.`,
+      { transaction_id: transaction.id, account_id: transaction.account_id },
+    );
+    if (!account?.vender_id) return;
+    NotificationStoreModel.add(
+      account.vender_id,
+      "account_sold",
+      "Votre compte a été vendu",
+      `« ${title} » a été vendu. Votre transfert Mobile Money de ${formatAr(transaction.price_ar)} est en cours d'envoi.`,
+      { transaction_id: transaction.id, account_id: account.id },
+    );
+    if (!account.seller_phone) return;
+    SmsStoreModel.send(
+      account.seller_phone,
+      `MickaStore : Votre compte a été validé et vendu. Votre transfert Mobile Money de ${formatAr(transaction.price_ar)} est en cours d'envoi.`,
+      "seller_sale",
+      transaction.id,
+    );
+  },
+
+  paymentRejected(transaction, account, reason) {
+    const title = account?.title || transaction.account_title || "votre compte";
+    NotificationStoreModel.add(
+      transaction.buyer_id,
+      "payment_rejected",
+      "Paiement rejeté",
+      `Votre paiement pour « ${title} » a été rejeté${reason ? " : " + reason : ""}. Contactez le support.`,
+      { transaction_id: transaction.id },
+    );
+    SmsStoreModel.send(
+      transaction.buyer_phone || "acheteur",
+      "MickaStore : Référence de paiement invalide. Votre commande a été rejetée. Contactez le support.",
+      "buyer_rejection",
+      transaction.id,
+    );
+  },
+
+  accountPublished(account) {
+    if (!account?.vender_id) return;
+    NotificationStoreModel.add(
+      account.vender_id,
+      "account_published",
+      "Annonce en ligne",
+      `« ${account.title} » est maintenant visible dans la boutique.`,
+      { account_id: account.id },
+    );
   },
 };
 

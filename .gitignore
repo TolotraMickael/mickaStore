@@ -1,0 +1,11 @@
+# Local frontend configuration (copy from Script/config.example.js)
+Script/config.js
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.env.*
+supabase/functions/.env
+supabase/functions/.env.*

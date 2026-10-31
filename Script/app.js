@@ -1,7 +1,7 @@
 /**
  * APP - Bootstrap
  */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   if (window.__mickaStoreBooted) return;
   window.__mickaStoreBooted = true;
 
@@ -14,8 +14,13 @@ document.addEventListener("DOMContentLoaded", () => {
   AuthModel.init();
   StoreModel.load();
   Storage.load();
+  await Promise.all([
+    AuthModel.hydrateBackendSession(),
+    GameModel.hydrateBackendCatalog(),
+  ]);
   if (AuthModel.currentUser) {
     UserModel.applyUser(AuthModel.currentUser);
+    await UserModel.hydrateBackendPlayerProfiles();
   }
 
   AuthController.init();
@@ -41,6 +46,11 @@ document.addEventListener("DOMContentLoaded", () => {
   StorageSyncController.init();
   ThemeController.init();
   HeaderView.render();
+
+  const initialPage = window.location.hash.replace(/^#/, "");
+  if (["home", "historique", "profil", "comptes"].includes(initialPage)) {
+    NavigationController.navigate(initialPage);
+  }
 
   document.getElementById("bottom-nav")?.addEventListener("click", (e) => {
     const navCart = e.target.closest("#nav-cart-btn");

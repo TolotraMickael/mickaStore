@@ -118,7 +118,7 @@ function bindAdminEvents() {
     });
   });
 
-  document.getElementById("tab-moderation")?.addEventListener("click", (e) => {
+  document.getElementById("tab-moderation")?.addEventListener("click", async (e) => {
     const reveal = e.target.closest(".admin-reveal-btn");
     if (reveal) {
       const account = AccountStoreModel.find(reveal.dataset.accountId);
@@ -177,7 +177,13 @@ function bindAdminEvents() {
 
     const refuse = e.target.closest(".admin-refuse-btn");
     if (refuse) {
-      const reason = prompt("Motif du refus (visible par le vendeur) :", "Identifiants non conformes ou compte invérifiable");
+      const reason = await MickaDialog.prompt({
+        title: "Refuser l'annonce",
+        message: "Motif du refus (visible par le vendeur) :",
+        value: "Identifiants non conformes ou compte invérifiable",
+        confirmText: "Refuser",
+        danger: true,
+      });
       if (reason === null) return;
       const account = AccountStoreModel.refuse(refuse.dataset.accountId, reason);
       if (!account) return;
@@ -203,7 +209,7 @@ function bindAdminEvents() {
     }
   });
 
-  document.getElementById("tab-payments")?.addEventListener("click", (e) => {
+  document.getElementById("tab-payments")?.addEventListener("click", async (e) => {
     const validate = e.target.closest(".admin-validate-btn");
     if (validate) {
       const tx = TransactionStoreModel.find(validate.dataset.txId);
@@ -212,30 +218,7 @@ function bindAdminEvents() {
       TransactionStoreModel.validate(tx.id);
       if (account) AccountStoreModel.markSold(account.id);
       AuditStoreModel.add("payment_validated", AdminAuthModel.current()?.email, { transaction_id: tx.id, account_id: tx.account_id, amount: tx.price_ar });
-      if (account) {
-        NotificationStoreModel.add(
-          tx.buyer_id,
-          "payment_validated",
-          "Accès disponibles !",
-          `Paiement validé pour « ${account.title} ». Vos identifiants secrets sont disponibles dans l'historique.`,
-          { transaction_id: tx.id, account_id: account.id }
-        );
-        NotificationStoreModel.add(
-          account.vender_id,
-          "account_sold",
-          "Votre compte a été vendu",
-          `« ${account.title} » a été vendu. Votre transfert Mobile Money de ${formatAr(tx.price_ar)} est en cours d'envoi.`,
-          { transaction_id: tx.id, account_id: account.id }
-        );
-        if (account.seller_phone) {
-          SmsStoreModel.send(
-            account.seller_phone,
-            `MickaStore : Votre compte a été validé et vendu. Votre transfert Mobile Money de ${formatAr(tx.price_ar)} est en cours d'envoi.`,
-            "seller_sale",
-            tx.id
-          );
-        }
-      }
+      if (account) MarketNotifications.paymentValidated(tx, account);
       adminToast("Paiement validé - accès libérés");
       renderAll();
       return;
@@ -243,7 +226,13 @@ function bindAdminEvents() {
 
     const reject = e.target.closest(".admin-reject-btn");
     if (reject) {
-      const reason = prompt("Motif du rejet :", "Référence ou capture non conforme");
+      const reason = await MickaDialog.prompt({
+        title: "Rejeter le paiement",
+        message: "Motif du rejet :",
+        value: "Référence ou capture non conforme",
+        confirmText: "Rejeter",
+        danger: true,
+      });
       if (reason === null) return;
       const tx = TransactionStoreModel.find(reject.dataset.txId);
       if (!tx) return;
@@ -253,19 +242,7 @@ function bindAdminEvents() {
         AccountStoreModel.reopen(account.id);
       }
       AuditStoreModel.add("payment_rejected", AdminAuthModel.current()?.email, { transaction_id: tx.id, account_id: tx.account_id, reason });
-      NotificationStoreModel.add(
-        tx.buyer_id,
-        "payment_rejected",
-        "Paiement rejeté",
-        `Votre paiement pour « ${tx.account_title} » a été rejeté${reason ? " : " + reason : ""}. Contactez le support.`,
-        { transaction_id: tx.id }
-      );
-      SmsStoreModel.send(
-        tx.buyer_phone || "acheteur",
-        "MickaStore : Référence de paiement invalide. Votre commande a été rejetée. Contactez le support.",
-        "buyer_rejection",
-        tx.id
-      );
+      MarketNotifications.paymentRejected(tx, account, reason);
       adminToast("Paiement rejeté - compte remis en vente");
       renderAll();
       return;

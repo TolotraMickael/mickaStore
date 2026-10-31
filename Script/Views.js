@@ -183,7 +183,7 @@ class ProfilView {
                   </div>
                 </div>
                 <button class="px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-xs font-semibold hover:border-instagram-blue hover:text-instagram-blue transition-colors" data-action="uid" data-game-id="${game.id}">
-                  ${uid ? `<span class="font-mono text-instagram-blue">${uid}</span>` : "Renseigner UID"}
+                  ${uid ? `<span class="font-mono text-instagram-blue">${escapeHtml(uid)}</span>` : "Renseigner UID"}
                 </button>
               </div>
             `;
@@ -262,7 +262,7 @@ class HistoriqueView {
       <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden animate-slide-up">
         <div class="flex items-center justify-between p-3 border-b border-instagram-border dark:border-neutral-800">
           <div class="flex items-center gap-3 min-w-0">
-            <img src="${cover}" alt="" class="w-10 h-10 object-cover rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900 shrink-0"/>
+            <img src="${escapeHtml(cover)}" alt="" class="w-10 h-10 object-cover rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900 shrink-0"/>
             <div class="min-w-0">
               <p class="text-sm font-bold truncate">${this.esc(tx.account_title || "Compte de jeu")}</p>
               <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${this.esc(gameType)} · Compte</p>
@@ -351,10 +351,10 @@ class HistoriqueView {
           <div class="bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden animate-slide-up">
             <div class="flex items-center justify-between p-3 border-b border-instagram-border dark:border-neutral-800">
               <div class="flex items-center gap-3">
-                <img src="${game?.image || "./images/games/freefire.png"}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
+                <img src="${escapeHtml(game?.image || "./images/games/freefire.png")}" alt="" class="w-10 h-10 object-contain rounded-lg bg-instagram-bgSecondary dark:bg-neutral-900"/>
                 <div>
-                  <p class="text-sm font-bold">${game?.name || order.gameId}</p>
-                  <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${order.productName} x${order.quantity}</p>
+                  <p class="text-sm font-bold">${escapeHtml(game?.name || order.gameId)}</p>
+                  <p class="text-xs text-instagram-textSecondary dark:text-neutral-400">${escapeHtml(order.productName)} x${order.quantity}</p>
                 </div>
               </div>
               <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${statusClass}">
@@ -362,13 +362,13 @@ class HistoriqueView {
               </span>
             </div>
             <div class="p-3 space-y-1.5 text-sm">
-              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">UID</span><span class="font-mono font-semibold text-instagram-blue">${order.uid}</span></div>
+              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">UID</span><span class="font-mono font-semibold text-instagram-blue">${escapeHtml(order.uid)}</span></div>
               <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Total</span><span class="font-extrabold">${order.total.toLocaleString("fr-FR")} Ar</span></div>
-              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">N° Commande</span><span class="font-mono text-xs text-instagram-textSecondary dark:text-neutral-400">${order.id}</span></div>
-              ${dateStr ? `<div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Date</span><span class="text-xs text-instagram-textSecondary dark:text-neutral-400">${dateStr}</span></div>` : ""}
+              <div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">N° Commande</span><span class="font-mono text-xs text-instagram-textSecondary dark:text-neutral-400">${escapeHtml(order.id)}</span></div>
+              ${dateStr ? `<div class="flex justify-between"><span class="text-instagram-textSecondary dark:text-neutral-400">Date</span><span class="text-xs text-instagram-textSecondary dark:text-neutral-400">${escapeHtml(dateStr)}</span></div>` : ""}
               <div class="flex gap-2 pt-2">
-                <button class="copy-order-btn flex-1 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-xs font-semibold hover:border-instagram-blue hover:text-instagram-blue transition-colors" data-text="${order.id}|${order.uid}|${order.gameId}|${order.productName}|${order.quantity}|${order.total}">Copier commande</button>
-                <button class="copy-uid-btn flex-1 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-xs font-semibold hover:border-instagram-green hover:text-instagram-green transition-colors" data-text="${order.uid}">Copier UID</button>
+                <button class="copy-order-btn flex-1 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-xs font-semibold hover:border-instagram-blue hover:text-instagram-blue transition-colors" data-text="${escapeHtml(order.id)}|${escapeHtml(order.uid)}|${escapeHtml(order.gameId)}|${escapeHtml(order.productName)}|${order.quantity}|${order.total}">Copier commande</button>
+                <button class="copy-uid-btn flex-1 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-xs font-semibold hover:border-instagram-green hover:text-instagram-green transition-colors" data-text="${escapeHtml(order.uid)}">Copier UID</button>
               </div>
             </div>
           </div>
@@ -471,10 +471,10 @@ class CartView {
           return `
             <div class="p-3 rounded-xl bg-white dark:bg-neutral-950 border border-yellow-200 dark:border-yellow-900">
               <div class="flex items-start gap-3">
-                <img src="${accountImage}" alt="" class="w-12 h-12 object-cover rounded-lg shrink-0"/>
+                <img src="${escapeHtml(accountImage)}" alt="" class="w-12 h-12 object-cover rounded-lg shrink-0"/>
                 <div class="min-w-0 flex-1">
-                  <p class="text-[9px] font-extrabold uppercase tracking-wider text-instagram-rose">Compte ${item.gameType}</p>
-                  <p class="text-xs font-bold leading-snug line-clamp-2">${item.productName}</p>
+                  <p class="text-[9px] font-extrabold uppercase tracking-wider text-instagram-rose">Compte ${escapeHtml(item.gameType)}</p>
+                  <p class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(item.productName)}</p>
                   <div class="flex items-center gap-1.5 mt-1 text-[10px] font-bold text-instagram-yellow">
                     <i data-lucide="timer" class="w-3 h-3"></i>
                     <span class="js-cart-countdown" data-until="${until}">${AccountsView.countdownText(until)}</span>
@@ -497,8 +497,8 @@ class CartView {
             <div class="flex items-center gap-3 flex-1 min-w-0">
               <img src="${game?.image || "./images/games/freefire.png"}" alt="" class="w-10 h-10 object-contain rounded-lg"/>
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-bold truncate">${game?.name || item.gameId} - ${item.productName}</p>
-                <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 font-mono">UID: ${item.uid || "-"}</p>
+                <p class="text-sm font-bold truncate">${escapeHtml(game?.name || item.gameId)} - ${escapeHtml(item.productName)}</p>
+                <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 font-mono">UID: ${escapeHtml(item.uid || "-")}</p>
                 <div class="flex items-center gap-2 mt-1">
                   <button class="cart-qty-btn w-5 h-5 rounded-full bg-white dark:bg-neutral-950 border border-instagram-border dark:border-neutral-800 flex items-center justify-center" data-action="dec" data-product-id="${item.productId}"><i data-lucide="minus" class="w-3 h-3"></i></button>
                   <span class="text-[10px] text-instagram-blue font-semibold">x${item.quantity}</span>

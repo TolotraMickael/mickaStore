@@ -35,11 +35,12 @@ function checkoutTotal() {
   );
 }
 
-function setupCheckout() {
+async function setupCheckout() {
   if (window.Components) window.Components.mount();
   StoreModel.load();
   AuthModel.init();
   Storage.load();
+  await AuthModel.hydrateBackendSession();
   try {
     lucide.createIcons();
   } catch (e) {}
@@ -246,29 +247,6 @@ function clearPaymentError() {
   errorEl?.classList.remove("flex");
 }
 
-function notifyPaymentSubmitted(transaction, account) {
-  NotificationStoreModel.add(
-    ADMIN_USER_ID,
-    "payment_pending",
-    "Nouvelle transaction en attente",
-    `Compte ${account.game_type} #${account.id.slice(-4)} — ${formatAr(transaction.price_ar)} — Réf : ${transaction.sms_reference}.`,
-    { transaction_id: transaction.id, account_id: account.id },
-  );
-  SmsStoreModel.send(
-    ADMIN_SMS_PHONE,
-    `MickaStore : Nouvelle transaction en attente pour le compte ${account.game_type} #${account.id.slice(-4)}. Réf : ${transaction.sms_reference}.`,
-    "admin_transaction",
-    transaction.id,
-  );
-  NotificationStoreModel.add(
-    transaction.buyer_id,
-    "payment_pending",
-    "Paiement en cours de vérification",
-    `Votre déclaration pour « ${account.title} » a bien été reçue. Référence : ${transaction.sms_reference}.`,
-    { transaction_id: transaction.id },
-  );
-}
-
 function submitPayment() {
   if (CheckoutState.locked) return;
   clearPaymentError();
@@ -307,25 +285,42 @@ function submitPayment() {
   }
 
   const groupId = storeUid("GRP");
-  const created = [];
-  CheckoutState.accounts.forEach((account) => {
-    const tx = TransactionStoreModel.create({
-      group_id: groupId,
-      buyer_id: user.id,
-      buyer_name: name,
-      account_id: account.id,
-      seller_id: account.vender_id,
-      account_title: account.title,
-      price_ar: account.price_ar,
-      payment_operator: CheckoutState.operator,
-      buyer_phone: phone,
-      sms_reference: reference,
-      screenshot_url: CheckoutState.screenshot,
-    });
+  let created;
+  try {
+    created = TransactionStoreModel.createMany(
+      CheckoutState.accounts.map((account) => ({
+        group_id: groupId,
+        buyer_id: user.id,
+        buyer_name: name,
+        account_id: account.id,
+        seller_id: account.vender_id,
+        account_title: account.title,
+        price_ar: account.price_ar,
+        payment_operator: CheckoutState.operator,
+        buyer_phone: phone,
+        sms_reference: reference,
+        screenshot_url: CheckoutState.screenshot,
+      })),
+    );
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML =
+        '<i data-lucide="shield-check" class="w-4 h-4"></i> J\'AI EFFECTUÉ LE TRANSFERT';
+      try {
+        lucide.createIcons();
+      } catch (e) {}
+    }
+    showPaymentError(
+      err.message ||
+        "Enregistrement de la transaction impossible. Réessayez.",
+    );
+    return;
+  }
+  CheckoutState.accounts.forEach((account, index) => {
     AccountStoreModel.markAwaitingValidation(account.id, user.id);
-    notifyPaymentSubmitted(tx, account);
+    MarketNotifications.paymentSubmitted(created[index], account);
     CartModel.removeAccountSilently(account.id);
-    created.push(tx);
   });
   Storage.save();
   CheckoutState.locked = true;

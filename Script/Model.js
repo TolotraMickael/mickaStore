@@ -48,6 +48,7 @@ const GameModel = {
   games: [],
   currentGame: null,
   currentService: "topup",
+  backendActive: false,
 
   init() {
     this.games = [
@@ -153,6 +154,78 @@ const GameModel = {
     ];
   },
 
+  async hydrateBackendCatalog() {
+    if (
+      typeof MickaBackend === "undefined" ||
+      typeof MickaBackend.isConfigured !== "function" ||
+      !MickaBackend.isConfigured()
+    ) {
+      return this.games;
+    }
+
+    try {
+      const games = await MickaBackend.query("games", (query) =>
+        query
+          .select(
+            "id,name,image,cover_image,currency,type,description,sort_order",
+          )
+          .eq("active", true)
+          .order("sort_order", { ascending: true }),
+      );
+      if (!Array.isArray(games) || !games.length) return this.games;
+
+      const products = await MickaBackend.query("products", (query) =>
+        query
+          .select("id,game_id,amount,price_ar,badge,sort_order")
+          .eq("active", true)
+          .order("sort_order", { ascending: true }),
+      );
+
+      const gamesById = new Map(
+        games.map((game) => [
+          game.id,
+          {
+            id: game.id,
+            name: game.name,
+            image: game.image || "",
+            coverImage: game.cover_image || game.image || "",
+            currency: game.currency || "",
+            type: game.type || "mobile",
+            description: game.description || "",
+            products: [],
+          },
+        ]),
+      );
+
+      (products || []).forEach((product) => {
+        const game = gamesById.get(product.game_id);
+        if (!game) return;
+        game.products.push({
+          id: product.id,
+          gameId: product.game_id,
+          amount: product.amount,
+          price: Number(product.price_ar) || 0,
+          badge: product.badge || null,
+        });
+      });
+
+      const mappedGames = Array.from(gamesById.values()).filter(
+        (game) => game.products.length,
+      );
+      if (!mappedGames.length) return this.games;
+
+      this.games = mappedGames;
+      this.backendActive = true;
+      this.currentGame =
+        this.games.find((game) => game.id === this.currentGame?.id) || null;
+      return this.games;
+    } catch (error) {
+      console.warn("Catalogue Supabase indisponible, fallback local", error);
+      this.backendActive = false;
+      return this.games;
+    }
+  },
+
   getFilteredGames(query = "", filter = "all") {
     let games = this.games;
     if (filter !== "all") {
@@ -212,6 +285,16 @@ const PlayerLookupModel = {
 const AuthModel = {
   currentUser: null,
   users: [],
+  backendActive: false,
+
+  isBackendEnabled() {
+    return (
+      typeof MickaBackend !== "undefined" &&
+      typeof MickaBackend.isConfigured === "function" &&
+      MickaBackend.isConfigured()
+    );
+  },
+
   init() {
     try {
       const users = localStorage.getItem("mickastore_users");
@@ -238,11 +321,13 @@ const AuthModel = {
       this.saveUsers();
     }
   },
+
   saveUsers() {
     try {
       localStorage.setItem("mickastore_users", JSON.stringify(this.users));
     } catch (e) {}
   },
+
   saveCurrent() {
     try {
       if (this.currentUser) {
@@ -255,9 +340,119 @@ const AuthModel = {
       }
     } catch (e) {}
   },
-  register({ name, email, password, provider = "local" }) {
+
+  setCurrentUser(user) {
+    this.currentUser = user;
+    this.saveCurrent();
+    UserModel.applyUser(this.currentUser);
+    Storage.save();
+    return this.currentUser;
+  },
+
+  mapBackendUser(authUser, profile) {
+    const metadata = authUser?.user_metadata || {};
+    const email = profile?.email || authUser?.email || "";
+    const name =
+      profile?.name ||
+      metadata.full_name ||
+      metadata.name ||
+      email.split("@")[0] ||
+      "Utilisateur";
+    const avatar =
+      profile?.avatar_url ||
+      metadata.avatar_url ||
+      "https://ui-avatars.com/api/?name=" +
+        encodeURIComponent(name) +
+        "&background=0095F6&color=fff";
+    return {
+      id: profile?.id || authUser?.id,
+      name,
+      email,
+      provider: profile?.provider || metadata.provider || "local",
+      role: profile?.role || "client",
+      balance_ar: Number(profile?.balance_ar || 0),
+      avatar,
+      createdAt: profile?.created_at
+        ? new Date(profile.created_at).getTime()
+        : Date.now(),
+    };
+  },
+
+  translateBackendError(error) {
+    const message = String(error?.message || "");
+    const lower = message.toLowerCase();
+    if (lower.includes("invalid login credentials")) {
+      return "Email ou mot de passe incorrect.";
+    }
+    if (lower.includes("email not confirmed")) {
+      return "Confirmez votre adresse email avant de vous connecter.";
+    }
+    if (lower.includes("already registered")) {
+      return "Cet email est déjà utilisé.";
+    }
+    if (lower.includes("password should be")) {
+      return "Le mot de passe doit contenir au moins 6 caractères.";
+    }
+    if (lower.includes("invalid email")) {
+      return "Adresse email invalide.";
+    }
+    return message || "Authentification Supabase impossible.";
+  },
+
+  async hydrateBackendSession() {
+    if (!this.isBackendEnabled()) return this.currentUser;
+    this.backendActive = true;
+    try {
+      const session = await MickaBackend.getSession();
+      if (!session) {
+        this.currentUser = null;
+        this.saveCurrent();
+        return null;
+      }
+      let profile = null;
+      try {
+        profile = await MickaBackend.getProfile();
+      } catch (error) {
+        console.warn("Profil Supabase indisponible", error);
+      }
+      return this.setCurrentUser(this.mapBackendUser(session.user, profile));
+    } catch (error) {
+      console.warn("Session Supabase indisponible, fallback local", error);
+      this.backendActive = false;
+      return this.currentUser;
+    }
+  },
+
+  async register({ name, email, password, provider = "local" }) {
     email = (email || "").toLowerCase().trim();
     if (!email) throw new Error("Email requis");
+
+    if (this.isBackendEnabled() && provider === "local") {
+      try {
+        const data = await MickaBackend.signUp(email, password, name);
+        if (!data.session) {
+          const error = new Error(
+            "Compte créé. Vérifiez votre email pour confirmer l'inscription, puis connectez-vous.",
+          );
+          error.code = "email_confirmation_required";
+          throw error;
+        }
+        let profile = null;
+        try {
+          profile = await MickaBackend.getProfile();
+        } catch (profileError) {
+          console.warn("Profil Supabase indisponible", profileError);
+        }
+        this.backendActive = true;
+        return this.setCurrentUser(
+          this.mapBackendUser(data.user, profile),
+        );
+      } catch (error) {
+        if (error.code === "email_confirmation_required") throw error;
+        throw new Error(this.translateBackendError(error));
+      }
+    }
+
     if (this.users.find((u) => u.email === email))
       throw new Error("Cet email est déjà utilisé");
     const user = {
@@ -276,50 +471,117 @@ const AuthModel = {
     };
     this.users.push(user);
     this.saveUsers();
-    this.login(user);
-    return user;
+    return this.setCurrentUser(user);
   },
-  login(userOrCreds) {
+
+  async login(userOrCreds) {
+    const email = (userOrCreds?.email || "").toLowerCase().trim();
     if (
-      userOrCreds &&
-      userOrCreds.email &&
-      !userOrCreds.password &&
-      userOrCreds.provider
+      this.isBackendEnabled() &&
+      email &&
+      !userOrCreds.provider
     ) {
-      this.currentUser = userOrCreds;
-    } else {
-      const email = (userOrCreds.email || "").toLowerCase().trim();
-      const user = this.users.find(
-        (u) => u.email === email && u.password === userOrCreds.password,
-      );
-      if (!user) throw new Error("Email ou mot de passe incorrect");
-      this.currentUser = user;
+      try {
+        const data = await MickaBackend.signInWithPassword(
+          email,
+          userOrCreds.password,
+        );
+        let profile = null;
+        try {
+          profile = await MickaBackend.getProfile();
+        } catch (profileError) {
+          console.warn("Profil Supabase indisponible", profileError);
+        }
+        this.backendActive = true;
+        return this.setCurrentUser(
+          this.mapBackendUser(data.user, profile),
+        );
+      } catch (error) {
+        throw new Error(this.translateBackendError(error));
+      }
     }
-    this.saveCurrent();
-    UserModel.applyUser(this.currentUser);
-    Storage.save();
-    return this.currentUser;
+
+    if (userOrCreds && userOrCreds.email && !userOrCreds.password && userOrCreds.provider) {
+      return this.setCurrentUser(userOrCreds);
+    }
+
+    const user = this.users.find(
+      (u) => u.email === email && u.password === userOrCreds.password,
+    );
+    if (!user) throw new Error("Email ou mot de passe incorrect");
+    return this.setCurrentUser(user);
   },
-  loginWithGoogle() {
-    const email = prompt("Entrez votre email Google");
-    if (!email) return null;
-    email = email.toLowerCase().trim();
+
+  async loginWithGoogle() {
+    if (this.isBackendEnabled()) {
+      const settings = await MickaBackend.getAuthSettings();
+      if (!settings?.external?.google) {
+        throw new Error(
+          "La connexion Google n'est pas encore activée. Utilisez l'email et le mot de passe.",
+        );
+      }
+      await MickaBackend.signInWithGoogle();
+      return null;
+    }
+
+    const ask = (options) =>
+      typeof MickaDialog !== "undefined"
+        ? MickaDialog.prompt(options)
+        : Promise.resolve(
+            window.prompt(
+              options.message || options.title || "",
+              options.value || "",
+            ),
+          );
+
+    let googleEmail = await ask({
+      title: "Connexion Google",
+      message: "Entrez votre email Google.",
+      placeholder: "vous@gmail.com",
+      inputType: "email",
+      confirmText: "Continuer",
+      required: true,
+      validate: (value) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+          ? ""
+          : "Adresse email invalide.",
+    });
+    if (!googleEmail) return null;
+    googleEmail = googleEmail.toLowerCase().trim();
+
     let user = this.users.find(
-      (u) => u.email === email && u.provider === "google",
+      (u) => u.email === googleEmail && u.provider === "google",
     );
     if (!user) {
-      const name =
-        prompt("Nom affiché", email.split("@")[0]) || email.split("@")[0];
-      user = this.register({ name, email, provider: "google" });
+      const name = await ask({
+        title: "Nom affiché",
+        message: "Comment souhaitez-vous apparaître sur MickaStore ?",
+        value: googleEmail.split("@")[0],
+        confirmText: "Créer mon compte",
+      });
+      user = await this.register({
+        name: (name || "").trim() || googleEmail.split("@")[0],
+        email: googleEmail,
+        provider: "google",
+      });
     } else {
-      this.login(user);
+      this.setCurrentUser(user);
     }
     return user;
   },
-  logout() {
+
+  async logout() {
+    if (this.isBackendEnabled()) {
+      try {
+        await MickaBackend.signOut();
+      } catch (error) {
+        console.warn("Déconnexion Supabase impossible", error);
+      }
+    }
     this.currentUser = null;
     this.saveCurrent();
   },
+
   deleteAccount() {
     if (!this.currentUser) return;
     const email = this.currentUser.email;
@@ -331,9 +593,10 @@ const AuthModel = {
 };
 
 const UserModel = {
+  id: "",
   balanceAr: 0,
   diamonds: 15,
-  uids: { freefire: "Ex: 12345678", pubg: "", mlbb: "" },
+  uids: { freefire: "", pubg: "", mlbb: "" },
   nicknames: { freefire: "", pubg: "", mlbb: "" },
   name: "Tolotra Michaël",
   email: "",
@@ -341,17 +604,74 @@ const UserModel = {
 
   applyUser(user) {
     if (!user) return;
+    this.id = user.id || this.id;
     this.name = user.name || this.name;
     this.email = user.email || this.email;
     this.avatar = user.avatar || this.avatar;
+    if (user.balance_ar !== undefined && user.balance_ar !== null) {
+      this.balanceAr = Number(user.balance_ar) || 0;
+    }
+  },
+
+  async hydrateBackendPlayerProfiles() {
+    if (
+      !this.id ||
+      typeof MickaBackend === "undefined" ||
+      typeof MickaBackend.isConfigured !== "function" ||
+      !MickaBackend.isConfigured()
+    ) {
+      return this.uids;
+    }
+
+    try {
+      const data = await MickaBackend.query("player_profiles", (query) =>
+        query
+          .select("game_id,uid,nickname")
+          .eq("user_id", this.id),
+      );
+      (data || []).forEach((row) => {
+        if (!row || !row.game_id) return;
+        this.uids[row.game_id] = row.uid || "";
+        this.nicknames[row.game_id] = row.nickname || "";
+      });
+      Storage.save();
+    } catch (error) {
+      console.warn("Profils joueur Supabase indisponibles", error);
+    }
+    return this.uids;
+  },
+
+  async persistBackendPlayerProfile(gameId) {
+    if (
+      !this.id ||
+      !gameId ||
+      typeof MickaBackend === "undefined" ||
+      typeof MickaBackend.isConfigured !== "function" ||
+      !MickaBackend.isConfigured()
+    ) {
+      return;
+    }
+
+    try {
+      await MickaBackend.query("player_profiles", (query) =>
+        query.upsert(
+          {
+            user_id: this.id,
+            game_id: gameId,
+            uid: this.uids[gameId] || "",
+            nickname: this.nicknames[gameId] || "",
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,game_id" },
+        ),
+      );
+    } catch (error) {
+      console.warn("Profil joueur Supabase non enregistré", error);
+    }
   },
 
   getGameId(gameId) {
     return this.uids[gameId] || "";
-  },
-
-  getGameld(gameId) {
-    return this.getGameId(gameId);
   },
 
   getGameNickname(gameId) {
@@ -361,6 +681,7 @@ const UserModel = {
   setGameNickname(gameId, nickname) {
     this.nicknames[gameId] = (nickname || "").trim();
     Storage.save();
+    this.persistBackendPlayerProfile(gameId);
   },
 
   setGameId(gameId, uid) {
@@ -369,6 +690,7 @@ const UserModel = {
     if (this.uids[gameId] !== nextUid) this.nicknames[gameId] = "";
     this.uids[gameId] = nextUid;
     Storage.save();
+    this.persistBackendPlayerProfile(gameId);
   },
 
   addBalance(amount) {
@@ -378,6 +700,7 @@ const UserModel = {
   },
 
   logout() {
+    this.id = "";
     this.balanceAr = 0;
     this.diamonds = 0;
     this.uids = { freefire: "", pubg: "", mlbb: "" };
@@ -474,10 +797,6 @@ const CartModel = {
     Storage.save();
   },
 
-  removeltem(productId) {
-    this.removeItem(productId);
-    Storage.save();
-  },
   updateQuantity(productId, delta) {
     const item = this.items.find((i) => i.productId === productId);
     if (!item) return;
