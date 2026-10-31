@@ -15,7 +15,7 @@ window.MickaComponents["admin-login"] = `
                 <div id="admin-login-error" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-xs font-semibold text-instagram-red"></div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Email administrateur</label>
-                    <input id="admin-email" type="email" autocomplete="username" placeholder="admin@mickastore.mg" class="w-full px-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-950 border border-instagram-border dark:border-neutral-800 outline-none text-sm">
+                    <input id="admin-email" type="email" autocomplete="username" placeholder="vous@exemple.com" class="w-full px-4 py-2.5 rounded-xl bg-instagram-bgSecondary dark:bg-neutral-950 border border-instagram-border dark:border-neutral-800 outline-none text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Mot de passe</label>
@@ -30,7 +30,7 @@ window.MickaComponents["admin-login"] = `
                     <i data-lucide="lock-open" class="w-4 h-4"></i>
                     Accéder au dashboard
                 </button>
-                <p class="text-[10px] text-center text-instagram-textSecondary dark:text-neutral-500">Toute connexion est enregistrée dans le journal d'audit.</p>
+                <p class="text-[10px] text-center text-instagram-textSecondary dark:text-neutral-500">Connexion sécurisée Supabase · rôle administrateur requis.</p>
             </form>
             <p class="text-center text-[10px] text-instagram-textSecondary dark:text-neutral-500 mt-4">
                 <a href="./index.html" class="hover:text-instagram-blue inline-flex items-center gap-1"><i data-lucide="arrow-left" class="w-3 h-3"></i> Retour à la boutique</a>

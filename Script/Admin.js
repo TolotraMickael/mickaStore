@@ -3,6 +3,9 @@
 const AdminState = {
   tab: "moderation",
   revealTimers: {},
+  backendMode: false,
+  backendAccounts: [],
+  backendTransactions: [],
 };
 
 function adminToast(message) {
@@ -26,7 +29,7 @@ function adminEscape(value) {
     .replace(/"/g, "&quot;");
 }
 
-function adminInit() {
+async function adminInit() {
   if (window.__mickaAdminBooted) return;
   window.__mickaAdminBooted = true;
   if (window.Components) window.Components.mount();
@@ -41,9 +44,9 @@ function adminInit() {
       renderAll();
     }
   });
-  const session = AdminAuthModel.current();
+  const session = await AdminAuthModel.hydrate();
   if (session) {
-    showDashboard(session);
+    await showDashboard(session);
   } else {
     showLogin();
   }
@@ -56,23 +59,90 @@ function adminInit() {
   }, 30000);
 }
 
+async function refreshAdminData() {
+  AdminState.backendMode =
+    AdminAuthModel.isBackendEnabled() && Boolean(AdminAuthModel.current());
+  if (!AdminState.backendMode) {
+    AdminState.backendAccounts = [];
+    AdminState.backendTransactions = [];
+    return;
+  }
+  try {
+    const [accounts, transactions] = await Promise.all([
+      AdminBackend.pendingAccounts(),
+      AdminBackend.transactions(),
+    ]);
+    AdminState.backendAccounts = accounts;
+    AdminState.backendTransactions = transactions;
+  } catch (error) {
+    AdminState.backendAccounts = [];
+    AdminState.backendTransactions = [];
+    adminToast(error.message || "Données Supabase indisponibles");
+  }
+}
+
+function adminPendingAccounts() {
+  const seen = new Set();
+  return [...AccountStoreModel.pendingModeration(), ...AdminState.backendAccounts]
+    .filter((account) => {
+      if (seen.has(account.id)) return false;
+      seen.add(account.id);
+      return true;
+    })
+    .sort((a, b) => b.created_at - a.created_at);
+}
+
+function adminTransactions() {
+  const seen = new Set();
+  return [...TransactionStoreModel.transactions, ...AdminState.backendTransactions]
+    .filter((tx) => {
+      if (seen.has(tx.id)) return false;
+      seen.add(tx.id);
+      return true;
+    })
+    .sort((a, b) => b.created_at - a.created_at);
+}
+
+function findAdminAccount(id) {
+  return (
+    AccountStoreModel.find(id) ||
+    AdminState.backendAccounts.find((account) => account.id === id) ||
+    null
+  );
+}
+
+function findAdminTransaction(id) {
+  return (
+    TransactionStoreModel.find(id) ||
+    AdminState.backendTransactions.find((tx) => tx.id === id) ||
+    null
+  );
+}
+
 function showLogin() {
+  AdminState.backendMode = false;
+  AdminState.backendAccounts = [];
+  AdminState.backendTransactions = [];
   document.getElementById("admin-login")?.classList.remove("hidden");
   document.getElementById("admin-dashboard")?.classList.add("hidden");
   try { lucide.createIcons(); } catch (e) {}
 }
 
-function showDashboard(session) {
+async function showDashboard(session) {
   document.getElementById("admin-login")?.classList.add("hidden");
   document.getElementById("admin-dashboard")?.classList.remove("hidden");
+  await refreshAdminData();
   const label = document.getElementById("admin-session-label");
-  if (label) label.textContent = `${session.email} · session jusqu'à ${new Date(session.expires_at).toLocaleTimeString("fr-FR")}`;
+  if (label) {
+    const mode = AdminState.backendMode ? "sécurisé Supabase" : "local démo";
+    label.textContent = `${session.email} · ${mode} · session jusqu'à ${new Date(session.expires_at).toLocaleTimeString("fr-FR")}`;
+  }
   renderAll();
   try { lucide.createIcons(); } catch (e) {}
 }
 
 function bindAdminEvents() {
-  document.getElementById("admin-login-form")?.addEventListener("submit", (e) => {
+  document.getElementById("admin-login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("admin-email")?.value || "";
     const password = document.getElementById("admin-password")?.value || "";
@@ -80,10 +150,10 @@ function bindAdminEvents() {
     errorEl?.classList.add("hidden");
     errorEl?.classList.remove("flex");
     try {
-      const session = AdminAuthModel.login(email, password);
+      const session = await AdminAuthModel.login(email, password);
       const pass = document.getElementById("admin-password");
       if (pass) pass.value = "";
-      showDashboard(session);
+      await showDashboard(session);
       adminToast("Connexion administrateur réussie");
     } catch (err) {
       if (errorEl) {
@@ -101,8 +171,8 @@ function bindAdminEvents() {
     try { lucide.createIcons(); } catch (e) {}
   });
 
-  document.getElementById("btn-admin-logout")?.addEventListener("click", () => {
-    AdminAuthModel.logout();
+  document.getElementById("btn-admin-logout")?.addEventListener("click", async () => {
+    await AdminAuthModel.logout();
     showLogin();
     adminToast("Session administrateur terminée");
   });
@@ -121,12 +191,21 @@ function bindAdminEvents() {
   document.getElementById("tab-moderation")?.addEventListener("click", async (e) => {
     const reveal = e.target.closest(".admin-reveal-btn");
     if (reveal) {
-      const account = AccountStoreModel.find(reveal.dataset.accountId);
+      const account = findAdminAccount(reveal.dataset.accountId);
       const box = document.getElementById(reveal.dataset.target);
       if (!account || !box) return;
       const isHidden = box.classList.contains("hidden");
       if (isHidden) {
-        box.innerHTML = renderSecrets(account);
+        let secrets = account;
+        if (account._backend || AdminState.backendMode) {
+          try {
+            const remote = await AdminBackend.getCredentials(account.id);
+            if (remote) secrets = remote;
+          } catch (error) {
+            adminToast(error.message || "Identifiants indisponibles");
+          }
+        }
+        box.innerHTML = renderSecrets(secrets);
         box.classList.remove("hidden");
         AuditStoreModel.add("account_secrets_revealed", AdminAuthModel.current()?.email, { account_id: account.id });
         reveal.innerHTML = '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Masquer les accès';
@@ -147,7 +226,7 @@ function bindAdminEvents() {
 
     const gallery = e.target.closest(".admin-gallery-btn");
     if (gallery) {
-      const account = AccountStoreModel.find(gallery.dataset.accountId);
+      const account = findAdminAccount(gallery.dataset.accountId);
       if (account) {
         const win = window.open("", "_blank");
         if (win) {
@@ -160,6 +239,18 @@ function bindAdminEvents() {
 
     const publish = e.target.closest(".admin-publish-btn");
     if (publish) {
+      const existing = findAdminAccount(publish.dataset.accountId);
+      if (existing?._backend) {
+        try {
+          await AdminBackend.publishAccount(existing.id);
+          adminToast("Annonce publiée");
+          await refreshAdminData();
+          renderAll();
+        } catch (error) {
+          adminToast(error.message || "Publication impossible");
+        }
+        return;
+      }
       const account = AccountStoreModel.publish(publish.dataset.accountId);
       if (!account) return;
       AuditStoreModel.add("account_published", AdminAuthModel.current()?.email, { account_id: account.id });
@@ -185,6 +276,18 @@ function bindAdminEvents() {
         danger: true,
       });
       if (reason === null) return;
+      const existing = findAdminAccount(refuse.dataset.accountId);
+      if (existing?._backend) {
+        try {
+          await AdminBackend.rejectAccount(existing.id, reason);
+          adminToast("Annonce refusée");
+          await refreshAdminData();
+          renderAll();
+        } catch (error) {
+          adminToast(error.message || "Refus impossible");
+        }
+        return;
+      }
       const account = AccountStoreModel.refuse(refuse.dataset.accountId, reason);
       if (!account) return;
       AuditStoreModel.add("account_refused", AdminAuthModel.current()?.email, { account_id: account.id, reason });
@@ -212,8 +315,19 @@ function bindAdminEvents() {
   document.getElementById("tab-payments")?.addEventListener("click", async (e) => {
     const validate = e.target.closest(".admin-validate-btn");
     if (validate) {
-      const tx = TransactionStoreModel.find(validate.dataset.txId);
+      const tx = findAdminTransaction(validate.dataset.txId);
       if (!tx) return;
+      if (tx._backend) {
+        try {
+          await AdminBackend.validateTransaction(tx.id);
+          adminToast("Paiement validé - accès libérés");
+          await refreshAdminData();
+          renderAll();
+        } catch (error) {
+          adminToast(error.message || "Validation impossible");
+        }
+        return;
+      }
       const account = AccountStoreModel.find(tx.account_id);
       TransactionStoreModel.validate(tx.id);
       if (account) AccountStoreModel.markSold(account.id);
@@ -234,8 +348,19 @@ function bindAdminEvents() {
         danger: true,
       });
       if (reason === null) return;
-      const tx = TransactionStoreModel.find(reject.dataset.txId);
+      const tx = findAdminTransaction(reject.dataset.txId);
       if (!tx) return;
+      if (tx._backend) {
+        try {
+          await AdminBackend.rejectTransaction(tx.id, reason);
+          adminToast("Paiement rejeté - compte remis en vente");
+          await refreshAdminData();
+          renderAll();
+        } catch (error) {
+          adminToast(error.message || "Rejet impossible");
+        }
+        return;
+      }
       const account = AccountStoreModel.find(tx.account_id);
       TransactionStoreModel.reject(tx.id, reason);
       if (account && account.status === "reserve" && account.awaiting_validation) {
@@ -263,6 +388,13 @@ function bindAdminEvents() {
 }
 
 function renderSecrets(account) {
+  const credentials = {
+    login_method: account.login_method || account.method || "",
+    account_email: account.account_email || account.email || "",
+    account_password: account.account_password || account.password || "",
+    recovery_email: account.recovery_email || "",
+    backup_email: account.backup_email || "",
+  };
   const row = (label, value, mono = false) => `
     <div class="flex items-center justify-between gap-2">
       <span class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">${label}</span>
@@ -271,11 +403,11 @@ function renderSecrets(account) {
   return `
     <div class="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/20 p-3 space-y-1.5">
       <p class="text-[10px] font-extrabold uppercase tracking-wider text-instagram-red flex items-center gap-1 mb-1"><i data-lucide="lock-open" class="w-3 h-3"></i> Identifiants secrets</p>
-      ${row("Méthode", account.login_method)}
-      ${row("Email principal", account.account_email)}
-      ${row("Mot de passe", account.account_password, true)}
-      ${row("Email récupération", account.recovery_email)}
-      ${row("Email secours", account.backup_email)}
+      ${row("Méthode", credentials.login_method)}
+      ${row("Email principal", credentials.account_email)}
+      ${row("Mot de passe", credentials.account_password, true)}
+      ${row("Email récupération", credentials.recovery_email)}
+      ${row("Email secours", credentials.backup_email)}
       <p class="text-[9px] text-instagram-textSecondary dark:text-neutral-500 pt-1">Masquage automatique après 60 secondes.</p>
     </div>`;
 }
@@ -287,10 +419,10 @@ function renderAll() {
 }
 
 function renderStats() {
-  const moderation = AccountStoreModel.pendingModeration().length;
-  const payments = TransactionStoreModel.pending().length;
+  const moderation = adminPendingAccounts().length;
+  const payments = adminTransactions().filter((t) => t.status === "en_attente").length;
   const online = AccountStoreModel.accounts.filter((a) => a.status === "en_ligne").length;
-  const revenue = TransactionStoreModel.transactions.filter((t) => t.status === "valide").reduce((sum, t) => sum + Number(t.price_ar || 0), 0);
+  const revenue = adminTransactions().filter((t) => t.status === "valide").reduce((sum, t) => sum + Number(t.price_ar || 0), 0);
   const set = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
@@ -312,7 +444,7 @@ function renderActiveTab() {
 function renderModeration() {
   const container = document.getElementById("tab-moderation");
   if (!container) return;
-  const accounts = AccountStoreModel.pendingModeration().sort((a, b) => b.created_at - a.created_at);
+  const accounts = adminPendingAccounts();
   if (accounts.length === 0) {
     container.innerHTML = emptyState("package-check", "Aucune annonce à modérer");
     return;
@@ -363,14 +495,14 @@ function renderModeration() {
 function renderPayments() {
   const container = document.getElementById("tab-payments");
   if (!container) return;
-  const transactions = [...TransactionStoreModel.transactions].sort((a, b) => b.created_at - a.created_at);
+  const transactions = adminTransactions();
   if (transactions.length === 0) {
     container.innerHTML = emptyState("receipt", "Aucune transaction pour le moment");
     return;
   }
   container.innerHTML = transactions
     .map((tx) => {
-      const account = AccountStoreModel.find(tx.account_id);
+      const account = findAdminAccount(tx.account_id);
       const statusMap = {
         en_attente: "bg-yellow-50 dark:bg-yellow-950/30 text-instagram-yellow border-yellow-200 dark:border-yellow-900",
         valide: "bg-green-50 dark:bg-green-950/30 text-instagram-green border-green-200 dark:border-green-900",

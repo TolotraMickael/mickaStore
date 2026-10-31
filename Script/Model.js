@@ -306,20 +306,16 @@ const AuthModel = {
       this.currentUser = null;
     }
     this.users = this.users.map((u) => ({ ...u, role: u.role || "client" }));
-    if (!this.users.some((u) => u.role === "admin")) {
-      this.users.push({
-        id: "U-ADMIN",
-        name: "Administrateur MickaStore",
-        email: "admin@mickastore.mg",
-        password: "admin123",
-        provider: "local",
-        role: "admin",
-        balance_ar: 0,
-        avatar: "",
-        createdAt: Date.now(),
-      });
+    const withoutLegacyAdmin = this.users.filter(
+      (u) => !(u.role === "admin" && u.provider === "local"),
+    );
+    if (withoutLegacyAdmin.length !== this.users.length) {
+      this.users = withoutLegacyAdmin;
       this.saveUsers();
     }
+    try {
+      localStorage.removeItem("mickastore_admin_session");
+    } catch (e) {}
   },
 
   saveUsers() {

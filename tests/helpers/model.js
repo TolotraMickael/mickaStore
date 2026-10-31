@@ -25,10 +25,15 @@ function memoryStorage(initial = {}) {
   };
 }
 
-function loadModel({ backend, storage = memoryStorage() } = {}) {
+function loadModel({
+  backend,
+  storage = memoryStorage(),
+  sessionStorage = memoryStorage(),
+} = {}) {
   const context = {
-    window: { prompt: () => "" },
+    window: { prompt: () => "", sessionStorage },
     localStorage: storage,
+    sessionStorage,
     MickaBackend: backend,
     console: { log() {}, warn() {} },
     Date,
@@ -54,6 +59,7 @@ function loadModel({ backend, storage = memoryStorage() } = {}) {
   return {
     context,
     storage,
+    sessionStorage,
     run(code) {
       return vm.runInContext(code, context);
     },

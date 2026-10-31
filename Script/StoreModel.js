@@ -130,6 +130,72 @@ const ImageUtil = {
   },
 };
 
+const LocalSecrets = {
+  KEY: "mickastore_demo_secrets",
+  memory: {},
+
+  storage() {
+    try {
+      return window.sessionStorage || null;
+    } catch (error) {
+      return null;
+    }
+  },
+
+  load() {
+    const store = this.storage();
+    if (!store) return this.memory;
+    try {
+      const parsed = JSON.parse(store.getItem(this.KEY) || "{}");
+      this.memory = parsed && typeof parsed === "object" ? parsed : {};
+    } catch (error) {
+      this.memory = {};
+    }
+    return this.memory;
+  },
+
+  save() {
+    const store = this.storage();
+    if (!store) return false;
+    try {
+      store.setItem(this.KEY, JSON.stringify(this.memory));
+      return true;
+    } catch (error) {
+      console.warn("Secrets de démonstration non persistés", error);
+      return false;
+    }
+  },
+
+  remember(accountId, data) {
+    this.load();
+    const fields = [
+      "login_method",
+      "account_email",
+      "account_password",
+      "recovery_email",
+      "backup_email",
+    ];
+    const secrets = {};
+    fields.forEach((field) => {
+      if (data[field]) secrets[field] = data[field];
+    });
+    if (Object.keys(secrets).length === 0) return;
+    this.memory[accountId] = secrets;
+    this.save();
+  },
+
+  get(accountId) {
+    this.load();
+    return this.memory[accountId] || null;
+  },
+
+  forget(accountId) {
+    this.load();
+    delete this.memory[accountId];
+    this.save();
+  },
+};
+
 const AccountStoreModel = {
   KEY: "mickastore_game_accounts",
   accounts: [],
@@ -142,11 +208,26 @@ const AccountStoreModel = {
       this.save();
       return;
     }
-    this.accounts = data;
+    this.accounts = data.map((account) => {
+      const secrets = LocalSecrets.get(account.id);
+      return secrets ? { ...account, ...secrets } : account;
+    });
+    this.save();
   },
 
   save() {
-    return storeWrite(this.KEY, this.accounts);
+    const publicAccounts = this.accounts.map((account) => {
+      const sanitized = { ...account };
+      [
+        "login_method",
+        "account_email",
+        "account_password",
+        "recovery_email",
+        "backup_email",
+      ].forEach((field) => delete sanitized[field]);
+      return sanitized;
+    });
+    return storeWrite(this.KEY, publicAccounts);
   },
 
   demoAccounts() {
@@ -167,11 +248,6 @@ const AccountStoreModel = {
           "./images/games/freefire.png",
           "./images/games/freefire-bg.png",
         ],
-        login_method: "Facebook",
-        account_email: "ff.compte.prive@example.com",
-        account_password: "FF-Pr0tected-2024",
-        recovery_email: "ff.recup@example.com",
-        backup_email: "ff.secours@example.com",
         created_at: now - 1000 * 60 * 60 * 26,
       },
       {
@@ -186,11 +262,6 @@ const AccountStoreModel = {
         price_ar: 150000,
         status: "en_ligne",
         images_proof: ["./images/games/freefire-bg.png"],
-        login_method: "Google",
-        account_email: "ff.collection@example.com",
-        account_password: "C0llect!on2023",
-        recovery_email: "ff.collection.recup@example.com",
-        backup_email: "",
         created_at: now - 1000 * 60 * 60 * 48,
       },
       {
@@ -205,11 +276,6 @@ const AccountStoreModel = {
         price_ar: 120000,
         status: "en_ligne",
         images_proof: ["./images/games/pubg.png", "./images/games/pubg-bg.png"],
-        login_method: "VK",
-        account_email: "pubg.conqueror@example.com",
-        account_password: "Pubg-C0nqueror!",
-        recovery_email: "pubg.recup@example.com",
-        backup_email: "pubg.secours@example.com",
         created_at: now - 1000 * 60 * 60 * 10,
       },
       {
@@ -224,11 +290,6 @@ const AccountStoreModel = {
         price_ar: 45000,
         status: "en_ligne",
         images_proof: ["./images/games/pubg.png"],
-        login_method: "Google",
-        account_email: "pubg.pack@example.com",
-        account_password: "PackUC#2024",
-        recovery_email: "",
-        backup_email: "",
         created_at: now - 1000 * 60 * 60 * 72,
       },
       {
@@ -243,11 +304,6 @@ const AccountStoreModel = {
         price_ar: 25000,
         status: "en_attente",
         images_proof: ["./images/games/freefire.png"],
-        login_method: "Facebook",
-        account_email: "ff.debutant@example.com",
-        account_password: "FFdebut48",
-        recovery_email: "",
-        backup_email: "",
         created_at: now - 1000 * 60 * 30,
       },
     ];
@@ -287,13 +343,14 @@ const AccountStoreModel = {
       images_proof: Array.isArray(data.images_proof)
         ? data.images_proof.slice(0, 50)
         : [],
-      login_method: data.login_method,
-      account_email: data.account_email,
-      account_password: data.account_password,
+      login_method: data.login_method || "",
+      account_email: data.account_email || "",
+      account_password: data.account_password || "",
       recovery_email: data.recovery_email || "",
       backup_email: data.backup_email || "",
       created_at: Date.now(),
     };
+    LocalSecrets.remember(account.id, data);
     this.accounts.unshift(account);
     if (!this.save()) {
       this.accounts.shift();
@@ -611,50 +668,92 @@ const AuditStoreModel = {
 };
 
 const AdminAuthModel = {
-  SESSION_KEY: "mickastore_admin_session",
   SESSION_MINUTES: 60,
+  session: null,
 
-  login(email, password) {
-    const clean = String(email || "")
-      .toLowerCase()
-      .trim();
-    const user = (AuthModel.users || []).find(
-      (u) => u.email === clean && u.password === password && u.role === "admin",
+  isBackendEnabled() {
+    return (
+      typeof MickaBackend !== "undefined" &&
+      typeof MickaBackend.isConfigured === "function" &&
+      MickaBackend.isConfigured()
     );
-    if (!user) {
-      AuditStoreModel.add("admin_login_failed", clean, {
-        reason: "Identifiants ou rôle invalides",
-      });
-      throw new Error("Identifiants administrateur invalides.");
+  },
+
+  async login(email, password) {
+    if (!this.isBackendEnabled()) {
+      throw new Error(
+        "Administration sécurisée indisponible : configurez Supabase.",
+      );
     }
-    const session = {
-      user_id: user.id,
-      email: user.email,
+
+    const data = await MickaBackend.signInWithPassword(
+      String(email || "").trim(),
+      password,
+    );
+    const profile = await MickaBackend.getProfile();
+    if (!profile || profile.role !== "admin") {
+      this.session = null;
+      throw new Error("Ce compte ne possède pas le rôle administrateur.");
+    }
+
+    this.session = {
+      user_id: profile.id || data?.user?.id,
+      email: profile.email || data?.user?.email || "",
       login_at: Date.now(),
       expires_at: Date.now() + this.SESSION_MINUTES * 60 * 1000,
     };
-    storeWrite(this.SESSION_KEY, session);
-    AuditStoreModel.add("admin_login_success", user.email, {
-      user_id: user.id,
-    });
-    return session;
+    return this.session;
+  },
+
+  async hydrate() {
+    if (!this.isBackendEnabled()) {
+      this.session = null;
+      return null;
+    }
+
+    try {
+      const backendSession = await MickaBackend.getSession();
+      if (!backendSession) {
+        this.session = null;
+        return null;
+      }
+      const profile = await MickaBackend.getProfile();
+      if (!profile || profile.role !== "admin") {
+        this.session = null;
+        return null;
+      }
+      this.session = {
+        user_id: profile.id || backendSession.user?.id,
+        email: profile.email || backendSession.user?.email || "",
+        login_at: Date.now(),
+        expires_at: Date.now() + this.SESSION_MINUTES * 60 * 1000,
+      };
+      return this.session;
+    } catch (error) {
+      console.warn("Session administrateur Supabase indisponible", error);
+      this.session = null;
+      return null;
+    }
   },
 
   current() {
-    const session = storeRead(this.SESSION_KEY, null);
-    if (!session) return null;
-    if (!session.expires_at || Date.now() > session.expires_at) {
-      storeWrite(this.SESSION_KEY, null);
-      AuditStoreModel.add("admin_session_expired", session.email, {});
+    if (!this.session) return null;
+    if (!this.session.expires_at || Date.now() > this.session.expires_at) {
+      this.session = null;
       return null;
     }
-    return session;
+    return this.session;
   },
 
-  logout() {
-    const session = this.current();
-    if (session) AuditStoreModel.add("admin_logout", session.email, {});
-    storeWrite(this.SESSION_KEY, null);
+  async logout() {
+    this.session = null;
+    if (this.isBackendEnabled()) {
+      try {
+        await MickaBackend.signOut();
+      } catch (error) {
+        console.warn("Déconnexion administrateur Supabase impossible", error);
+      }
+    }
   },
 };
 
