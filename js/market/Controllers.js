@@ -2149,6 +2149,43 @@ class AuthController {
       });
     });
 
+    const bindPasswordToggle = (inputId, buttonId) => {
+      const input = document.getElementById(inputId);
+      const button = document.getElementById(buttonId);
+      if (!input || !button) return;
+      button.addEventListener("click", () => {
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        button.setAttribute("aria-pressed", reveal ? "true" : "false");
+        button.setAttribute(
+          "aria-label",
+          reveal ? "Masquer le mot de passe" : "Afficher le mot de passe",
+        );
+        button.innerHTML = `<i data-lucide="${reveal ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+        try {
+          lucide.createIcons();
+        } catch (e) {}
+      });
+    };
+    bindPasswordToggle("login-password", "toggle-login-password");
+    bindPasswordToggle("register-password", "toggle-register-password");
+
+    const setAuthButtonLoading = (button, loading) => {
+      if (!button) return;
+      const spinner = button.querySelector("[data-auth-spinner]");
+      const label = button.querySelector("[data-auth-label]");
+      button.disabled = loading;
+      button.setAttribute("aria-busy", loading ? "true" : "false");
+      spinner?.classList.toggle("hidden", !loading);
+      if (!label) return;
+      if (loading) {
+        label.dataset.idleLabel = label.textContent;
+        label.textContent = label.dataset.loadingLabel || "Chargement…";
+      } else if (label.dataset.idleLabel) {
+        label.textContent = label.dataset.idleLabel;
+      }
+    };
+
     document.querySelectorAll(".auth-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         hideAuthError();
@@ -2238,6 +2275,8 @@ class AuthController {
         clearFieldError(passErr);
       }
       if (hasError) return;
+      const loginButton = document.getElementById("btn-login");
+      setAuthButtonLoading(loginButton, true);
       try {
         await AuthModel.login({ email, password });
         hideAuthError();
@@ -2267,6 +2306,8 @@ class AuthController {
         } else {
           showAuthError(message);
         }
+      } finally {
+        setAuthButtonLoading(loginButton, false);
       }
     });
 
@@ -2301,6 +2342,8 @@ class AuthController {
         clearFieldError(passErr);
       }
       if (hasError) return;
+      const registerButton = document.getElementById("btn-register");
+      setAuthButtonLoading(registerButton, true);
       try {
         await AuthModel.register({ name, email, password, provider: "local" });
         hideAuthError();
@@ -2319,6 +2362,8 @@ class AuthController {
         } else {
           showAuthError(message);
         }
+      } finally {
+        setAuthButtonLoading(registerButton, false);
       }
     });
 

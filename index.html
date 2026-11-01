@@ -62,9 +62,18 @@
             }
         }
     </script>
+    <script>
+        (function () {
+            try {
+                const saved = localStorage.getItem("theme");
+                const dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+                if (dark) document.documentElement.classList.add("dark");
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="./Css/Styles.css">
 </head>
-<body class="font-inter bg-white/98 dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
+<body class="app-booting font-inter bg-white/98 dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 transition-colors duration-300 pb-24 min-h-screen overflow-x-hidden">
 
     <div data-component="auth-modal"></div>
 
@@ -72,6 +81,48 @@
 
     <!-- Main Content -->
     <main class="max-w-6xl mx-auto px-4">
+
+        <!-- Squelette de chargement (style Facebook Lite) affiché pendant l'initialisation -->
+        <div id="home-skeleton" aria-hidden="true">
+            <div class="skeleton skeleton-hero"></div>
+            <div class="skeleton skeleton-search"></div>
+            <div class="skeleton-heading">
+                <span class="skeleton skeleton-line skeleton-line-lg"></span>
+                <span class="skeleton skeleton-line skeleton-line-sm"></span>
+            </div>
+            <div class="skeleton-grid">
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-thumb"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line skeleton-line-xs"></div>
+                </div>
+            </div>
+        </div>
 
         <div data-component="home-page"></div>
 
@@ -140,6 +191,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
         });
+
+        // Filet de sécurité : ne jamais laisser le squelette bloqué à l'écran.
+        window.setTimeout(() => document.body.classList.remove('app-booting'), 8000);
     </script>
 </body>
 </html>

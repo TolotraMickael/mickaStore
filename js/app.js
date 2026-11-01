@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (window.__mickaStoreBooted) return;
   window.__mickaStoreBooted = true;
 
+  const bootStartedAt = Date.now();
+
   if (window.Components) window.Components.mount();
 
   const copyrightYear = document.getElementById("copyright-year");
@@ -22,6 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     UserModel.applyUser(AuthModel.currentUser);
     await UserModel.hydrateBackendPlayerProfiles();
   }
+
+  await StoreModel.hydrateBackend();
 
   AuthController.init();
 
@@ -77,6 +81,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     lucide.createIcons();
   } catch (e) {}
+
+  // Squelette d'accueil : durée minimale pour éviter un flash imperceptible.
+  const remainingSkeleton = 350 - (Date.now() - bootStartedAt);
+  if (remainingSkeleton > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remainingSkeleton));
+  }
+  document.body.classList.remove("app-booting");
 
   console.log("MickaStore initialized");
 });

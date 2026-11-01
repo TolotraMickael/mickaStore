@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "Script", "PaymentProvider.js"),
+  path.join(__dirname, "..", "js", "core", "PaymentProvider.js"),
   "utf8",
 );
 

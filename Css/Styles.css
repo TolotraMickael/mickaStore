@@ -1592,6 +1592,123 @@ body {
   padding-top: 24px;
 }
 
+/* ─── SKELETON LOADER (style Facebook Lite) ─── */
+#home-skeleton {
+  display: none;
+}
+
+.app-booting #home-skeleton {
+  display: block;
+  animation: skeleton-fade-in 180ms ease-out both;
+}
+
+.app-booting [data-component="home-page"] {
+  display: none;
+}
+
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ececef;
+}
+
+.dark .skeleton {
+  background: #2f2f33;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+.skeleton-hero {
+  height: clamp(220px, 30vw, 320px);
+  margin: 1.5rem 0;
+  border-radius: 24px;
+}
+
+.skeleton-search {
+  height: 44px;
+  margin-bottom: 2rem;
+  border-radius: 12px;
+}
+
+.skeleton-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 999px;
+}
+
+.skeleton-line-lg { width: 190px; height: 20px; }
+.skeleton-line-sm { width: 92px; }
+.skeleton-line-xs { width: 60%; height: 10px; }
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.skeleton-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.dark .skeleton-card {
+  border-color: #27272a;
+  background: #1f1f21;
+}
+
+.skeleton-thumb {
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
+}
+
+.skeleton-card .skeleton-line {
+  margin: 10px 10px 0;
+}
+
+.skeleton-card .skeleton-line + .skeleton-line {
+  margin-bottom: 10px;
+}
+
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@keyframes skeleton-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+  .app-booting #home-skeleton { animation: none; }
+}
+
 @media (max-width: 700px) {
   .home-benefits-grid { grid-template-columns: 1fr; }
   .home-benefit {

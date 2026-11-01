@@ -38,11 +38,17 @@ window.MickaComponents["auth-modal"] = `
                         <p id="login-email-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre adresse email.</p>
                     </div>
                     <div class="relative">
-                        <input id="login-password" type="password" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
+                        <input id="login-password" type="password" placeholder=" " autocomplete="current-password" class="peer w-full pl-4 pr-11 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
                         <label for="login-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Mot de passe</label>
+                        <button type="button" id="toggle-login-password" aria-label="Afficher le mot de passe" aria-pressed="false" class="absolute right-2 top-5 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-instagram-textSecondary dark:text-neutral-400 hover:bg-instagram-bgSecondary dark:hover:bg-neutral-800 transition-colors">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
                         <p id="login-password-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre mot de passe.</p>
                     </div>
-                    <button id="btn-login" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99]">Se connecter</button>
+                    <button id="btn-login" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none">
+                        <span data-auth-spinner class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+                        <span data-auth-label data-loading-label="Connexion…">Se connecter</span>
+                    </button>
                 </div>
 
                 <div id="auth-register" class="space-y-3 hidden animate-fade-in">
@@ -57,11 +63,17 @@ window.MickaComponents["auth-modal"] = `
                         <p id="register-email-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre adresse email.</p>
                     </div>
                     <div class="relative">
-                        <input id="register-password" type="password" placeholder=" " class="peer w-full px-4 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
+                        <input id="register-password" type="password" placeholder=" " autocomplete="new-password" class="peer w-full pl-4 pr-11 py-2.5 rounded-xl bg-transparent border border-instagram-border dark:border-neutral-700 focus:border-instagram-blue dark:focus:border-instagram-blue focus:ring-2 focus:ring-instagram-blue/20 outline-none text-sm transition-all">
                         <label for="register-password" class="absolute -top-2 left-3 px-1 text-[10px] bg-white dark:bg-neutral-900 text-instagram-textSecondary dark:text-neutral-400 transition-all duration-300 peer-placeholder-shown:top-2.5 peer-placeholder-shown:left-4 peer-placeholder-shown:text-sm peer-placeholder-shown:bg-transparent peer-focus:-top-2 peer-focus:left-3 peer-focus:text-[10px] peer-focus:text-instagram-blue peer-focus:bg-white dark:peer-focus:bg-neutral-900">Mot de passe</label>
+                        <button type="button" id="toggle-register-password" aria-label="Afficher le mot de passe" aria-pressed="false" class="absolute right-2 top-5 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-instagram-textSecondary dark:text-neutral-400 hover:bg-instagram-bgSecondary dark:hover:bg-neutral-800 transition-colors">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
                         <p id="register-password-error" class="text-[10px] text-instagram-red mt-1 hidden">Veuillez saisir votre mot de passe.</p>
                     </div>
-                    <button id="btn-register" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99]">S'inscrire</button>
+                    <button id="btn-register" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-instagram-purple via-instagram-rose to-instagram-orange text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-instagram-rose/30 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none">
+                        <span data-auth-spinner class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
+                        <span data-auth-label data-loading-label="Inscription…">S'inscrire</span>
+                    </button>
                 </div>
 
                 <div class="flex items-center gap-3 mt-4 mb-3">

@@ -201,9 +201,21 @@ const AccountStoreModel = {
   accounts: [],
   seeded: false,
 
+  backendEnabled() {
+    return (
+      typeof MickaBackend !== "undefined" &&
+      typeof MickaBackend.isConfigured === "function" &&
+      MickaBackend.isConfigured()
+    );
+  },
+
   load() {
     const data = storeRead(this.KEY, null);
     if (!Array.isArray(data) || data.length === 0) {
+      if (this.backendEnabled()) {
+        this.accounts = [];
+        return;
+      }
       this.accounts = this.demoAccounts();
       this.save();
       return;
@@ -403,6 +415,7 @@ const AccountStoreModel = {
     delete account.reserved_by;
     delete account.reserved_until;
     this.save();
+    this.releaseBackend(id);
     return account;
   },
 
@@ -456,6 +469,226 @@ const AccountStoreModel = {
     });
     if (expired.length) this.save();
     return expired;
+  },
+
+  fromBackendRow(row) {
+    const proofs = Array.isArray(row?.account_proofs)
+      ? [...row.account_proofs]
+      : [];
+    return {
+      _backend: true,
+      id: row.id,
+      seller_id: row.seller_id,
+      vender_id: row.seller_id,
+      seller_name: row.seller_name || "",
+      seller_phone: row.seller_phone || "",
+      game_type: row.game_type || "",
+      title: row.title || "",
+      description: row.description || "",
+      price_ar: Number(row.price_ar || 0),
+      status: row.status || "en_attente",
+      rejection_reason: row.rejection_reason || "",
+      reserved_by: row.reserved_by || null,
+      reserved_until: row.reserved_until
+        ? Date.parse(row.reserved_until)
+        : null,
+      awaiting_validation: Boolean(row.awaiting_validation),
+      images_proof: proofs
+        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+        .map((proof) => proof.image_url)
+        .filter(Boolean),
+      created_at: row.created_at ? Date.parse(row.created_at) : Date.now(),
+      published_at: row.published_at ? Date.parse(row.published_at) : null,
+      sold_at: row.sold_at ? Date.parse(row.sold_at) : null,
+    };
+  },
+
+  mergeBackendRow(row) {
+    if (!row) return null;
+    const mapped = this.fromBackendRow(row);
+    const index = this.accounts.findIndex((item) => item.id === mapped.id);
+    const existing = index >= 0 ? this.accounts[index] : null;
+    const merged = { ...existing, ...mapped };
+    if (!mapped.images_proof.length && existing?.images_proof) {
+      merged.images_proof = existing.images_proof;
+    }
+    [
+      "login_method",
+      "account_email",
+      "account_password",
+      "recovery_email",
+      "backup_email",
+    ].forEach((field) => {
+      if (existing && existing[field] !== undefined) {
+        merged[field] = existing[field];
+      }
+    });
+    if (index >= 0) this.accounts[index] = merged;
+    else this.accounts.unshift(merged);
+    this.save();
+    return merged;
+  },
+
+  async hydrateBackendAccounts() {
+    if (!this.backendEnabled()) return false;
+    const rows = await MickaBackend.query("game_accounts", (query) =>
+      query
+        .select("*, account_proofs(image_url, sort_order)")
+        .order("created_at", { ascending: false }),
+    );
+    if (!Array.isArray(rows)) return false;
+    const cached = new Map(this.accounts.map((account) => [account.id, account]));
+    this.accounts = rows.map((row) => {
+      const account = this.fromBackendRow(row);
+      const previous = cached.get(account.id);
+      if (previous) {
+        [
+          "login_method",
+          "account_email",
+          "account_password",
+          "recovery_email",
+          "backup_email",
+        ].forEach((field) => {
+          if (previous[field] !== undefined) account[field] = previous[field];
+        });
+      }
+      return account;
+    });
+    this.save();
+    return true;
+  },
+
+  async hydrateBackendCredentials(accountIds = []) {
+    if (!this.backendEnabled()) return 0;
+    const ids = [...new Set(accountIds.filter(Boolean))].slice(0, 30);
+    let updated = 0;
+    for (const id of ids) {
+      try {
+        const credentials = await MickaBackend.rpc("get_account_credentials", {
+          p_account_id: id,
+        });
+        const account = this.find(id);
+        if (!credentials || !account) continue;
+        const secrets = {
+          login_method: credentials.login_method || "",
+          account_email: credentials.account_email || "",
+          account_password: credentials.account_password || "",
+          recovery_email: credentials.recovery_email || "",
+          backup_email: credentials.backup_email || "",
+        };
+        Object.assign(account, secrets);
+        LocalSecrets.remember(id, secrets);
+        updated++;
+      } catch (error) {
+        console.warn("Accès du compte indisponibles", id, error);
+      }
+    }
+    if (updated) this.save();
+    return updated;
+  },
+
+  async addBackend(data, seller) {
+    if (!this.backendEnabled()) return this.add(data, seller);
+    if (!seller || !seller.id) {
+      throw new Error("Connectez-vous pour publier une annonce.");
+    }
+
+    const images = Array.isArray(data.images_proof)
+      ? data.images_proof.slice(0, 50)
+      : [];
+
+    // Les inserts directs sur game_accounts/account_credentials/account_proofs
+    // sont bloqués par RLS (0004) : la publication passe par l'RPC serveur, qui
+    // recrée l'annonce, les identifiants et les preuves en une transaction.
+    let row;
+    try {
+      row = await MickaBackend.rpc("create_account_listing", {
+        p_game_type: data.game_type,
+        p_title: data.title,
+        p_description: data.description || "",
+        p_price_ar: Number(data.price_ar || 0),
+        p_seller_phone: data.seller_phone || "",
+        p_login_method: data.login_method || "",
+        p_account_email: data.account_email || "",
+        p_account_password: data.account_password || "",
+        p_recovery_email: data.recovery_email || "",
+        p_backup_email: data.backup_email || "",
+        p_proof_urls: images,
+      });
+    } catch (error) {
+      throw new Error(
+        error?.message || "Publication de l'annonce impossible.",
+      );
+    }
+
+    if (!row || !row.id) {
+      throw new Error("Publication de l'annonce impossible.");
+    }
+
+    const account = this.fromBackendRow(row);
+    account.images_proof = images;
+    LocalSecrets.remember(account.id, data);
+    this.accounts.unshift(account);
+    this.save();
+    return account;
+  },
+
+  async reserveBackend(id, userId) {
+    if (!this.backendEnabled()) return this.reserve(id, userId);
+    const row = await MickaBackend.rpc("reserve_account", {
+      p_account_id: id,
+    });
+    const account = this.mergeBackendRow(row) || this.find(id);
+    if (!account) return null;
+    account.status = "reserve";
+    account.reserved_by = userId || account.reserved_by;
+    account.reserved_until = row?.reserved_until
+      ? Date.parse(row.reserved_until)
+      : Date.now() + RESERVATION_MINUTES * 60 * 1000;
+    account.awaiting_validation = false;
+    this.save();
+    return account;
+  },
+
+  async releaseBackend(id) {
+    if (!this.backendEnabled()) return null;
+    if (
+      typeof AuthModel !== "undefined" &&
+      AuthModel &&
+      !AuthModel.currentUser
+    ) {
+      return null;
+    }
+    try {
+      const row = await MickaBackend.rpc("release_account", {
+        p_account_id: id,
+      });
+      return this.mergeBackendRow(row);
+    } catch (error) {
+      console.warn("Libération Supabase impossible", error);
+      return null;
+    }
+  },
+
+  async expireBackendReservations() {
+    if (!this.backendEnabled()) return 0;
+    if (
+      typeof AuthModel !== "undefined" &&
+      AuthModel &&
+      !AuthModel.currentUser
+    ) {
+      return 0;
+    }
+    if (Date.now() - (this._lastBackendExpire || 0) < 30000) return 0;
+    this._lastBackendExpire = Date.now();
+    try {
+      return Number(
+        (await MickaBackend.rpc("expire_reservations")) || 0,
+      );
+    } catch (error) {
+      console.warn("Expiration Supabase des réservations impossible", error);
+      return 0;
+    }
   },
 };
 
@@ -541,6 +774,75 @@ const TransactionStoreModel = {
     tx.rejection_reason = reason;
     this.save();
     return tx;
+  },
+
+  backendEnabled() {
+    return (
+      typeof MickaBackend !== "undefined" &&
+      typeof MickaBackend.isConfigured === "function" &&
+      MickaBackend.isConfigured()
+    );
+  },
+
+  fromBackendRow(row) {
+    return {
+      ...row,
+      _backend: true,
+      price_ar: Number(row.price_ar || 0),
+      status: row.status || "en_attente",
+      created_at: row.created_at ? Date.parse(row.created_at) : Date.now(),
+      validated_at: row.validated_at ? Date.parse(row.validated_at) : undefined,
+      rejected_at: row.rejected_at ? Date.parse(row.rejected_at) : undefined,
+    };
+  },
+
+  upsertBackend(rows = []) {
+    if (!Array.isArray(rows) || rows.length === 0) return [];
+    const mapped = rows.map((row) => this.fromBackendRow(row));
+    const byId = new Map(this.transactions.map((tx) => [tx.id, tx]));
+    mapped.forEach((tx) => byId.set(tx.id, { ...byId.get(tx.id), ...tx }));
+    this.transactions = [...byId.values()].sort(
+      (a, b) => b.created_at - a.created_at,
+    );
+    this.save();
+    return mapped;
+  },
+
+  async hydrateBackendTransactions() {
+    if (!this.backendEnabled()) return false;
+    const rows = await MickaBackend.query("transactions", (query) =>
+      query.select("*").order("created_at", { ascending: false }),
+    );
+    if (!Array.isArray(rows)) return false;
+    const mapped = rows.map((row) => this.fromBackendRow(row));
+    // Les transactions locales non synchronisées (déclaration en cours d'envoi)
+    // restent visibles au lieu d'être écrasées par l'état distant.
+    const remoteIds = new Set(mapped.map((tx) => tx.id));
+    const localOnly = this.transactions.filter(
+      (tx) => !tx._backend && !remoteIds.has(tx.id),
+    );
+    this.transactions = [...mapped, ...localOnly].sort(
+      (a, b) => b.created_at - a.created_at,
+    );
+    this.save();
+    return true;
+  },
+
+  async submitBackend(data) {
+    if (!this.backendEnabled()) {
+      throw new Error("Paiement en ligne indisponible : Supabase non configuré.");
+    }
+    const row = await MickaBackend.rpc("submit_account_payment", {
+      p_account_id: data.account_id,
+      p_payment_operator: data.payment_operator,
+      p_buyer_phone: data.buyer_phone,
+      p_sms_reference: data.sms_reference,
+      p_screenshot_url: data.screenshot_url || "",
+    });
+    if (!row || !row.id) {
+      throw new Error("Enregistrement de la transaction impossible.");
+    }
+    return this.upsertBackend([row])[0];
   },
 };
 
@@ -764,6 +1066,43 @@ const StoreModel = {
     NotificationStoreModel.load();
     SmsStoreModel.load();
     AuditStoreModel.load();
+  },
+
+  async hydrateBackend() {
+    if (
+      typeof AccountStoreModel === "undefined" ||
+      typeof AccountStoreModel.backendEnabled !== "function" ||
+      !AccountStoreModel.backendEnabled()
+    ) {
+      return false;
+    }
+
+    try {
+      await AccountStoreModel.hydrateBackendAccounts();
+    } catch (error) {
+      console.warn("Catalogue Supabase des comptes indisponible", error);
+    }
+
+    try {
+      await TransactionStoreModel.hydrateBackendTransactions();
+    } catch (error) {
+      console.warn("Transactions Supabase indisponibles", error);
+    }
+
+    if (
+      typeof AuthModel !== "undefined" &&
+      AuthModel &&
+      AuthModel.currentUser
+    ) {
+      const accountIds = TransactionStoreModel.transactions
+        .filter((tx) => tx.status === "valide")
+        .map((tx) => tx.account_id)
+        .filter(Boolean);
+      if (accountIds.length) {
+        await AccountStoreModel.hydrateBackendCredentials(accountIds);
+      }
+    }
+    return true;
   },
 };
 

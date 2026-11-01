@@ -41,6 +41,13 @@ async function setupCheckout() {
   AuthModel.init();
   Storage.load();
   await AuthModel.hydrateBackendSession();
+  if (AccountStoreModel.backendEnabled()) {
+    try {
+      await AccountStoreModel.hydrateBackendAccounts();
+    } catch (error) {
+      console.warn("Catalogue Supabase des comptes indisponible", error);
+    }
+  }
   try {
     lucide.createIcons();
   } catch (e) {}
@@ -194,8 +201,28 @@ function updateCountdown() {
   }
 }
 
+let backendExpiryPending = false;
+
+async function pollBackendExpiry() {
+  if (backendExpiryPending || CheckoutState.locked) return;
+  if (!AccountStoreModel.backendEnabled()) return;
+  backendExpiryPending = true;
+  try {
+    const released = await AccountStoreModel.expireBackendReservations();
+    if (released) {
+      await AccountStoreModel.hydrateBackendAccounts();
+      checkReservationState();
+    }
+  } catch (error) {
+    console.warn("Expiration Supabase des réservations impossible", error);
+  } finally {
+    backendExpiryPending = false;
+  }
+}
+
 function checkReservationState() {
   if (CheckoutState.locked) return;
+  pollBackendExpiry();
   AccountStoreModel.expireReservations();
   const stillReserved = CheckoutState.accounts.filter((account) => {
     const fresh = AccountStoreModel.find(account.id);
@@ -247,7 +274,39 @@ function clearPaymentError() {
   errorEl?.classList.remove("flex");
 }
 
-function submitPayment() {
+function resetSubmitButton() {
+  const btn = document.getElementById("btn-submit-payment");
+  if (!btn) return;
+  btn.disabled = false;
+  btn.innerHTML =
+    '<i data-lucide="shield-check" class="w-4 h-4"></i> J\'AI EFFECTUÉ LE TRANSFERT';
+  try {
+    lucide.createIcons();
+  } catch (e) {}
+}
+
+async function submitBackendPayments(payment) {
+  const submitted = [];
+  let error = null;
+  for (const account of CheckoutState.accounts) {
+    try {
+      const tx = await TransactionStoreModel.submitBackend({
+        account_id: account.id,
+        payment_operator: payment.operator,
+        buyer_phone: payment.phone,
+        sms_reference: payment.reference,
+        screenshot_url: payment.screenshot,
+      });
+      submitted.push({ tx, account });
+    } catch (err) {
+      error = err;
+      break;
+    }
+  }
+  return { submitted, error };
+}
+
+async function submitPayment() {
   if (CheckoutState.locked) return;
   clearPaymentError();
   const user = AuthModel.currentUser;
@@ -284,45 +343,79 @@ function submitPayment() {
     } catch (e) {}
   }
 
+  const payment = {
+    operator: CheckoutState.operator,
+    phone,
+    reference,
+    screenshot: CheckoutState.screenshot,
+  };
   const groupId = storeUid("GRP");
-  let created;
-  try {
-    created = TransactionStoreModel.createMany(
-      CheckoutState.accounts.map((account) => ({
-        group_id: groupId,
-        buyer_id: user.id,
-        buyer_name: name,
-        account_id: account.id,
-        seller_id: account.vender_id,
-        account_title: account.title,
-        price_ar: account.price_ar,
-        payment_operator: CheckoutState.operator,
-        buyer_phone: phone,
-        sms_reference: reference,
-        screenshot_url: CheckoutState.screenshot,
-      })),
-    );
-  } catch (err) {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML =
-        '<i data-lucide="shield-check" class="w-4 h-4"></i> J\'AI EFFECTUÉ LE TRANSFERT';
-      try {
-        lucide.createIcons();
-      } catch (e) {}
+  let submitted = [];
+  let submitError = null;
+
+  if (TransactionStoreModel.backendEnabled()) {
+    const result = await submitBackendPayments(payment);
+    submitted = result.submitted;
+    submitError = result.error;
+  } else {
+    try {
+      const created = TransactionStoreModel.createMany(
+        CheckoutState.accounts.map((account) => ({
+          group_id: groupId,
+          buyer_id: user.id,
+          buyer_name: name,
+          account_id: account.id,
+          seller_id: account.vender_id,
+          account_title: account.title,
+          price_ar: account.price_ar,
+          payment_operator: payment.operator,
+          buyer_phone: payment.phone,
+          sms_reference: payment.reference,
+          screenshot_url: payment.screenshot,
+        })),
+      );
+      submitted = created.map((tx, index) => ({
+        tx,
+        account: CheckoutState.accounts[index],
+      }));
+    } catch (err) {
+      submitError = err;
     }
+  }
+
+  if (submitted.length === 0) {
+    resetSubmitButton();
     showPaymentError(
-      err.message ||
+      submitError?.message ||
         "Enregistrement de la transaction impossible. Réessayez.",
     );
     return;
   }
-  CheckoutState.accounts.forEach((account, index) => {
+
+  submitted.forEach(({ tx, account }) => {
     AccountStoreModel.markAwaitingValidation(account.id, user.id);
-    MarketNotifications.paymentSubmitted(created[index], account);
+    MarketNotifications.paymentSubmitted(tx, account);
     CartModel.removeAccountSilently(account.id);
   });
   Storage.save();
+
+  if (submitError) {
+    const done = new Set(submitted.map((entry) => entry.account.id));
+    CheckoutState.accounts = CheckoutState.accounts.filter(
+      (account) => !done.has(account.id),
+    );
+    resetSubmitButton();
+    renderAccounts();
+    updateTotal();
+    checkoutToast("Déclaration partielle — vérifiez votre historique");
+    showPaymentError(
+      submitError?.message ||
+        "Certaines annonces n'ont pas pu être enregistrées. Réessayez pour les autres.",
+    );
+    return;
+  }
+
+  const created = submitted.map((entry) => entry.tx);
   CheckoutState.locked = true;
 
   document.getElementById("checkout-content")?.classList.add("hidden");

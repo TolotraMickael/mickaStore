@@ -2,6 +2,7 @@
 
 class AccountsController {
   static sellImages = [];
+  static reserving = false;
 
   static init() {
     const search = document.getElementById("accounts-search");
@@ -126,7 +127,7 @@ class AccountsController {
     }
   }
 
-  static submitSell() {
+  static async submitSell() {
     const errorEl = document.getElementById("sell-error");
     const showError = (msg) => {
       if (!errorEl) {
@@ -191,7 +192,10 @@ class AccountsController {
 
     let account;
     try {
-      account = AccountStoreModel.add(data, AuthModel.currentUser);
+      account = await AccountStoreModel.addBackend(
+        data,
+        AuthModel.currentUser,
+      );
     } catch (err) {
       return showError(err.message || "Enregistrement de l'annonce impossible.");
     }
@@ -220,7 +224,8 @@ class AccountsController {
     AccountsView.updateNotificationBadge();
   }
 
-  static reserve(accountId) {
+  static async reserve(accountId) {
+    if (this.reserving) return;
     const account = AccountStoreModel.find(accountId);
     if (!account) return;
     if (!AuthModel.currentUser) {
@@ -234,12 +239,28 @@ class AccountsController {
       AccountsView.openDetail(accountId);
       return;
     }
-    const reserved = AccountStoreModel.reserve(accountId, AuthModel.currentUser.id);
+
+    const userId = AuthModel.currentUser.id;
+    let reserved;
+    this.reserving = true;
+    try {
+      reserved = AccountStoreModel.backendEnabled()
+        ? await AccountStoreModel.reserveBackend(accountId, userId)
+        : AccountStoreModel.reserve(accountId, userId);
+    } catch (error) {
+      ToastView.show(
+        error?.message || "Réservation impossible - compte déjà réservé",
+      );
+      AccountsView.render();
+      return;
+    } finally {
+      this.reserving = false;
+    }
     if (!reserved) {
       ToastView.show("Réservation impossible - compte déjà réservé");
       return;
     }
-    CartModel.addAccount(reserved, AuthModel.currentUser.id);
+    CartModel.addAccount(reserved, reserved.reserved_by || userId);
     CartView.render();
     AccountsView.render();
     AccountsView.closeDetail();
@@ -277,6 +298,8 @@ class NotificationController {
 }
 
 class ReservationTicker {
+  static backendPending = false;
+
   static init() {
     setInterval(() => this.tick(), 1000);
   }
@@ -296,6 +319,8 @@ class ReservationTicker {
       ToastView.show("Réservation expirée - le compte est de nouveau en vente");
     }
 
+    this.refreshBackendReservations();
+
     document.querySelectorAll(".js-account-countdown").forEach((el) => {
       const until = Number(el.dataset.until || 0);
       el.textContent = AccountsView.countdownText(until);
@@ -306,6 +331,44 @@ class ReservationTicker {
       el.textContent = AccountsView.countdownText(until);
       if (until && until <= Date.now()) el.textContent = "00:00";
     });
+  }
+
+  // Libère côté serveur les réservations expirées et réaligne l'affichage.
+  static async refreshBackendReservations() {
+    if (this.backendPending) return;
+    if (!AccountStoreModel.backendEnabled()) return;
+    this.backendPending = true;
+    try {
+      const released = await AccountStoreModel.expireBackendReservations();
+      if (!released) return;
+      await AccountStoreModel.hydrateBackendAccounts();
+      const removed = [];
+      CartModel.accountItems.forEach((item) => {
+        const fresh = AccountStoreModel.find(item.accountId);
+        if (!fresh || fresh.status !== "reserve") {
+          CartModel.removeAccountSilently(item.accountId);
+          removed.push(item.accountId);
+        }
+      });
+      AccountsView.render();
+      AccountsView.renderSellerList();
+      if (removed.length) {
+        CartView.render();
+        const modal = document.getElementById("account-modal");
+        if (
+          modal &&
+          !modal.classList.contains("hidden") &&
+          removed.includes(modal.dataset.accountId)
+        ) {
+          AccountsView.closeDetail();
+        }
+        ToastView.show("Réservation expirée - le compte est de nouveau en vente");
+      }
+    } catch (error) {
+      console.warn("Expiration Supabase des réservations impossible", error);
+    } finally {
+      this.backendPending = false;
+    }
   }
 }
 

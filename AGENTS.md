@@ -1,13 +1,14 @@
 # AGENTS.md
 
-MickaStore is a **static prototype** (HTML + Tailwind CDN + vanilla-JS globals) for a Malagasy game top-up / game-account resale store. There is no package manager, bundler, build step, or CI. Supabase is optional (`js/core/config.js`): when configured it handles auth, the game catalog, player profiles, and Google OAuth; marketplace accounts, checkout/transactions, admin auth, top-up orders, and SMS simulation stay local. The `js/core/PaymentProvider.js` + `supabase/functions/*` payment module is a scaffold **not wired into any page**.
+MickaStore is a **static prototype** (HTML + Tailwind CDN + vanilla-JS globals) for a Malagasy game top-up / game-account resale store. There is no package manager, bundler, build step, or CI. Supabase is optional (`js/core/config.js`): when configured it handles auth, the game catalog, player profiles, Google OAuth, marketplace listings (`create_account_listing`), reservations, and account-checkout payments (`submit_account_payment`); admin auth, top-up orders, and SMS simulation stay local. The `js/core/PaymentProvider.js` + `supabase/functions/*` payment module is a scaffold **not wired into any page**.
 
 ## Run and verify
 
 - Serve over HTTP (localStorage, QR links, and checkout assume an origin): `python3 -m http.server 8000`, then open `http://localhost:8000/index.html`.
 - Syntax-check changed JS: `find js tests -name '*.js' -exec sh -c 'node --check "$1" || exit 1' _ {} \;`.
 - Model tests: `node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js`.
-- Payment tests: `node --test tests/payment-provider.test.js`; Edge typecheck: `npx --yes deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts`; Edge tests: `npx --yes deno test --allow-env supabase/functions/_shared/payment_test.ts`.
+- Admin tests: `node --test tests/admin-model.test.js`.
+- Payment scaffold tests: `node --test tests/payment-provider.test.js` (loads `js/core/PaymentProvider.js`, which no page imports); Edge typecheck: `npx --yes deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts`; Edge tests: `npx --yes deno test --allow-env supabase/functions/_shared/payment_test.ts`.
 - No package manager or lint scripts. Verify manually: storefront (`index.html`) -> reserve an account -> `checkout.html` -> admin (`admin.html`). See `supabase/PAYMENTS.md` before touching payments.
 - Deploy (Vercel): `vercel.json` runs `node tools/build-vercel.mjs`; set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, then the site is emitted to `dist/` (gitignored). `js/core/config.js` is generated at build time and never committed.
 - CDN assets (Tailwind, Lucide, Google Fonts, QR API, Supabase SDK) require network access.
@@ -29,14 +30,14 @@ MickaStore is a **static prototype** (HTML + Tailwind CDN + vanilla-JS globals) 
 - Component files register `window.MickaComponents[name]`; `Components.mount()` runs at boot and replaces matching `[data-component]` placeholders. `Components.js` only needs to load before the page's boot script, so template order is flexible.
 - Use `MickaDialog.confirm(options)` / `MickaDialog.prompt(options)` from `js/core/Dialog.js` instead of native `confirm()`/`prompt()`. Both return Promises; prompt returns `null` on cancel. Include `data-component="dialog-modal"` and `js/modals/DialogModal.js` on any page that uses them. `checkout.html` intentionally has no dialog and uses its own `checkoutToast`/inline error UI. `js/app.js` supports `#home`, `#historique`, `#profil`, and `#comptes` deep links.
 - `js/app.js` guards boot with `window.__mickaStoreBooted`; `js/admin/Admin.js` uses `window.__mickaAdminBooted`. Keep these guards.
-- When Supabase is configured, await `AuthModel.hydrateBackendSession()` before auth-dependent rendering (`js/app.js`, `js/checkout/Checkout.js`); admin auth remains local.
+- When Supabase is configured, await `AuthModel.hydrateBackendSession()` before auth-dependent rendering (`js/app.js`, `js/checkout/Checkout.js`). Admin auth is **Supabase-only**: `AdminAuthModel.login()` fails without a backend and requires `profiles.role === "admin"`.
 - Most scripts start with `// @ts-nocheck`; do not assume TypeScript or build tooling.
 
 ## Optional Supabase / payment scaffold
 
 - `js/core/config.js` (template: `js/core/config.example.js`) is gitignored; never commit it or put a `service_role` key in it. `js/core/config.js` and `js/core/SupabaseClient.js` (`MickaBackend`) are loaded by `index.html`, `checkout.html`, and `admin.html`. Auth, catalog (`GameModel.hydrateBackendCatalog()`), and player profiles use it when configured and fall back to `localStorage`/static data; default `paymentProvider` is `mock`.
 - `js/core/PaymentProvider.js` (`PaymentService`, `MockPaymentProvider`) is **not referenced by any HTML**.
-- `supabase/migrations/0001_init.sql`, `0002_seed.sql`, and `0003_payment_attempts.sql` define tables, RPCs, triggers, RLS, and payment status/uniqueness guards, but are applied manually (Supabase SQL editor or `supabase db push`); the app does not run them.
+- `supabase/migrations/0001_init.sql`, `0002_seed.sql`, `0003_payment_attempts.sql`, and `0004_security_hardening.sql` define tables, RPCs, triggers, RLS, and payment status/uniqueness guards, but are applied manually (Supabase SQL editor or `supabase db push`); the app does not run them.
 - `supabase/functions/payment-create`, `payment-simulate`, and `payment-webhook` are deployed manually and use only server-side `service_role`. `payment-simulate` and the mock adapter are sandbox-only.
 - If wiring `PaymentProvider.js`, load it after `js/core/config.js` -> `js/core/SupabaseClient.js` and before consumers, and keep only the public anon key client-side (never `service_role`). `supabase/PAYMENTS.md` documents env vars and verification; `supabase/AUTH.md` documents session/public-session behavior and auth limits.
 - Google login uses `AuthModel.loginWithGoogle()`: with Supabase configured it checks the provider setting and reports when Google is disabled; without Supabase it keeps the simulated email prompt. `MickaBackend.signInWithGoogle()` remains an OAuth scaffold.
@@ -45,9 +46,9 @@ MickaStore is a **static prototype** (HTML + Tailwind CDN + vanilla-JS globals) 
 
 - localStorage keys: `mickastore_users`, `mickastore_current_user`, `mickastore_user`, `mickastore_cart`, `mickastore_orders`, `mickastore_game_accounts`, `mickastore_transactions`, `mickastore_notifications`, `mickastore_sms_log`, `mickastore_audit_log`, `mickastore_admin_session`, `mickastore_mock_payments`, `theme`.
 - `GameModel.init()` seeds 3 static games; `hydrateBackendCatalog()` replaces them from Supabase `games`/`products` when available, otherwise the static catalog stays active.
-- `AuthModel.init()` seeds the local fallback admin `admin@mickastore.mg` / `admin123` when no local admin exists. Admin login is always local: `AdminAuthModel` checks `AuthModel.users` for `role === "admin"`, so this seeded admin stays usable even when Supabase is configured. Sessions last 60 minutes.
-- `AccountStoreModel.load()` seeds 5 demo accounts whenever the accounts key is absent or empty. Clearing localStorage resets demo data.
-- Account statuses: `en_attente` -> `en_ligne`/`rejete`; a reservation is `reserve` for `RESERVATION_MINUTES = 15`; admin validation sets `vendu`. `ReservationTicker` and checkout release expired reservations.
+- Admin login is **Supabase-only**: `AdminAuthModel` signs in through `MickaBackend.signInWithPassword()` and requires `profiles.role === "admin"`; without Supabase it throws. The legacy local `admin@mickastore.mg` / `admin123` account is purged at boot by `AuthModel.init()` and never written to `localStorage`. Sessions are kept in memory and last 60 minutes.
+- `AccountStoreModel.load()` seeds 5 demo accounts when the accounts key is absent or empty **and Supabase is not configured**. With Supabase configured it starts empty and hydrates from the backend. Clearing localStorage resets demo data.
+- Account statuses: `en_attente` -> `en_ligne`/`rejete`; a reservation is `reserve` for `RESERVATION_MINUTES = 15`; admin validation sets `vendu`. `ReservationTicker` and checkout release expired reservations; with Supabase configured the same flow runs through `reserve_account`, `release_account`, `expire_reservations`, and `submit_account_payment` (see `supabase/migrations/0004_security_hardening.sql`).
 - Top-up items are paid immediately from `UserModel.balanceAr` (with a `MickaDialog` recharge flow); account items go through `checkout.html` and manual admin validation. Checkout ignores non-account cart items.
 - Player UID/nickname profiles are persisted in `mickastore_user` and, when Supabase is configured, synced to `player_profiles` by `UserModel.hydrateBackendPlayerProfiles()` / `persistBackendPlayerProfile()`.
 - Payment operator numbers/holders and the support phone are hardcoded in `js/core/StoreModel.js` (`PAYMENT_OPERATORS`, `ADMIN_SMS_PHONE`).

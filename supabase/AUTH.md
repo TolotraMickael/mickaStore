@@ -11,10 +11,13 @@ paiement est traité séparément dans `supabase/PAYMENTS.md`.
   `supabaseAnonKey` sont renseignés dans `config.js`.
 - Backend actif : connexion, inscription, session, déconnexion et Google
   délèguent à `MickaBackend`. Backend absent : fallback `localStorage`.
-- L'administration reste toujours locale. `AdminAuthModel` lit
-  `AuthModel.users` et exige `role === "admin"` ; le compte de secours
-  `admin@mickastore.mg` / `admin123` est créé par `AuthModel.init()`. Les
-  sessions admin durent 60 minutes.
+- L'administration est **réservée à Supabase** : `AdminAuthModel.login()`
+  passe par `MickaBackend.signInWithPassword()` puis exige
+  `profiles.role === "admin"`. Sans Supabase configuré, la connexion admin
+  échoue avec un message explicite. L'ancien compte local
+  `admin@mickastore.mg` / `admin123` est purgé au démarrage par
+  `AuthModel.init()` et n'est plus utilisable. Les sessions admin vivent en
+  mémoire et durent 60 minutes.
 
 ## Cycle de session
 
@@ -36,7 +39,8 @@ paiement est traité séparément dans `supabase/PAYMENTS.md`.
 
 - Supabase joignable sans session : `hydrateBackendSession()` renvoie `null`,
   efface `mickastore_current_user`, la SPA ouvre la modale d'authentification et
-  le checkout reste bloqué. L'admin local reste accessible séparément.
+  le checkout reste bloqué. L'admin exige une session Supabase avec
+  `profiles.role === "admin"`.
 - Supabase configuré mais injoignable pendant l'hydratation : avertissement en
   console, `backendActive = false`, session locale conservée et interface
   rendue avec les données locales.
@@ -57,9 +61,10 @@ paiement est traité séparément dans `supabase/PAYMENTS.md`.
   sans DOM ni SDK Supabase. Le parcours réel a été validé manuellement le
   2026-10-31 (voir `Vérifications`), mais aucune suite navigateur n'est
   exécutée automatiquement.
-- Les comptes locaux et l'admin local ne sont ni migrés ni synchronisés vers
-  `profiles`. Si Supabase est joignable sans session, la session locale
-  courante est effacée.
+- Les comptes locaux ne sont ni migrés ni synchronisés vers `profiles`. Si
+  Supabase est joignable sans session, la session locale courante est effacée.
+- L'administration ne fonctionne pas sans Supabase : il n'existe plus de repli
+  admin local.
 - Le SDK Supabase persiste sa propre session dans une clé interne du
   `localStorage` en plus des clés applicatives listées dans `AGENTS.md`.
 - `AuthModel.deleteAccount()` ne supprime que l'utilisateur local ; aucune
@@ -73,8 +78,8 @@ paiement est traité séparément dans `supabase/PAYMENTS.md`.
   rechargement.
 - Google OAuth exige le fournisseur activé et l'URL de redirection autorisée
   dans le tableau de bord Supabase.
-- L'admin local n'est pas une frontière d'autorisation de production ; les
-  règles RLS et les Edge Functions restent la référence côté serveur.
+- Le contrôle du rôle admin côté client ne remplace pas les règles RLS ; les
+  RPC et les Edge Functions restent la référence d'autorisation côté serveur.
 - Les migrations ne sont pas exécutées par l'application.
 
 ## Vérifications
@@ -87,6 +92,7 @@ reconnexion, déconnexion et retour à la session publique. La ligne de test
 
 ```bash
 node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js
+node --test tests/admin-model.test.js
 node --test tests/payment-provider.test.js
 find js tests -name '*.js' -exec sh -c 'node --check "$1" || exit 1' _ {} \;
 ```

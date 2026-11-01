@@ -29,6 +29,23 @@ function adminEscape(value) {
     .replace(/"/g, "&quot;");
 }
 
+// Only local paths, http(s) URLs and base64 image data URLs may reach an
+// <img src>. Anything else (javascript:, data:text/html, ...) is dropped.
+function adminImageUrl(value) {
+  const url = String(value == null ? "" : value).trim();
+  if (!url) return "";
+  const lower = url.toLowerCase();
+  const allowed =
+    lower.startsWith("./") ||
+    lower.startsWith("../") ||
+    lower.startsWith("/") ||
+    lower.startsWith("https://") ||
+    lower.startsWith("http://") ||
+    /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(url);
+  if (!allowed) return "";
+  return adminEscape(url);
+}
+
 async function adminInit() {
   if (window.__mickaAdminBooted) return;
   window.__mickaAdminBooted = true;
@@ -230,7 +247,18 @@ function bindAdminEvents() {
       if (account) {
         const win = window.open("", "_blank");
         if (win) {
-          win.document.write(`<title>Preuves - ${adminEscape(account.title)}</title><body style="margin:0;background:#111;color:#fff;font-family:sans-serif;padding:16px"><h2 style="font-size:16px">${adminEscape(account.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${(account.images_proof || []).map((src) => `<img src="${src}" style="width:100%;border-radius:12px"/>`).join("")}</div></body>`);
+          const proofs = (account.images_proof || [])
+            .map(adminImageUrl)
+            .filter(Boolean);
+          const galleryHtml = proofs.length
+            ? proofs
+                .map(
+                  (src) =>
+                    `<img src="${src}" style="width:100%;border-radius:12px"/>`,
+                )
+                .join("")
+            : '<p style="opacity:.6">Aucune preuve affichable.</p>';
+          win.document.write(`<title>Preuves - ${adminEscape(account.title)}</title><body style="margin:0;background:#111;color:#fff;font-family:sans-serif;padding:16px"><h2 style="font-size:16px">${adminEscape(account.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${galleryHtml}</div></body>`);
           win.document.close();
         }
       }
@@ -376,10 +404,11 @@ function bindAdminEvents() {
     const img = e.target.closest(".admin-proof-btn");
     if (img) {
       const tx = TransactionStoreModel.find(img.dataset.txId);
-      if (tx?.screenshot_url) {
+      const screenshot = adminImageUrl(tx?.screenshot_url);
+      if (screenshot) {
         const win = window.open("", "_blank");
         if (win) {
-          win.document.write(`<title>Ticket ${adminEscape(tx.id)}</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="${tx.screenshot_url}" style="max-width:100%;max-height:100vh"/></body>`);
+          win.document.write(`<title>Ticket ${adminEscape(tx.id)}</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="${screenshot}" style="max-width:100%;max-height:100vh"/></body>`);
           win.document.close();
         }
       }
@@ -451,12 +480,14 @@ function renderModeration() {
   }
   container.innerHTML = accounts
     .map((account) => {
-      const cover = account.images_proof?.[0] || gameCoverFor(account.game_type);
+      const cover =
+        adminImageUrl(account.images_proof?.[0]) ||
+        gameCoverFor(account.game_type);
       const target = "secrets-" + account.id;
       return `
         <div class="rounded-2xl border border-instagram-border dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
           <div class="flex gap-3 p-3">
-            <img src="${cover}" alt="" class="w-20 h-20 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-950 shrink-0"/>
+            <img src="${adminEscape(cover)}" alt="" class="w-20 h-20 rounded-xl object-cover bg-neutral-100 dark:bg-neutral-950 shrink-0"/>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -473,20 +504,20 @@ function renderModeration() {
             <p class="text-xs text-instagram-textSecondary dark:text-neutral-300 line-clamp-3 whitespace-pre-line">${adminEscape(account.description)}</p>
           </div>
           <div class="flex flex-wrap gap-2 px-3 pb-3">
-            <button class="admin-reveal-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-red hover:text-instagram-red transition-colors" data-account-id="${account.id}" data-target="${target}">
+            <button class="admin-reveal-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-red hover:text-instagram-red transition-colors" data-account-id="${adminEscape(account.id)}" data-target="${adminEscape(target)}">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i> Dévoiler les identifiants
             </button>
-            <button class="admin-gallery-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-blue hover:text-instagram-blue" data-account-id="${account.id}">
+            <button class="admin-gallery-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-blue hover:text-instagram-blue" data-account-id="${adminEscape(account.id)}">
               <i data-lucide="images" class="w-3.5 h-3.5"></i> Preuves (${account.images_proof?.length || 0})
             </button>
-            <button class="admin-publish-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-green text-white text-[11px] font-bold" data-account-id="${account.id}">
+            <button class="admin-publish-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-green text-white text-[11px] font-bold" data-account-id="${adminEscape(account.id)}">
               <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Publier
             </button>
-            <button class="admin-refuse-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-red text-white text-[11px] font-bold" data-account-id="${account.id}">
+            <button class="admin-refuse-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-red text-white text-[11px] font-bold" data-account-id="${adminEscape(account.id)}">
               <i data-lucide="x" class="w-3.5 h-3.5"></i> Refuser
             </button>
           </div>
-          <div id="${target}" class="hidden px-3 pb-3"></div>
+          <div id="${adminEscape(target)}" class="hidden px-3 pb-3"></div>
         </div>`;
     })
     .join("");
@@ -527,10 +558,10 @@ function renderPayments() {
             <div class="col-span-2"><p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400">Date</p><p class="font-semibold">${formatDate(tx.created_at)}</p></div>
           </div>
           <div class="flex flex-wrap gap-2 px-3 pb-3">
-            ${tx.screenshot_url ? `<button class="admin-proof-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-blue hover:text-instagram-blue" data-tx-id="${tx.id}"><i data-lucide="image" class="w-3.5 h-3.5"></i> Voir le ticket</button>` : ""}
+            ${tx.screenshot_url ? `<button class="admin-proof-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-instagram-border dark:border-neutral-800 text-[11px] font-bold hover:border-instagram-blue hover:text-instagram-blue" data-tx-id="${adminEscape(tx.id)}"><i data-lucide="image" class="w-3.5 h-3.5"></i> Voir le ticket</button>` : ""}
             ${tx.status === "en_attente" ? `
-              <button class="admin-validate-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-green text-white text-[11px] font-bold" data-tx-id="${tx.id}"><i data-lucide="check" class="w-3.5 h-3.5"></i> Valider</button>
-              <button class="admin-reject-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-red text-white text-[11px] font-bold" data-tx-id="${tx.id}"><i data-lucide="x" class="w-3.5 h-3.5"></i> Rejeter</button>
+              <button class="admin-validate-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-green text-white text-[11px] font-bold" data-tx-id="${adminEscape(tx.id)}"><i data-lucide="check" class="w-3.5 h-3.5"></i> Valider</button>
+              <button class="admin-reject-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-instagram-red text-white text-[11px] font-bold" data-tx-id="${adminEscape(tx.id)}"><i data-lucide="x" class="w-3.5 h-3.5"></i> Rejeter</button>
             ` : ""}
           </div>
           ${tx.status === "valide" ? `<p class="px-3 pb-3 text-[11px] font-semibold text-green-700 dark:text-green-400 flex items-center gap-1.5"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Accès secrets libérés à l'acheteur · Vendeur ${account ? adminEscape(account.seller_name) : "-"} à payer ${account ? adminEscape(account.seller_phone || "-") : ""}</p>` : ""}
