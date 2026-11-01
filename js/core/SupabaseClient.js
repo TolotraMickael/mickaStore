@@ -8,6 +8,7 @@
  */
 const MickaBackend = {
   _client: null,
+  _clientPromise: null,
   _loading: null,
 
   config() {
@@ -59,24 +60,32 @@ const MickaBackend = {
     if (!this.isConfigured()) return null;
     if (this._client) return this._client;
 
-    const sdk = await this._loadSdk();
-    if (!sdk?.createClient) {
-      throw new Error("SDK Supabase indisponible");
+    if (!this._clientPromise) {
+      this._clientPromise = (async () => {
+        const sdk = await this._loadSdk();
+        if (!sdk?.createClient) {
+          throw new Error("SDK Supabase indisponible");
+        }
+
+        const config = this.config();
+        this._client = sdk.createClient(
+          config.supabaseUrl,
+          config.supabaseAnonKey,
+          {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true,
+            },
+          },
+        );
+        return this._client;
+      })().finally(() => {
+        this._clientPromise = null;
+      });
     }
 
-    const config = this.config();
-    this._client = sdk.createClient(
-      config.supabaseUrl,
-      config.supabaseAnonKey,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true,
-        },
-      },
-    );
-    return this._client;
+    return this._clientPromise;
   },
 
   async client() {
