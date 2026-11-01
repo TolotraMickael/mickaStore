@@ -9,3 +9,7 @@ supabase/.env
 supabase/.env.*
 supabase/functions/.env
 supabase/functions/.env.*
+
+# Build output
+dist/
+Script/config.js

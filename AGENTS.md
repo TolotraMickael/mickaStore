@@ -9,6 +9,7 @@ MickaStore is a **static prototype** (HTML + Tailwind CDN + vanilla-JS globals) 
 - Model tests: `node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js`.
 - Payment tests: `node --test tests/payment-provider.test.js`; Edge typecheck: `npx --yes deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts`; Edge tests: `npx --yes deno test --allow-env supabase/functions/_shared/payment_test.ts`.
 - No package manager or lint scripts. Verify manually: storefront (`index.html`) -> reserve an account -> `checkout.html` -> admin (`admin.html`). See `supabase/PAYMENTS.md` before touching payments.
+- Deploy (Vercel): `vercel.json` runs `node tools/build-vercel.mjs`; set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, then the site is emitted to `dist/` (gitignored). `js/core/config.js` is generated at build time and never committed.
 - CDN assets (Tailwind, Lucide, Google Fonts, QR API, Supabase SDK) require network access.
 - Model tests load `js/core/Model.js` inside a Node `vm` realm with a fake `MickaBackend`; there is no DOM. Nested objects created inside the vm can fail `assert.deepEqual` identity checks, so assert scalar fields/properties.
 

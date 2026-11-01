@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node tools/build-vercel.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true
+}
