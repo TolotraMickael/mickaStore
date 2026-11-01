@@ -3,7 +3,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "..", "Script", "Model.js"),
+  path.join(__dirname, "..", "..", "js", "core", "Model.js"),
   "utf8",
 );
 

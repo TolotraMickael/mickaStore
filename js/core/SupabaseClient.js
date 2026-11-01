@@ -2,7 +2,7 @@
 
 /**
  * Client Supabase optionnel.
- * - Si `Script/config.js` contient une URL et une clé anon, le SDK est chargé
+ * - Si `js/core/config.js` contient une URL et une clé anon, le SDK est chargé
  *   depuis le CDN et le backend devient disponible.
  * - Sinon, l'application continue de fonctionner avec localStorage.
  */

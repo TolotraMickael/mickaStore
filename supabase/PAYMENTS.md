@@ -60,7 +60,7 @@ nouvelle contrainte. Elle ajoute aussi l'unicité des références SMS par opér
 
 ## Configuration frontend
 
-Copier `Script/config.example.js` vers `Script/config.js` (fichier ignoré par
+Copier `js/core/config.example.js` vers `js/core/config.js` (fichier ignoré par
 Git), puis renseigner uniquement les valeurs publiques :
 
 ```js
@@ -75,9 +75,9 @@ window.MICKASTORE_CONFIG = {
 Charger les scripts dans cet ordre lors du branchement futur :
 
 ```html
-<script defer src="Script/config.js"></script>
-<script defer src="Script/SupabaseClient.js"></script>
-<script defer src="Script/PaymentProvider.js"></script>
+<script defer src="js/core/config.js"></script>
+<script defer src="js/core/SupabaseClient.js"></script>
+<script defer src="js/core/PaymentProvider.js"></script>
 ```
 
 `payment-create` exige une session Supabase Auth réelle. L'authentification
@@ -167,7 +167,7 @@ npx --yes deno check \
   supabase/functions/_shared/payment_test.ts
 # OK
 
-for f in Script/*.js components/*.js tests/*.js; do node --check "$f" || exit 1; done
+find js tests -name '*.js' -exec sh -c 'node --check "$1" || exit 1' _ {} \;
 # OK
 ```
 

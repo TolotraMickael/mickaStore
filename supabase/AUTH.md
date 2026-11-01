@@ -5,8 +5,8 @@ paiement est traité séparément dans `supabase/PAYMENTS.md`.
 
 ## Câblage
 
-- `index.html`, `checkout.html` et `admin.html` chargent `Script/config.js` puis
-  `Script/SupabaseClient.js` avant `Script/Model.js`.
+- `index.html`, `checkout.html` et `admin.html` chargent `js/core/config.js` puis
+  `js/core/SupabaseClient.js` avant `js/core/Model.js`.
 - `AuthModel.isBackendEnabled()` ne vaut `true` que si `supabaseUrl` et
   `supabaseAnonKey` sont renseignés dans `config.js`.
 - Backend actif : connexion, inscription, session, déconnexion et Google
@@ -88,5 +88,5 @@ reconnexion, déconnexion et retour à la session publique. La ligne de test
 ```bash
 node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js
 node --test tests/payment-provider.test.js
-for f in Script/*.js components/*.js tests/*.js; do node --check "$f" || exit 1; done
+find js tests -name '*.js' -exec sh -c 'node --check "$1" || exit 1' _ {} \;
 ```

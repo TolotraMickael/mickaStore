@@ -6,11 +6,11 @@ const vm = require("node:vm");
 const { loadModel, memoryStorage } = require("./helpers/model");
 
 const STORE_SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "Script", "StoreModel.js"),
+  path.join(__dirname, "..", "js", "core", "StoreModel.js"),
   "utf8",
 );
 const ADMIN_BACKEND_SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "Script", "AdminBackend.js"),
+  path.join(__dirname, "..", "js", "admin", "AdminBackend.js"),
   "utf8",
 );
 

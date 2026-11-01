@@ -1,5 +1,5 @@
-# Local frontend configuration (copy from Script/config.example.js)
-Script/config.js
+# Local frontend configuration (copy from js/core/config.example.js)
+js/core/config.js
 
 # Local secrets and environment files
 .env
