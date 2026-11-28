@@ -16,7 +16,7 @@ window.MickaComponents["header"] = `
                         <span>EN LIGNE</span>
                     </div>
                 </div>
-                <nav id="bottom-nav" class="header-menu">
+                <nav id="desktop-nav" class="header-menu">
                     <div class="ml-4 flex items-center gap-4 justify-around">
                         <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2 active" data-page="boutique">
                             Boutique
@@ -24,7 +24,7 @@ window.MickaComponents["header"] = `
                         <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2" data-page="historique">
                             Historique
                         </button>
-                        <button id="nav-cart-btn" class="nav-item relative text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2">
+                        <button id="desktop-cart-btn" class="nav-item nav-cart-btn relative text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2">
                             Panier
                         </button>
                         <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2" data-page="profil">

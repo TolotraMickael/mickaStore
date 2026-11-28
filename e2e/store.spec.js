@@ -18,7 +18,7 @@ test("la boutique affiche les composants après l'initialisation", async ({
   await expect(page.getByRole("button", { name: "Recharges par ID" })).toHaveClass(/active/);
   await expect(page.locator("#page-home")).toBeVisible();
   await expect(page.locator("#shop-proofs")).toBeVisible();
-  await expect(page.locator("header.header-nav #bottom-nav")).toBeVisible();
+  await expect(page.locator("header.header-nav #desktop-nav")).toBeVisible();
   await expect(page.locator("#toast")).toBeAttached();
 });
 
@@ -68,4 +68,19 @@ test("l'admin refuse la connexion sans Supabase", async ({ page }) => {
   await expect(page.locator("#admin-login-error")).toContainText(
     "configurez Supabase",
   );
+});
+
+test.describe("mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("la navigation mobile change de page", async ({ page }) => {
+    await page.goto("/index.html");
+    await page.locator("#btn-close-auth").click();
+
+    await page.locator("nav.header-menu-resp [data-page='historique']").click();
+    await expect(page.locator("#page-historique")).toBeVisible();
+
+    await page.locator("nav.header-menu-resp [data-page='boutique']").click();
+    await expect(page.locator("#page-home")).toBeVisible();
+  });
 });

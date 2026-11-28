@@ -63,8 +63,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     ShopTabsController.show("recharges");
   }
 
-  document.getElementById("bottom-nav")?.addEventListener("click", (e) => {
-    const navCart = e.target.closest("#nav-cart-btn");
+  const handleNavClick = (e) => {
+    const navCart = e.target.closest(".nav-cart-btn");
     if (navCart) {
       if (!AuthModel.currentUser) {
         ModalAnimation.open(document.getElementById("auth-gate"));
@@ -83,7 +83,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       NavigationController.navigate(navItem.dataset.page);
     }
-  });
+  };
+  document
+    .querySelectorAll("#desktop-nav, #bottom-nav")
+    .forEach((nav) => nav.addEventListener("click", handleNavClick));
 
   try {
     lucide.createIcons();
