@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-const MickaDialog = {
+export const MickaDialog = {
   _resolve: null,
   _bound: false,
   _hasInput: false,
@@ -175,3 +175,5 @@ const MickaDialog = {
     if (resolve) resolve(value);
   },
 };
+
+globalThis.MickaDialog = MickaDialog;

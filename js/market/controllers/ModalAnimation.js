@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class ModalAnimation {
+export class ModalAnimation {
   static open(modal) {
     if (!modal) return;
     modal.classList.remove("hidden");
@@ -15,3 +15,5 @@ class ModalAnimation {
     });
   }
 }
+
+globalThis.ModalAnimation = ModalAnimation;

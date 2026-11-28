@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class AccountsView {
+export class AccountsView {
   static statusBadge(status) {
     const map = {
       en_ligne: "bg-green-50 dark:bg-green-950/30 text-instagram-green border-green-200 dark:border-green-900",
@@ -237,7 +237,7 @@ class AccountsView {
   }
 }
 
-class SellView {
+export class SellView {
   static previewImages(images) {
     const container = document.getElementById("sell-images-preview");
     const count = document.getElementById("sell-images-count");
@@ -273,3 +273,6 @@ class SellView {
 }
 
 console.log("MarketViews loaded");
+
+globalThis.AccountsView = AccountsView;
+globalThis.SellView = SellView;

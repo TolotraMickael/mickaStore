@@ -5,10 +5,10 @@
  * Persistance localStorage (prototype front-end).
  */
 
-const RESERVATION_MINUTES = 15;
-const ADMIN_SMS_PHONE = "034 80 970 30";
-const ADMIN_USER_ID = "U-ADMIN";
-const PAYMENT_OPERATORS = {
+export const RESERVATION_MINUTES = 15;
+export const ADMIN_SMS_PHONE = "034 80 970 30";
+export const ADMIN_USER_ID = "U-ADMIN";
+export const PAYMENT_OPERATORS = {
   Yas: {
     label: "Yas (Telma Money)",
     number: "034 80 970 30",
@@ -29,7 +29,7 @@ const PAYMENT_OPERATORS = {
   },
 };
 
-function storeRead(key, fallback) {
+export function storeRead(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
@@ -38,7 +38,7 @@ function storeRead(key, fallback) {
   }
 }
 
-function storeWrite(key, value) {
+export function storeWrite(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
@@ -48,7 +48,7 @@ function storeWrite(key, value) {
   }
 }
 
-function gameCoverFor(gameType) {
+export function gameCoverFor(gameType) {
   return String(gameType || "")
     .toLowerCase()
     .includes("pubg")
@@ -56,7 +56,7 @@ function gameCoverFor(gameType) {
     : "./images/games/freefire.png";
 }
 
-function storeUid(prefix) {
+export function storeUid(prefix) {
   return (
     prefix +
     "-" +
@@ -66,11 +66,11 @@ function storeUid(prefix) {
   );
 }
 
-function formatAr(value) {
+export function formatAr(value) {
   return Number(value || 0).toLocaleString("fr-FR") + " Ar";
 }
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -79,7 +79,7 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function formatDate(ts) {
+export function formatDate(ts) {
   if (!ts) return "-";
   return new Date(ts).toLocaleString("fr-FR", {
     day: "2-digit",
@@ -90,7 +90,7 @@ function formatDate(ts) {
   });
 }
 
-function statusLabelFor(status) {
+export function statusLabelFor(status) {
   return (
     {
       en_attente: "En attente de modération",
@@ -102,7 +102,7 @@ function statusLabelFor(status) {
   );
 }
 
-const ImageUtil = {
+export const ImageUtil = {
   compress(file, maxDim = 1200, quality = 0.72) {
     return new Promise((resolve, reject) => {
       if (!file) {
@@ -141,7 +141,7 @@ const ImageUtil = {
   },
 };
 
-const LocalSecrets = {
+export const LocalSecrets = {
   KEY: "mickastore_demo_secrets",
   memory: {},
 
@@ -207,7 +207,7 @@ const LocalSecrets = {
   },
 };
 
-const AccountStoreModel = {
+export const AccountStoreModel = {
   KEY: "mickastore_game_accounts",
   accounts: [],
   seeded: false,
@@ -703,7 +703,7 @@ const AccountStoreModel = {
   },
 };
 
-const TransactionStoreModel = {
+export const TransactionStoreModel = {
   KEY: "mickastore_transactions",
   transactions: [],
 
@@ -867,7 +867,7 @@ const TransactionStoreModel = {
   },
 };
 
-const NotificationStoreModel = {
+export const NotificationStoreModel = {
   KEY: "mickastore_notifications",
   notifications: [],
 
@@ -973,7 +973,7 @@ const NotificationStoreModel = {
   },
 };
 
-const SmsStoreModel = {
+export const SmsStoreModel = {
   KEY: "mickastore_sms_log",
   messages: [],
 
@@ -1007,7 +1007,7 @@ const SmsStoreModel = {
   },
 };
 
-const AuditStoreModel = {
+export const AuditStoreModel = {
   KEY: "mickastore_audit_log",
   entries: [],
 
@@ -1041,7 +1041,7 @@ const AuditStoreModel = {
   },
 };
 
-const AdminAuthModel = {
+export const AdminAuthModel = {
   SESSION_MINUTES: 60,
   session: null,
 
@@ -1131,7 +1131,7 @@ const AdminAuthModel = {
   },
 };
 
-const StoreModel = {
+export const StoreModel = {
   load() {
     AccountStoreModel.load();
     TransactionStoreModel.load();
@@ -1190,7 +1190,7 @@ const StoreModel = {
   },
 };
 
-const MarketNotifications = {
+export const MarketNotifications = {
   paymentSubmitted(transaction, account) {
     const gameType = account?.game_type || "Compte";
     const shortId = String(account?.id || transaction.account_id || "").slice(-4);
@@ -1273,3 +1273,26 @@ const MarketNotifications = {
 };
 
 console.log("StoreModel loaded");
+
+globalThis.RESERVATION_MINUTES = RESERVATION_MINUTES;
+globalThis.ADMIN_SMS_PHONE = ADMIN_SMS_PHONE;
+globalThis.ADMIN_USER_ID = ADMIN_USER_ID;
+globalThis.PAYMENT_OPERATORS = PAYMENT_OPERATORS;
+globalThis.storeRead = storeRead;
+globalThis.storeWrite = storeWrite;
+globalThis.gameCoverFor = gameCoverFor;
+globalThis.storeUid = storeUid;
+globalThis.formatAr = formatAr;
+globalThis.escapeHtml = escapeHtml;
+globalThis.formatDate = formatDate;
+globalThis.statusLabelFor = statusLabelFor;
+globalThis.ImageUtil = ImageUtil;
+globalThis.LocalSecrets = LocalSecrets;
+globalThis.AccountStoreModel = AccountStoreModel;
+globalThis.TransactionStoreModel = TransactionStoreModel;
+globalThis.NotificationStoreModel = NotificationStoreModel;
+globalThis.SmsStoreModel = SmsStoreModel;
+globalThis.AuditStoreModel = AuditStoreModel;
+globalThis.AdminAuthModel = AdminAuthModel;
+globalThis.StoreModel = StoreModel;
+globalThis.MarketNotifications = MarketNotifications;

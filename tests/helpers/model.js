@@ -2,9 +2,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "..", "js", "core", "Model.js"),
-  "utf8",
+function stripExports(source) {
+  return source.replace(/^export\s+(?=(?:const|let|class|function)\s)/gm, "");
+}
+
+const SOURCE = stripExports(
+  fs.readFileSync(
+    path.join(__dirname, "..", "..", "js", "core", "Model.js"),
+    "utf8",
+  ),
 );
 
 function memoryStorage(initial = {}) {
@@ -66,4 +72,4 @@ function loadModel({
   };
 }
 
-module.exports = { loadModel, memoryStorage };
+module.exports = { loadModel, memoryStorage, stripExports };

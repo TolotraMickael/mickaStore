@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class AccountsController {
+export class AccountsController {
   static sellImages = [];
   static reserving = false;
 
@@ -269,7 +269,7 @@ class AccountsController {
   }
 }
 
-class NotificationController {
+export class NotificationController {
   static open() {
     if (!AuthModel.currentUser) {
       ToastView.show("Connectez-vous pour voir vos notifications");
@@ -297,7 +297,7 @@ class NotificationController {
   }
 }
 
-class ReservationTicker {
+export class ReservationTicker {
   static backendPending = false;
 
   static init() {
@@ -372,7 +372,7 @@ class ReservationTicker {
   }
 }
 
-class StorageSyncController {
+export class StorageSyncController {
   static seenStatuses = null;
 
   static snapshot() {
@@ -424,3 +424,8 @@ class StorageSyncController {
 }
 
 console.log("MarketControllers loaded");
+
+globalThis.AccountsController = AccountsController;
+globalThis.NotificationController = NotificationController;
+globalThis.ReservationTicker = ReservationTicker;
+globalThis.StorageSyncController = StorageSyncController;

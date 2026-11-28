@@ -3,10 +3,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { stripExports } = require("./helpers/model");
 
-const SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "js", "core", "PaymentProvider.js"),
-  "utf8",
+const SOURCE = stripExports(
+  fs.readFileSync(
+    path.join(__dirname, "..", "js", "core", "PaymentProvider.js"),
+    "utf8",
+  ),
 );
 
 function memoryStorage() {

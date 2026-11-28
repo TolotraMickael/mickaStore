@@ -15,22 +15,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
   process.exit(1);
 }
 
-execFileSync("npm", ["run", "css"], { cwd: root, stdio: "inherit" });
-
-const localConfig = path.join(root, "js", "core", "config.js");
-const entries = ["index.html", "checkout.html", "admin.html", "Pages", "Css", "images", "js"];
-
-fs.rmSync(dist, { recursive: true, force: true });
-fs.mkdirSync(dist, { recursive: true });
-
-for (const entry of entries) {
-  const source = path.join(root, entry);
-  if (!fs.existsSync(source)) continue;
-  fs.cpSync(source, path.join(dist, entry), {
-    recursive: true,
-    filter: (file) => file !== localConfig,
-  });
-}
+const configPath = path.join(root, "js", "core", "config.js");
+const previousConfig = fs.existsSync(configPath)
+  ? fs.readFileSync(configPath, "utf8")
+  : null;
 
 const config = `// @ts-nocheck
 
@@ -43,5 +31,15 @@ window.MICKASTORE_CONFIG = {
 };
 `;
 
-fs.writeFileSync(path.join(dist, "js", "core", "config.js"), config, "utf8");
-console.log("Build Vercel prêt dans dist/");
+try {
+  fs.writeFileSync(configPath, config, "utf8");
+  execFileSync("npm", ["run", "build"], { cwd: root, stdio: "inherit" });
+} finally {
+  if (previousConfig === null) {
+    fs.rmSync(configPath, { force: true });
+  } else {
+    fs.writeFileSync(configPath, previousConfig, "utf8");
+  }
+}
+
+console.log(`Build Vercel prêt dans ${path.relative(root, dist)}/`);

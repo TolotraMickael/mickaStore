@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class UIDModal {
+export class UIDModal {
   static currentGameId = null;
   static init() {
     const modal = document.getElementById("uid-modal");
@@ -46,3 +46,5 @@ class UIDModal {
     ModalAnimation.open(modal);
   }
 }
+
+globalThis.UIDModal = UIDModal;

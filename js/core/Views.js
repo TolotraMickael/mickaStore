@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class HeaderView {
+export class HeaderView {
   static render() {
     const balAr = document.getElementById("balance-ar");
     const balDia = document.getElementById("balance-diamonds");
@@ -48,7 +48,7 @@ class HeaderView {
   }
 }
 
-class HomeView {
+export class HomeView {
   static games = [];
   static showAllGames = false;
   static visibleGamesLimit = 10;
@@ -108,7 +108,7 @@ class HomeView {
   }
 }
 
-class DetailView {
+export class DetailView {
   static render(game) {
     if (!game) return;
     const titleEl = document.getElementById("detail-game-title");
@@ -145,7 +145,7 @@ class DetailView {
   }
 }
 
-class ProfilView {
+export class ProfilView {
   static render() {
     const walletGrid = document.getElementById("wallet-games-grid");
     if (walletGrid) {
@@ -206,7 +206,7 @@ class ProfilView {
   }
 }
 
-class HistoriqueView {
+export class HistoriqueView {
   static esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -385,7 +385,7 @@ class HistoriqueView {
   }
 }
 
-class CartView {
+export class CartView {
   static credentialsTemplate(gameId) {
     const game = GameModel.games.find((g) => g.id === gameId);
     const item = CartModel.items.find((i) => i.gameId === gameId);
@@ -530,7 +530,7 @@ class CartView {
   }
 }
 
-class AIView {
+export class AIView {
   static escape(text) {
     return String(text == null ? "" : text)
       .replace(/&/g, "&amp;")
@@ -603,7 +603,7 @@ class AIView {
   }
 }
 
-class ToastView {
+export class ToastView {
   static show(message, duration = 2500, variant = "default") {
     const toast = document.getElementById("toast");
     const msg = document.getElementById("toast-message");
@@ -625,3 +625,12 @@ class ToastView {
 }
 
 console.log("Views loaded");
+
+globalThis.HeaderView = HeaderView;
+globalThis.HomeView = HomeView;
+globalThis.DetailView = DetailView;
+globalThis.ProfilView = ProfilView;
+globalThis.HistoriqueView = HistoriqueView;
+globalThis.CartView = CartView;
+globalThis.AIView = AIView;
+globalThis.ToastView = ToastView;

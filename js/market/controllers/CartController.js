@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class CartController {
+export class CartController {
   static open() {
     const cartDrawer = document.getElementById("cart-drawer");
     const cartOverlay = document.getElementById("cart-overlay");
@@ -284,3 +284,5 @@ class CartController {
     });
   }
 }
+
+globalThis.CartController = CartController;

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-const AdminState = {
+export const AdminState = {
   tab: "moderation",
   revealTimers: {},
   backendMode: false,
@@ -11,7 +11,7 @@ const AdminState = {
   backendAccountCounts: null,
 };
 
-function adminToast(message) {
+export function adminToast(message) {
   const toast = document.getElementById("admin-toast");
   const msg = document.getElementById("admin-toast-message");
   if (!toast || !msg) return;
@@ -24,7 +24,7 @@ function adminToast(message) {
   }, 2800);
 }
 
-function adminEscape(value) {
+export function adminEscape(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -34,7 +34,7 @@ function adminEscape(value) {
 
 // Only local paths, http(s) URLs and base64 image data URLs may reach an
 // <img src>. Anything else (javascript:, data:text/html, ...) is dropped.
-function adminImageUrl(value) {
+export function adminImageUrl(value) {
   const url = String(value == null ? "" : value).trim();
   if (!url) return "";
   const lower = url.toLowerCase();
@@ -119,21 +119,21 @@ async function refreshAdminData() {
   }
 }
 
-function adminPendingAccounts() {
+export function adminPendingAccounts() {
   const rows = AdminState.backendMode
     ? AdminState.backendAccounts
     : AccountStoreModel.pendingModeration();
   return [...rows].sort((a, b) => b.created_at - a.created_at);
 }
 
-function adminTransactions() {
+export function adminTransactions() {
   const rows = AdminState.backendMode
     ? AdminState.backendTransactions
     : TransactionStoreModel.transactions;
   return [...rows].sort((a, b) => b.created_at - a.created_at);
 }
 
-function findAdminAccount(id) {
+export function findAdminAccount(id) {
   if (AdminState.backendMode) {
     return (
       AdminState.backendAccounts.find((account) => account.id === id) || null
@@ -142,14 +142,14 @@ function findAdminAccount(id) {
   return AccountStoreModel.find(id) || null;
 }
 
-function findAdminTransaction(id) {
+export function findAdminTransaction(id) {
   if (AdminState.backendMode) {
     return AdminState.backendTransactions.find((tx) => tx.id === id) || null;
   }
   return TransactionStoreModel.find(id) || null;
 }
 
-function showLogin() {
+export function showLogin() {
   AdminState.backendMode = false;
   AdminState.backendAccounts = [];
   AdminState.backendTransactions = [];
@@ -174,7 +174,7 @@ async function showDashboard(session) {
   try { lucide.createIcons(); } catch (e) {}
 }
 
-function bindAdminEvents() {
+export function bindAdminEvents() {
   document.getElementById("admin-login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("admin-email")?.value || "";
@@ -448,7 +448,7 @@ function bindAdminEvents() {
   });
 }
 
-function renderSecrets(account) {
+export function renderSecrets(account) {
   const credentials = {
     login_method: account.login_method || account.method || "",
     account_email: account.account_email || account.email || "",
@@ -473,13 +473,13 @@ function renderSecrets(account) {
     </div>`;
 }
 
-function renderAll() {
+export function renderAll() {
   renderStats();
   renderActiveTab();
   try { lucide.createIcons(); } catch (e) {}
 }
 
-function renderStats() {
+export function renderStats() {
   const moderation = adminPendingAccounts().length;
   const payments = adminTransactions().filter((t) => t.status === "en_attente").length;
   const online = AdminState.backendMode && AdminState.backendAccountCounts
@@ -496,7 +496,7 @@ function renderStats() {
   set("stat-revenue", formatAr(revenue));
 }
 
-function renderActiveTab() {
+export function renderActiveTab() {
   if (AdminState.tab === "moderation") renderModeration();
   if (AdminState.tab === "payments") renderPayments();
   if (AdminState.tab === "audit") renderAudit();
@@ -504,7 +504,7 @@ function renderActiveTab() {
   try { lucide.createIcons(); } catch (e) {}
 }
 
-function renderModeration() {
+export function renderModeration() {
   const container = document.getElementById("tab-moderation");
   if (!container) return;
   const accounts = adminPendingAccounts();
@@ -557,7 +557,7 @@ function renderModeration() {
     .join("");
 }
 
-function renderPayments() {
+export function renderPayments() {
   const container = document.getElementById("tab-payments");
   if (!container) return;
   const transactions = adminTransactions();
@@ -605,7 +605,7 @@ function renderPayments() {
     .join("");
 }
 
-function renderAudit() {
+export function renderAudit() {
   const container = document.getElementById("tab-audit");
   if (!container) return;
   const entries = AdminState.backendMode
@@ -646,7 +646,7 @@ function renderAudit() {
     </div>`;
 }
 
-function renderSms() {
+export function renderSms() {
   const container = document.getElementById("tab-sms");
   if (!container) return;
   const messages = AdminState.backendMode
@@ -676,7 +676,7 @@ function renderSms() {
     .join("");
 }
 
-function emptyState(icon, text) {
+export function emptyState(icon, text) {
   return `
     <div class="text-center py-12 text-instagram-textSecondary dark:text-neutral-400">
       <i data-lucide="${icon}" class="w-12 h-12 mx-auto mb-2 opacity-40"></i>
@@ -685,3 +685,23 @@ function emptyState(icon, text) {
 }
 
 document.addEventListener("DOMContentLoaded", adminInit);
+
+globalThis.AdminState = AdminState;
+globalThis.adminToast = adminToast;
+globalThis.adminEscape = adminEscape;
+globalThis.adminImageUrl = adminImageUrl;
+globalThis.adminPendingAccounts = adminPendingAccounts;
+globalThis.adminTransactions = adminTransactions;
+globalThis.findAdminAccount = findAdminAccount;
+globalThis.findAdminTransaction = findAdminTransaction;
+globalThis.showLogin = showLogin;
+globalThis.bindAdminEvents = bindAdminEvents;
+globalThis.renderSecrets = renderSecrets;
+globalThis.renderAll = renderAll;
+globalThis.renderStats = renderStats;
+globalThis.renderActiveTab = renderActiveTab;
+globalThis.renderModeration = renderModeration;
+globalThis.renderPayments = renderPayments;
+globalThis.renderAudit = renderAudit;
+globalThis.renderSms = renderSms;
+globalThis.emptyState = emptyState;

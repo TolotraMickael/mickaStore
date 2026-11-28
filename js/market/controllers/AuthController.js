@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class AuthController {
+export class AuthController {
   static init() {
     const gate = document.getElementById("auth-gate");
     if (AuthModel.currentUser) {
@@ -294,3 +294,5 @@ class AuthController {
       });
   }
 }
+
+globalThis.AuthController = AuthController;

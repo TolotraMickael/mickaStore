@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class DetailController {
+export class DetailController {
   static init() {
     const btnBack = document.getElementById("btn-back");
     if (btnBack) {
@@ -72,3 +72,5 @@ class DetailController {
     }
   }
 }
+
+globalThis.DetailController = DetailController;

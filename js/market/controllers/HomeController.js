@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class HomeController {
+export class HomeController {
   static init() {
     HomeCarousel.init();
     const grid = document.getElementById("games-grid");
@@ -36,7 +36,7 @@ class HomeController {
   }
 }
 
-class HomeCarousel {
+export class HomeCarousel {
   static currentIndex = 0;
   static timer = null;
 
@@ -94,3 +94,6 @@ class HomeCarousel {
     start();
   }
 }
+
+globalThis.HomeController = HomeController;
+globalThis.HomeCarousel = HomeCarousel;

@@ -3,7 +3,7 @@
 /**
  * MODEL - Gestion des données
  */
-const Storage = {
+export const Storage = {
   save() {
     try {
       localStorage.setItem("mickastore_user", JSON.stringify(UserModel));
@@ -49,7 +49,7 @@ const Storage = {
   },
 };
 
-const GameModel = {
+export const GameModel = {
   games: [],
   currentGame: null,
   currentService: "topup",
@@ -253,7 +253,7 @@ const GameModel = {
   },
 };
 
-const PlayerLookupModel = {
+export const PlayerLookupModel = {
   knownPlayers: {
     freefire: {
       2858679068: "G2 KUROKO",
@@ -287,7 +287,7 @@ const PlayerLookupModel = {
   },
 };
 
-const AuthModel = {
+export const AuthModel = {
   currentUser: null,
   users: [],
   backendActive: false,
@@ -593,7 +593,7 @@ const AuthModel = {
   },
 };
 
-const UserModel = {
+export const UserModel = {
   id: "",
   balanceAr: 0,
   diamonds: 15,
@@ -743,7 +743,7 @@ const UserModel = {
   },
 };
 
-const CartModel = {
+export const CartModel = {
   items: [],
   get total() {
     return this.items.reduce(
@@ -845,7 +845,7 @@ const CartModel = {
   },
 };
 
-class Order {
+export class Order {
   constructor(
     id,
     gameId,
@@ -867,7 +867,7 @@ class Order {
   }
 }
 
-const OrderStoreModel = {
+export const OrderStoreModel = {
   orders: [],
 
   backendEnabled() {
@@ -925,3 +925,12 @@ const OrderStoreModel = {
 };
 
 console.log("Model loaded");
+
+globalThis.Storage = Storage;
+globalThis.GameModel = GameModel;
+globalThis.PlayerLookupModel = PlayerLookupModel;
+globalThis.AuthModel = AuthModel;
+globalThis.UserModel = UserModel;
+globalThis.CartModel = CartModel;
+globalThis.Order = Order;
+globalThis.OrderStoreModel = OrderStoreModel;

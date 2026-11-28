@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class AIController {
+export class AIController {
   static get state() {
     if (!this._state) {
       this._state = { lastGame: null, lastIntent: null, awaiting: null };
@@ -1362,3 +1362,5 @@ class AIController {
       .join("");
   }
 }
+
+globalThis.AIController = AIController;

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class NavigationController {
+export class NavigationController {
   static navigate(pageId) {
     if (pageId === "profil" && !AuthModel.currentUser) {
       ModalAnimation.open(document.getElementById("auth-gate"));
@@ -69,3 +69,5 @@ class NavigationController {
     NavigationController.navigate("home");
   }
 }
+
+globalThis.NavigationController = NavigationController;

@@ -10,7 +10,7 @@
  * - La clé service_role reste exclusivement côté serveur.
  */
 
-const PaymentStatus = Object.freeze({
+export const PaymentStatus = Object.freeze({
   PENDING: "pending",
   SUBMITTED: "submitted",
   APPROVED: "approved",
@@ -18,13 +18,13 @@ const PaymentStatus = Object.freeze({
   FAILED: "failed",
 });
 
-const PAYMENT_ACTIVE_STATUSES = new Set([
+export const PAYMENT_ACTIVE_STATUSES = new Set([
   PaymentStatus.PENDING,
   PaymentStatus.SUBMITTED,
   PaymentStatus.APPROVED,
 ]);
 
-const PAYMENT_STATUS_TRANSITIONS = {
+export const PAYMENT_STATUS_TRANSITIONS = {
   [PaymentStatus.PENDING]: [
     PaymentStatus.SUBMITTED,
     PaymentStatus.REJECTED,
@@ -40,7 +40,7 @@ const PAYMENT_STATUS_TRANSITIONS = {
   [PaymentStatus.FAILED]: [],
 };
 
-const PaymentProviders = Object.freeze({
+export const PaymentProviders = Object.freeze({
   mock: {
     id: "mock",
     label: "Simulateur de paiement",
@@ -67,7 +67,7 @@ const PaymentProviders = Object.freeze({
   },
 });
 
-function paymentRandomId(prefix) {
+export function paymentRandomId(prefix) {
   const suffix =
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -75,22 +75,22 @@ function paymentRandomId(prefix) {
   return prefix + "-" + suffix;
 }
 
-function paymentClone(value) {
+export function paymentClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function paymentNormalizeReference(value) {
+export function paymentNormalizeReference(value) {
   return String(value == null ? "" : value).trim().toLowerCase();
 }
 
-function paymentSameTransactionSet(a = [], b = []) {
+export function paymentSameTransactionSet(a = [], b = []) {
   if (a.length !== b.length) return false;
   const left = [...a].sort();
   const right = [...b].sort();
   return left.every((value, index) => value === right[index]);
 }
 
-const MockPaymentProvider = {
+export const MockPaymentProvider = {
   KEY: "mickastore_mock_payments",
   provider: "mock",
 
@@ -318,7 +318,7 @@ const MockPaymentProvider = {
   },
 };
 
-const PaymentService = {
+export const PaymentService = {
   providers() {
     return Object.values(PaymentProviders);
   },
@@ -487,3 +487,14 @@ const PaymentService = {
     return MockPaymentProvider.find(intentId);
   },
 };
+
+globalThis.PaymentStatus = PaymentStatus;
+globalThis.PAYMENT_ACTIVE_STATUSES = PAYMENT_ACTIVE_STATUSES;
+globalThis.PAYMENT_STATUS_TRANSITIONS = PAYMENT_STATUS_TRANSITIONS;
+globalThis.PaymentProviders = PaymentProviders;
+globalThis.paymentRandomId = paymentRandomId;
+globalThis.paymentClone = paymentClone;
+globalThis.paymentNormalizeReference = paymentNormalizeReference;
+globalThis.paymentSameTransactionSet = paymentSameTransactionSet;
+globalThis.MockPaymentProvider = MockPaymentProvider;
+globalThis.PaymentService = PaymentService;

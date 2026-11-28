@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class ThemeController {
+export class ThemeController {
   static init() {
     const btn = document.getElementById("btn-theme-toggle");
     const html = document.documentElement;
@@ -39,3 +39,5 @@ class ThemeController {
     }
   }
 }
+
+globalThis.ThemeController = ThemeController;

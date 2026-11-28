@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-const AdminBackend = {
+export const AdminBackend = {
   enabled() {
     return (
       typeof MickaBackend !== "undefined" &&
@@ -146,3 +146,5 @@ const AdminBackend = {
     return MickaBackend.createSignedUrl("account-proofs", value, 600);
   },
 };
+
+globalThis.AdminBackend = AdminBackend;

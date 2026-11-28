@@ -1,13 +1,13 @@
 // @ts-nocheck
 
-const CheckoutState = {
+export const CheckoutState = {
   accounts: [],
   operator: null,
   screenshot: "",
   locked: false,
 };
 
-function checkoutToast(message) {
+export function checkoutToast(message) {
   const toast = document.getElementById("toast");
   const msg = document.getElementById("toast-message");
   if (!toast || !msg) return;
@@ -20,7 +20,7 @@ function checkoutToast(message) {
   }, 2800);
 }
 
-function checkoutEscape(value) {
+export function checkoutEscape(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -28,7 +28,7 @@ function checkoutEscape(value) {
     .replace(/"/g, "&quot;");
 }
 
-function checkoutTotal() {
+export function checkoutTotal() {
   return CheckoutState.accounts.reduce(
     (sum, account) => sum + Number(account?.price_ar || 0),
     0,
@@ -98,7 +98,7 @@ async function setupCheckout() {
   setInterval(checkReservationState, 2000);
 }
 
-function renderAccounts() {
+export function renderAccounts() {
   const container = document.getElementById("checkout-accounts");
   if (!container) return;
   container.innerHTML = CheckoutState.accounts
@@ -119,7 +119,7 @@ function renderAccounts() {
     .join("");
 }
 
-function renderOperators() {
+export function renderOperators() {
   const container = document.getElementById("operator-list");
   if (!container) return;
   container.innerHTML = Object.entries(PAYMENT_OPERATORS)
@@ -144,7 +144,7 @@ function renderOperators() {
   } catch (e) {}
 }
 
-function selectOperator(key) {
+export function selectOperator(key) {
   CheckoutState.operator = key;
   document.querySelectorAll(".operator-option").forEach((el) => {
     const active = el.dataset.operator === key;
@@ -173,19 +173,19 @@ function selectOperator(key) {
   } catch (e) {}
 }
 
-function updateTotal() {
+export function updateTotal() {
   const totalEl = document.getElementById("checkout-total");
   if (totalEl) totalEl.textContent = formatAr(checkoutTotal());
 }
 
-function earliestReservation() {
+export function earliestReservation() {
   const untils = CheckoutState.accounts
     .map((a) => a.reserved_until)
     .filter(Boolean);
   return untils.length ? Math.min(...untils) : 0;
 }
 
-function updateCountdown() {
+export function updateCountdown() {
   const el = document.getElementById("checkout-countdown");
   if (!el) return;
   const until = earliestReservation();
@@ -201,7 +201,7 @@ function updateCountdown() {
   }
 }
 
-let backendExpiryPending = false;
+export let backendExpiryPending = false;
 
 async function pollBackendExpiry() {
   if (backendExpiryPending || CheckoutState.locked) return;
@@ -220,7 +220,7 @@ async function pollBackendExpiry() {
   }
 }
 
-function checkReservationState() {
+export function checkReservationState() {
   if (CheckoutState.locked) return;
   pollBackendExpiry();
   AccountStoreModel.expireReservations();
@@ -256,7 +256,7 @@ function checkReservationState() {
   checkoutToast("Une réservation a expiré — panier mis à jour");
 }
 
-function showPaymentError(message) {
+export function showPaymentError(message) {
   const errorEl = document.getElementById("payment-error");
   if (!errorEl) {
     checkoutToast(message);
@@ -268,13 +268,13 @@ function showPaymentError(message) {
   errorEl.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-function clearPaymentError() {
+export function clearPaymentError() {
   const errorEl = document.getElementById("payment-error");
   errorEl?.classList.add("hidden");
   errorEl?.classList.remove("flex");
 }
 
-function resetSubmitButton() {
+export function resetSubmitButton() {
   const btn = document.getElementById("btn-submit-payment");
   if (!btn) return;
   btn.disabled = false;
@@ -461,7 +461,7 @@ async function submitPayment() {
   checkoutToast("Déclaration envoyée — vérification en cours");
 }
 
-function bindEvents() {
+export function bindEvents() {
   const operatorList = document.getElementById("operator-list");
   operatorList?.addEventListener("click", async (e) => {
     const copyBtn = e.target.closest(".operator-copy-btn");
@@ -519,3 +519,20 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", setupCheckout);
+
+globalThis.CheckoutState = CheckoutState;
+globalThis.checkoutToast = checkoutToast;
+globalThis.checkoutEscape = checkoutEscape;
+globalThis.checkoutTotal = checkoutTotal;
+globalThis.renderAccounts = renderAccounts;
+globalThis.renderOperators = renderOperators;
+globalThis.selectOperator = selectOperator;
+globalThis.updateTotal = updateTotal;
+globalThis.earliestReservation = earliestReservation;
+globalThis.updateCountdown = updateCountdown;
+globalThis.backendExpiryPending = backendExpiryPending;
+globalThis.checkReservationState = checkReservationState;
+globalThis.showPaymentError = showPaymentError;
+globalThis.clearPaymentError = clearPaymentError;
+globalThis.resetSubmitButton = resetSubmitButton;
+globalThis.bindEvents = bindEvents;

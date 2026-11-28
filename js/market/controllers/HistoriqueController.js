@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class HistoriqueController {
+export class HistoriqueController {
   static init() {
     document.querySelectorAll(".filter-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -92,3 +92,5 @@ class HistoriqueController {
     }
   }
 }
+
+globalThis.HistoriqueController = HistoriqueController;

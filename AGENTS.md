@@ -1,19 +1,22 @@
 # AGENTS.md
 
-MickaStore is a **static prototype** (HTML + compiled Tailwind CSS + vanilla-JS globals) for a Malagasy game top-up / game-account resale store. There is no JS bundler, ESM migration, TypeScript, or CI yet; CSS is compiled locally with Tailwind CLI. Supabase is optional (`js/core/config.js`): when configured it handles auth, the game catalog, player profiles, Google OAuth, marketplace listings (`create_account_listing`), reservations, account-checkout payments (`submit_account_payment`), top-up orders, notifications and private proof files; admin auth is Supabase-only. The `js/core/PaymentProvider.js` + `supabase/functions/*` payment module is a scaffold **not wired into any page**.
+MickaStore is a **static multi-page app** built with Vite from HTML + ESM JavaScript + compiled Tailwind CSS for a Malagasy game top-up / game-account resale store. JS uses ESM entry files under `js/entries/`; modules also assign their exports to `globalThis` so the existing vanilla-JS globals keep working. TypeScript is configured for editor checking (`tsconfig.json`, `checkJs: false`), and CI runs model, Edge, build and Playwright checks. Supabase is optional (`js/core/config.js`): when configured it handles auth, the game catalog, player profiles, Google OAuth, marketplace listings (`create_account_listing`), reservations, account-checkout payments (`submit_account_payment`), top-up orders, notifications and private proof files; admin auth is Supabase-only. The `js/core/PaymentProvider.js` + `supabase/functions/*` payment module is a scaffold **not wired into any page**.
 
 ## Run and verify
 
-- Serve over HTTP (localStorage, QR links, and checkout assume an origin): `python3 -m http.server 8000`, then open `http://localhost:8000/index.html`.
-- Syntax-check changed JS: `find js tests -name '*.js' -exec sh -c 'node --check "$1" || exit 1' _ {} \;` (or `npm run syntax`).
-- Model tests: `node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js`.
-- Admin tests: `node --test tests/admin-model.test.js`.
-- Payment scaffold tests: `node --test tests/payment-provider.test.js` (loads `js/core/PaymentProvider.js`, which no page imports); Edge typecheck: `npx --yes deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts`; Edge tests: `npx --yes deno test --allow-env supabase/functions/_shared/payment_test.ts`.
-- CSS: edit `tailwind.config.js` / `Css/tailwind.input.css`, then run `npm install` once and `npm run css` to regenerate `Css/tailwind.generated.css` (committed). Do not re-add the Tailwind CDN script or inline `tailwind.config` to HTML.
+- Install dependencies once: `npm install` (`package-lock.json` is committed).
+- Dev server: `npm run dev` (Vite), then open the URL it prints (local mode works with an empty `js/core/config.js`).
+- Syntax-check changed JS: `npm run syntax`.
+- Model/admin/payment tests: `npm test` (uses `tests/helpers/model.js`, which strips `export` before loading sources into the `vm` realm).
+- Payment scaffold tests: included in `npm test` (loads `js/core/PaymentProvider.js`, which no page imports); Edge typecheck: `npx --yes deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts`; Edge tests: `npx --yes deno test --allow-env supabase/functions/_shared/payment_test.ts`.
+- CSS: edit `tailwind.config.js` / `Css/tailwind.input.css`, then run `npm run css` to regenerate `Css/tailwind.generated.css` (committed). Do not re-add the Tailwind CDN script or inline `tailwind.config` to HTML.
+- Typecheck: `npm run typecheck` (`tsc --noEmit`, `checkJs: false`).
+- Build: `npm run build` regenerates CSS then emits Vite output to `dist/` (gitignored). Copy `js/core/config.example.js` to `js/core/config.js` first, or use the Vercel build below.
+- E2E: `npx playwright install chrome` once, then `npm run test:e2e`; `playwright.config.mjs` starts Vite automatically and uses Chrome.
 - No JS lint script. Verify manually: storefront (`index.html`) -> reserve an account -> `checkout.html` -> admin (`admin.html`). See `supabase/PAYMENTS.md` before touching payments.
-- Deploy (Vercel): `vercel.json` runs `node tools/build-vercel.mjs`; the build runs `npm run css`, then emits the site to `dist/` (gitignored). Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project. `js/core/config.js` is generated at build time and never committed.
-- Remaining CDN assets (Lucide, Google Fonts, QR API, Supabase SDK) require network access.
-- Model tests load `js/core/Model.js` inside a Node `vm` realm with a fake `MickaBackend`; there is no DOM. Nested objects created inside the vm can fail `assert.deepEqual` identity checks, so assert scalar fields/properties.
+- Deploy (Vercel): `vercel.json` runs `node tools/build-vercel.mjs`; it writes `js/core/config.js` from `SUPABASE_URL` and `SUPABASE_ANON_KEY`, runs `npm run build`, then restores the previous config. Set those two variables in the Vercel project. `js/core/config.js` is gitignored and never committed.
+- Remaining CDN assets (Lucide, Google Fonts, QR API) require network access; E2E aborts these requests. The Supabase SDK is no longer loaded from a CDN.
+- Model tests load sources inside a Node `vm` realm with a fake `MickaBackend`; there is no DOM. Nested objects created inside the vm can fail `assert.deepEqual` identity checks, so assert scalar fields/properties.
 
 ## Entrypoints
 
@@ -25,18 +28,19 @@ MickaStore is a **static prototype** (HTML + compiled Tailwind CSS + vanilla-JS 
 
 ## Script wiring
 
-- No JS modules or bundler yet: files expose globals with `const`/`class` and load via `<script defer>`; order matters.
+- ESM entry files are `js/entries/store.js`, `js/entries/checkout.js`, and `js/entries/admin.js`; each HTML page loads exactly one `<script type="module">`. Do not re-add `<script defer>` chains.
+- Modules export their declarations and also assign them to `globalThis` so legacy vanilla-JS globals keep working. `tests/helpers/model.js` strips `export` before loading sources into a Node `vm`.
 - JS is grouped by role: `js/core/` (models, Supabase client, dialog, payment scaffold), `js/components/` (global shell), `js/modals/`, `js/market/` (SPA storefront, including `js/market/controllers/` split controllers), `js/checkout/`, `js/admin/`. CSS stays in `Css/`, redirect pages in `Pages/`, HTML entrypoints at the repo root.
-- Script order is per page and not uniform. All pages load `js/core/config.js` -> `js/core/SupabaseClient.js` first. SPA (`index.html`): `js/core/Model.js` -> `js/core/Views.js` -> `js/core/StoreModel.js` -> `js/market/MarketViews.js` -> `js/market/controllers/*.js` (ModalAnimation, Navigation, Home, Detail, UIDModal, Profil, Historique, Cart, AI, Auth, Theme) -> `js/market/MarketControllers.js`; then component templates; `js/core/Dialog.js`; finally `js/app.js`. Admin: `js/core/StoreModel.js` -> `js/core/Model.js` -> `js/admin/*` templates -> `js/components/Components.js` -> `js/core/Dialog.js` -> `js/admin/Admin.js`. Checkout: `js/core/StoreModel.js` -> `js/core/Model.js` -> `js/checkout/*` templates -> `js/components/Components.js` -> `js/checkout/Checkout.js` (no dialog).
+- Import order in entry files preserves the old boot order. SPA: config -> SupabaseClient -> Model -> Views -> StoreModel -> MarketViews -> `controllers/*` -> MarketControllers -> component templates -> Dialog -> app. Admin: config -> SupabaseClient -> StoreModel -> Model -> admin templates -> Components -> Dialog -> Admin. Checkout: config -> SupabaseClient -> StoreModel -> Model -> checkout templates -> Toast -> Components -> Checkout (no dialog).
 - Component files register `window.MickaComponents[name]`; `Components.mount()` runs at boot and replaces matching `[data-component]` placeholders. `Components.js` only needs to load before the page's boot script, so template order is flexible.
 - Use `MickaDialog.confirm(options)` / `MickaDialog.prompt(options)` from `js/core/Dialog.js` instead of native `confirm()`/`prompt()`. Both return Promises; prompt returns `null` on cancel. Include `data-component="dialog-modal"` and `js/modals/DialogModal.js` on any page that uses them. `checkout.html` intentionally has no dialog and uses its own `checkoutToast`/inline error UI. `js/app.js` supports `#home`, `#historique`, `#profil`, and `#comptes` deep links.
 - `js/app.js` guards boot with `window.__mickaStoreBooted`; `js/admin/Admin.js` uses `window.__mickaAdminBooted`. Keep these guards.
 - When Supabase is configured, await `AuthModel.hydrateBackendSession()` before auth-dependent rendering (`js/app.js`, `js/checkout/Checkout.js`). Admin auth is **Supabase-only**: `AdminAuthModel.login()` fails without a backend and requires `profiles.role === "admin"`.
-- Most scripts start with `// @ts-nocheck`; do not assume TypeScript or a JS build step. `js/market/Controllers.js` is now a legacy stub: the real classes live in `js/market/controllers/*.js`.
+- Many modules still start with `// @ts-nocheck`; `tsconfig.json` has `checkJs: false`. `js/market/Controllers.js` is now a legacy stub: the real classes live in `js/market/controllers/*.js`.
 
 ## Optional Supabase / payment scaffold
 
-- `js/core/config.js` (template: `js/core/config.example.js`) is gitignored; never commit it or put a `service_role` key in it. `js/core/config.js` and `js/core/SupabaseClient.js` (`MickaBackend`) are loaded by `index.html`, `checkout.html`, and `admin.html`. Auth, catalog (`GameModel.hydrateBackendCatalog()`), and player profiles use it when configured and fall back to `localStorage`/static data; default `paymentProvider` is `mock`.
+- `js/core/config.js` (template: `js/core/config.example.js`) is gitignored; never commit it or put a `service_role` key in it. `js/core/config.js` and `js/core/SupabaseClient.js` (`MickaBackend`) are imported by all three ESM entry files. Auth, catalog (`GameModel.hydrateBackendCatalog()`), and player profiles use it when configured and fall back to `localStorage`/static data; default `paymentProvider` is `manual`.
 - `js/core/PaymentProvider.js` (`PaymentService`, `MockPaymentProvider`) is **not referenced by any HTML**.
 - `supabase/migrations/0001_init.sql`, `0002_seed.sql`, `0003_payment_attempts.sql`, `0004_security_hardening.sql`, `0005_manual_payment_hardening.sql`, `0006_proof_storage.sql`, and `0007_reservation_cron.sql` define tables, RPCs, triggers, RLS, payment status/uniqueness guards, private proof storage and optional reservation-expiry cron, but are applied manually (Supabase SQL editor or `supabase db push`); the app does not run them.
 - `supabase/functions/payment-create`, `payment-simulate`, and `payment-webhook` are deployed manually and use only server-side `service_role`. `payment-simulate` and the mock adapter are sandbox-only.

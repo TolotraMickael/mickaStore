@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-class ProfilController {
+export class ProfilController {
   static init() {
     UIDModal.init();
     const pageProfil = document.getElementById("page-profil");
@@ -94,3 +94,5 @@ class ProfilController {
     });
   }
 }
+
+globalThis.ProfilController = ProfilController;

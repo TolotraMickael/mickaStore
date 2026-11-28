@@ -3,15 +3,23 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { loadModel, memoryStorage } = require("./helpers/model");
+const {
+  loadModel,
+  memoryStorage,
+  stripExports,
+} = require("./helpers/model");
 
-const STORE_SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "js", "core", "StoreModel.js"),
-  "utf8",
+const STORE_SOURCE = stripExports(
+  fs.readFileSync(
+    path.join(__dirname, "..", "js", "core", "StoreModel.js"),
+    "utf8",
+  ),
 );
-const ADMIN_BACKEND_SOURCE = fs.readFileSync(
-  path.join(__dirname, "..", "js", "admin", "AdminBackend.js"),
-  "utf8",
+const ADMIN_BACKEND_SOURCE = stripExports(
+  fs.readFileSync(
+    path.join(__dirname, "..", "js", "admin", "AdminBackend.js"),
+    "utf8",
+  ),
 );
 
 function loadStore({ backend, storage, sessionStorage } = {}) {

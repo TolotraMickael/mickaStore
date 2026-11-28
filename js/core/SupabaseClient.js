@@ -6,7 +6,7 @@
  *   depuis le CDN et le backend devient disponible.
  * - Sinon, l'application continue de fonctionner avec localStorage.
  */
-const MickaBackend = {
+export const MickaBackend = {
   _client: null,
   _clientPromise: null,
   _loading: null,
@@ -226,3 +226,5 @@ const MickaBackend = {
     return data.subscription;
   },
 };
+
+globalThis.MickaBackend = MickaBackend;
