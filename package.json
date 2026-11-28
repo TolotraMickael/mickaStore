@@ -1,0 +1,15 @@
+{
+  "name": "mickastore",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype MickaStore avec build CSS Tailwind local",
+  "scripts": {
+    "css": "tailwindcss -c tailwind.config.js -i Css/tailwind.input.css -o Css/tailwind.generated.css --minify",
+    "css:watch": "tailwindcss -c tailwind.config.js -i Css/tailwind.input.css -o Css/tailwind.generated.css --watch",
+    "syntax": "find js tests -name '*.js' -exec sh -c 'node --check \"$1\" || exit 1' _ {} \\;",
+    "test": "node --test tests/auth-model.test.js tests/game-model.test.js tests/user-model.test.js tests/admin-model.test.js tests/payment-provider.test.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

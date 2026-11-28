@@ -128,6 +128,17 @@ const ImageUtil = {
       reader.readAsDataURL(file);
     });
   },
+
+  dataUrlToBlob(dataUrl) {
+    const [header, encoded] = String(dataUrl).split(",");
+    const mime = header?.match(/^data:(image\/[^;]+);base64$/)?.[1] || "image/jpeg";
+    const binary = atob(encoded || "");
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  },
 };
 
 const LocalSecrets = {
@@ -784,6 +795,14 @@ const TransactionStoreModel = {
     );
   },
 
+  strictBackend() {
+    return Boolean(
+      typeof window !== "undefined" &&
+        window.MICKASTORE_CONFIG &&
+        window.MICKASTORE_CONFIG.requireBackend === true,
+    );
+  },
+
   fromBackendRow(row) {
     return {
       ...row,
@@ -804,7 +823,7 @@ const TransactionStoreModel = {
     this.transactions = [...byId.values()].sort(
       (a, b) => b.created_at - a.created_at,
     );
-    this.save();
+    if (!this.strictBackend()) this.save();
     return mapped;
   },
 
@@ -818,13 +837,15 @@ const TransactionStoreModel = {
     // Les transactions locales non synchronisées (déclaration en cours d'envoi)
     // restent visibles au lieu d'être écrasées par l'état distant.
     const remoteIds = new Set(mapped.map((tx) => tx.id));
-    const localOnly = this.transactions.filter(
-      (tx) => !tx._backend && !remoteIds.has(tx.id),
-    );
+    const localOnly = this.strictBackend()
+      ? []
+      : this.transactions.filter(
+          (tx) => !tx._backend && !remoteIds.has(tx.id),
+        );
     this.transactions = [...mapped, ...localOnly].sort(
       (a, b) => b.created_at - a.created_at,
     );
-    this.save();
+    if (!this.strictBackend()) this.save();
     return true;
   },
 
@@ -855,12 +876,49 @@ const NotificationStoreModel = {
     this.notifications = Array.isArray(data) ? data : [];
   },
 
+  backendEnabled() {
+    return Boolean(
+      typeof MickaBackend !== "undefined" &&
+        typeof MickaBackend.isConfigured === "function" &&
+        MickaBackend.isConfigured() &&
+        typeof window !== "undefined" &&
+        window.MICKASTORE_CONFIG &&
+        window.MICKASTORE_CONFIG.requireBackend === true,
+    );
+  },
+
+  fromBackendRow(row) {
+    return {
+      ...row,
+      _backend: true,
+      read: Boolean(row.read_at),
+      meta: row.meta || {},
+      created_at: row.created_at ? Date.parse(row.created_at) : Date.now(),
+    };
+  },
+
+  async hydrateBackendNotifications() {
+    const user = typeof AuthModel !== "undefined" ? AuthModel.currentUser : null;
+    if (!this.backendEnabled() || !user) return false;
+    const rows = await MickaBackend.query("notifications", (query) =>
+      query
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100),
+    );
+    if (!Array.isArray(rows)) return false;
+    this.notifications = rows.map((row) => this.fromBackendRow(row));
+    return true;
+  },
+
   save() {
+    if (this.backendEnabled()) return false;
     return storeWrite(this.KEY, this.notifications);
   },
 
   add(userId, type, title, message, meta = {}) {
-    if (!userId) return null;
+    if (!userId || this.backendEnabled()) return null;
     const notif = {
       id: storeUid("NTF"),
       user_id: userId,
@@ -885,7 +943,14 @@ const NotificationStoreModel = {
       .length;
   },
 
-  markRead(id) {
+  async markRead(id) {
+    if (this.backendEnabled()) {
+      try {
+        await MickaBackend.rpc("mark_notification_read", { p_id: id });
+      } catch (error) {
+        console.warn("Notification Supabase indisponible", error);
+      }
+    }
     const notif = this.notifications.find((n) => n.id === id);
     if (notif) {
       notif.read = true;
@@ -893,7 +958,14 @@ const NotificationStoreModel = {
     }
   },
 
-  markAllRead(userId) {
+  async markAllRead(userId) {
+    if (this.backendEnabled()) {
+      try {
+        await MickaBackend.rpc("mark_all_notifications_read");
+      } catch (error) {
+        console.warn("Notifications Supabase indisponibles", error);
+      }
+    }
     this.notifications.forEach((n) => {
       if (n.user_id === userId) n.read = true;
     });
@@ -1087,6 +1159,18 @@ const StoreModel = {
       await TransactionStoreModel.hydrateBackendTransactions();
     } catch (error) {
       console.warn("Transactions Supabase indisponibles", error);
+    }
+
+    try {
+      await NotificationStoreModel.hydrateBackendNotifications();
+    } catch (error) {
+      console.warn("Notifications Supabase indisponibles", error);
+    }
+
+    try {
+      await OrderStoreModel.hydrateBackendOrders();
+    } catch (error) {
+      console.warn("Commandes Supabase indisponibles", error);
     }
 
     if (

@@ -6,6 +6,9 @@ const AdminState = {
   backendMode: false,
   backendAccounts: [],
   backendTransactions: [],
+  backendAudit: [],
+  backendSms: [],
+  backendAccountCounts: null,
 };
 
 function adminToast(message) {
@@ -67,12 +70,18 @@ async function adminInit() {
   } else {
     showLogin();
   }
-  setInterval(() => {
+  setInterval(async () => {
     const dashboard = document.getElementById("admin-dashboard");
-    if (dashboard && !dashboard.classList.contains("hidden") && !AdminAuthModel.current()) {
+    if (!dashboard || dashboard.classList.contains("hidden")) return;
+    if (!AdminAuthModel.current()) {
       showLogin();
       adminToast("Session administrateur expirée");
+      return;
     }
+    if (!AdminState.backendMode) return;
+    await refreshAdminData();
+    renderStats();
+    if (!document.querySelector('[id^="secrets-"]:not(.hidden)')) renderActiveTab();
   }, 30000);
 }
 
@@ -82,64 +91,71 @@ async function refreshAdminData() {
   if (!AdminState.backendMode) {
     AdminState.backendAccounts = [];
     AdminState.backendTransactions = [];
+    AdminState.backendAudit = [];
+    AdminState.backendSms = [];
+    AdminState.backendAccountCounts = null;
     return;
   }
   try {
-    const [accounts, transactions] = await Promise.all([
+    const [accounts, transactions, audit, sms, counts] = await Promise.all([
       AdminBackend.pendingAccounts(),
       AdminBackend.transactions(),
+      AdminBackend.auditLog(),
+      AdminBackend.smsLog(),
+      AdminBackend.accountCounts(),
     ]);
     AdminState.backendAccounts = accounts;
     AdminState.backendTransactions = transactions;
+    AdminState.backendAudit = audit;
+    AdminState.backendSms = sms;
+    AdminState.backendAccountCounts = counts;
   } catch (error) {
     AdminState.backendAccounts = [];
     AdminState.backendTransactions = [];
+    AdminState.backendAudit = [];
+    AdminState.backendSms = [];
+    AdminState.backendAccountCounts = null;
     adminToast(error.message || "Données Supabase indisponibles");
   }
 }
 
 function adminPendingAccounts() {
-  const seen = new Set();
-  return [...AccountStoreModel.pendingModeration(), ...AdminState.backendAccounts]
-    .filter((account) => {
-      if (seen.has(account.id)) return false;
-      seen.add(account.id);
-      return true;
-    })
-    .sort((a, b) => b.created_at - a.created_at);
+  const rows = AdminState.backendMode
+    ? AdminState.backendAccounts
+    : AccountStoreModel.pendingModeration();
+  return [...rows].sort((a, b) => b.created_at - a.created_at);
 }
 
 function adminTransactions() {
-  const seen = new Set();
-  return [...TransactionStoreModel.transactions, ...AdminState.backendTransactions]
-    .filter((tx) => {
-      if (seen.has(tx.id)) return false;
-      seen.add(tx.id);
-      return true;
-    })
-    .sort((a, b) => b.created_at - a.created_at);
+  const rows = AdminState.backendMode
+    ? AdminState.backendTransactions
+    : TransactionStoreModel.transactions;
+  return [...rows].sort((a, b) => b.created_at - a.created_at);
 }
 
 function findAdminAccount(id) {
-  return (
-    AccountStoreModel.find(id) ||
-    AdminState.backendAccounts.find((account) => account.id === id) ||
-    null
-  );
+  if (AdminState.backendMode) {
+    return (
+      AdminState.backendAccounts.find((account) => account.id === id) || null
+    );
+  }
+  return AccountStoreModel.find(id) || null;
 }
 
 function findAdminTransaction(id) {
-  return (
-    TransactionStoreModel.find(id) ||
-    AdminState.backendTransactions.find((tx) => tx.id === id) ||
-    null
-  );
+  if (AdminState.backendMode) {
+    return AdminState.backendTransactions.find((tx) => tx.id === id) || null;
+  }
+  return TransactionStoreModel.find(id) || null;
 }
 
 function showLogin() {
   AdminState.backendMode = false;
   AdminState.backendAccounts = [];
   AdminState.backendTransactions = [];
+  AdminState.backendAudit = [];
+  AdminState.backendSms = [];
+  AdminState.backendAccountCounts = null;
   document.getElementById("admin-login")?.classList.remove("hidden");
   document.getElementById("admin-dashboard")?.classList.add("hidden");
   try { lucide.createIcons(); } catch (e) {}
@@ -224,7 +240,13 @@ function bindAdminEvents() {
         }
         box.innerHTML = renderSecrets(secrets);
         box.classList.remove("hidden");
-        AuditStoreModel.add("account_secrets_revealed", AdminAuthModel.current()?.email, { account_id: account.id });
+        if (AdminState.backendMode) {
+          AdminBackend.logSecretReveal(account.id).catch((error) =>
+            adminToast(error.message || "Traçabilité indisponible"),
+          );
+        } else {
+          AuditStoreModel.add("account_secrets_revealed", AdminAuthModel.current()?.email, { account_id: account.id });
+        }
         reveal.innerHTML = '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i> Masquer les accès';
         clearTimeout(AdminState.revealTimers[account.id]);
         AdminState.revealTimers[account.id] = setTimeout(() => {
@@ -403,8 +425,18 @@ function bindAdminEvents() {
 
     const img = e.target.closest(".admin-proof-btn");
     if (img) {
-      const tx = TransactionStoreModel.find(img.dataset.txId);
-      const screenshot = adminImageUrl(tx?.screenshot_url);
+      const tx = findAdminTransaction(img.dataset.txId);
+      let screenshot = adminImageUrl(tx?.screenshot_url);
+      if (!screenshot && tx?.screenshot_url && AdminAuthModel.isBackendEnabled()) {
+        try {
+          screenshot = adminImageUrl(
+            await AdminBackend.proofUrl(tx.screenshot_url),
+          );
+        } catch (error) {
+          console.warn("Ticket Supabase indisponible", error);
+          adminToast("Ticket indisponible");
+        }
+      }
       if (screenshot) {
         const win = window.open("", "_blank");
         if (win) {
@@ -450,7 +482,9 @@ function renderAll() {
 function renderStats() {
   const moderation = adminPendingAccounts().length;
   const payments = adminTransactions().filter((t) => t.status === "en_attente").length;
-  const online = AccountStoreModel.accounts.filter((a) => a.status === "en_ligne").length;
+  const online = AdminState.backendMode && AdminState.backendAccountCounts
+    ? Number(AdminState.backendAccountCounts.en_ligne || 0)
+    : AccountStoreModel.accounts.filter((a) => a.status === "en_ligne").length;
   const revenue = adminTransactions().filter((t) => t.status === "valide").reduce((sum, t) => sum + Number(t.price_ar || 0), 0);
   const set = (id, value) => {
     const el = document.getElementById(id);
@@ -574,7 +608,9 @@ function renderPayments() {
 function renderAudit() {
   const container = document.getElementById("tab-audit");
   if (!container) return;
-  const entries = AuditStoreModel.all();
+  const entries = AdminState.backendMode
+    ? AdminState.backendAudit
+    : AuditStoreModel.all();
   const labels = {
     admin_login_success: { text: "Connexion admin réussie", color: "bg-green-50 dark:bg-green-950/30 text-instagram-green border-green-200 dark:border-green-900" },
     admin_login_failed: { text: "Tentative de connexion échouée", color: "bg-red-50 dark:bg-red-950/30 text-instagram-red border-red-200 dark:border-red-900" },
@@ -613,7 +649,9 @@ function renderAudit() {
 function renderSms() {
   const container = document.getElementById("tab-sms");
   if (!container) return;
-  const messages = SmsStoreModel.all();
+  const messages = AdminState.backendMode
+    ? AdminState.backendSms
+    : SmsStoreModel.all();
   if (messages.length === 0) {
     container.innerHTML = emptyState("message-square", "Aucun SMS simulé pour le moment");
     return;

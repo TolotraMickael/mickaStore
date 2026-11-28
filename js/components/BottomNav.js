@@ -2,7 +2,7 @@ window.MickaComponents = window.MickaComponents || {};
 window.MickaComponents["bottom-nav"] = `
     <!-- Bottom Navigation -->
     <nav id="bottom-nav" class="fixed bottom-1 left-3 right-3 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border border-instagram-border dark:border-neutral-800 rounded-3xl p-2">
-        <div class="max-w-2xl flex items-center justify-around">
+        <div class="flex items-center justify-around">
             <button class="nav-item flex flex-col items-center gap-1 px-3 py-2 active" data-page="home">
                 <div class="nav-icon">
                     <i data-lucide="home" class="w-5 h-5"></i>

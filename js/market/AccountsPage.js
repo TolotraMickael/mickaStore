@@ -38,7 +38,7 @@ window.MickaComponents["accounts-page"] = `
                     Mes annonces
                 </button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5" id="accounts-grid"></div>
+            <div class="home-section-jeux mb-5" id="accounts-grid"></div>
 
             <div id="seller-panel" class="hidden mb-6">
                 <div class="flex items-center justify-between mb-3">

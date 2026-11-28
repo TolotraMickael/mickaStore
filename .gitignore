@@ -10,6 +10,9 @@ supabase/.env.*
 supabase/functions/.env
 supabase/functions/.env.*
 
+# Dependencies
+node_modules/
+
 # Build output
 dist/
 Script/config.js

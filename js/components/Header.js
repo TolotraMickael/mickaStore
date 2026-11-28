@@ -1,7 +1,7 @@
 window.MickaComponents = window.MickaComponents || {};
 window.MickaComponents["header"] = `
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-instagram-border dark:border-neutral-800 px-4 py-2.5 flex items-center justify-between gap-3">
+    <header class="header-nav sticky top-0 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-instagram-border dark:border-neutral-800 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-0">
             <!-- <div class="w-9 h-9 rounded-xl overflow-hidden shadow-lg shadow-instagram-purple/30 shrink-0">
                 <img src="./images/ui/logo.svg" alt="MickaStore" class="w-full h-full object-cover">
@@ -16,7 +16,7 @@ window.MickaComponents["header"] = `
                 </div>
             </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-4 shrink-0">
             <!-- <button id="btn-theme-toggle" class="w-9 h-9 rounded-full hover:bg-instagram-bgSecondary dark:hover:bg-neutral-900 flex items-center justify-center transition-colors" aria-label="Toggle theme">
                 <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
                 <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>

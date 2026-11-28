@@ -78,9 +78,9 @@ class AccountsController {
     document.getElementById("btn-notification-toggle")?.addEventListener("click", () => NotificationController.open());
     document.getElementById("btn-close-notifications")?.addEventListener("click", () => NotificationController.close());
     document.getElementById("notifications-overlay")?.addEventListener("click", () => NotificationController.close());
-    document.getElementById("btn-mark-notifications-read")?.addEventListener("click", () => {
+    document.getElementById("btn-mark-notifications-read")?.addEventListener("click", async () => {
       if (!AuthModel.currentUser) return;
-      NotificationStoreModel.markAllRead(AuthModel.currentUser.id);
+      await NotificationStoreModel.markAllRead(AuthModel.currentUser.id);
       AccountsView.renderNotifications();
       AccountsView.updateNotificationBadge();
       ToastView.show("Notifications marquées comme lues");
@@ -282,8 +282,8 @@ class NotificationController {
     overlay.classList.remove("hidden");
     drawer.classList.remove("translate-x-full");
     document.body.style.overflow = "hidden";
-    setTimeout(() => {
-      NotificationStoreModel.markAllRead(AuthModel.currentUser.id);
+    setTimeout(async () => {
+      await NotificationStoreModel.markAllRead(AuthModel.currentUser.id);
       AccountsView.updateNotificationBadge();
     }, 800);
   }

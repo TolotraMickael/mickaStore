@@ -239,3 +239,157 @@ test("les actions admin passent par les RPC Supabase", async () => {
     ],
   );
 });
+
+test("les journaux admin et le traçage des secrets passent par Supabase", async () => {
+  const rowsByTable = {
+    audit_log: [
+      {
+        id: "a1",
+        action: "account_secrets_revealed",
+        actor_email: "admin@mickastore.mg",
+        details: { account_id: "ACC-1" },
+        created_at: "2026-11-28T10:00:00Z",
+      },
+    ],
+    sms_log: [
+      {
+        id: "s1",
+        to_phone: "034 80 970 30",
+        message: "Alerte transaction",
+        kind: "admin_transaction",
+        created_at: "2026-11-28T10:01:00Z",
+      },
+    ],
+    game_accounts: [{ status: "en_ligne" }, { status: "en_ligne" }],
+  };
+  const { backend, calls } = backendStub();
+  backend.query = async (table, build) => {
+    calls.push(["query", table]);
+    const rows = rowsByTable[table] || [];
+    const query = {
+      select() {
+        return query;
+      },
+      order() {
+        return query;
+      },
+      limit() {
+        return query;
+      },
+      then(resolve) {
+        resolve(rows);
+      },
+    };
+    build(query);
+    return rows;
+  };
+  const { run } = loadStore({ backend });
+
+  const audit = await run("AdminBackend.auditLog()");
+  const sms = await run("AdminBackend.smsLog()");
+  const counts = await run("AdminBackend.accountCounts()");
+  await run("AdminBackend.logSecretReveal('ACC-1')");
+
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0].action, "account_secrets_revealed");
+  assert.equal(audit[0].email, "admin@mickastore.mg");
+  assert.equal(sms.length, 1);
+  assert.equal(sms[0].to, "034 80 970 30");
+  assert.equal(counts.en_ligne, 2);
+  assert.ok(
+    calls.some(
+      (call) => call[0] === "rpc" && call[1] === "admin_log_secret_reveal",
+    ),
+  );
+});
+
+test("en mode backend obligatoire, les transactions locales ne sont pas fusionnées", async () => {
+  const { backend } = backendStub();
+  backend.query = async (table, build) => {
+    const rows = [{ id: "TRX-1", status: "en_attente", price_ar: 1000 }];
+    const query = {
+      select() {
+        return query;
+      },
+      order() {
+        return query;
+      },
+      limit() {
+        return query;
+      },
+      then(resolve) {
+        resolve(rows);
+      },
+    };
+    build(query);
+    return rows;
+  };
+  const storage = memoryStorage();
+  const { run } = loadStore({ backend, storage });
+  await run(
+    "(() => { window.MICKASTORE_CONFIG = { requireBackend: true }; TransactionStoreModel.transactions = [{ id: 'LOCAL-1' }]; return null; })()",
+  );
+  await run("TransactionStoreModel.hydrateBackendTransactions()");
+  const ids = await run(
+    "TransactionStoreModel.transactions.map((tx) => tx.id).join(',')",
+  );
+  assert.equal(ids, "TRX-1");
+  assert.equal(storage.getItem("mickastore_transactions"), null);
+});
+
+test("en mode backend obligatoire, les notifications et leur lecture passent par Supabase", async () => {
+  const rows = [
+    {
+      id: "uuid-1",
+      user_id: "user-1",
+      type: "payment_validated",
+      title: "Accès disponibles",
+      message: "Paiement validé",
+      meta: {},
+      read_at: null,
+      created_at: "2026-11-28T10:00:00Z",
+    },
+  ];
+  const { backend, calls } = backendStub();
+  backend.query = async (table, build) => {
+    calls.push(["query", table]);
+    const query = {
+      select() {
+        return query;
+      },
+      eq() {
+        return query;
+      },
+      order() {
+        return query;
+      },
+      limit() {
+        return query;
+      },
+      then(resolve) {
+        resolve(rows);
+      },
+    };
+    build(query);
+    return rows;
+  };
+  const storage = memoryStorage();
+  const { run } = loadStore({ backend, storage });
+  await run(
+    "(() => { window.MICKASTORE_CONFIG = { requireBackend: true }; AuthModel.currentUser = { id: 'user-1' }; return null; })()",
+  );
+
+  assert.equal(
+    await run("NotificationStoreModel.hydrateBackendNotifications()"),
+    true,
+  );
+  assert.equal(await run("NotificationStoreModel.notifications[0].read"), false);
+  await run("NotificationStoreModel.markAllRead('user-1')");
+  assert.equal(await run("NotificationStoreModel.notifications[0].read"), true);
+  assert.ok(
+    calls.some(
+      (call) => call[0] === "rpc" && call[1] === "mark_all_notifications_read",
+    ),
+  );
+  assert.equal(storage.getItem("mickastore_notifications"), null);
+});

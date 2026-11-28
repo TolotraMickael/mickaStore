@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -13,6 +14,8 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
   process.exit(1);
 }
+
+execFileSync("npm", ["run", "css"], { cwd: root, stdio: "inherit" });
 
 const localConfig = path.join(root, "js", "core", "config.js");
 const entries = ["index.html", "checkout.html", "admin.html", "Pages", "Css", "images", "js"];
@@ -34,8 +37,9 @@ const config = `// @ts-nocheck
 window.MICKASTORE_CONFIG = {
   supabaseUrl: ${JSON.stringify(supabaseUrl)},
   supabaseAnonKey: ${JSON.stringify(supabaseAnonKey)},
-  paymentProvider: "mock",
-  paymentSandbox: true,
+  paymentProvider: "manual",
+  paymentSandbox: false,
+  requireBackend: true,
 };
 `;
 

@@ -8,10 +8,15 @@ const Storage = {
     try {
       localStorage.setItem("mickastore_user", JSON.stringify(UserModel));
       localStorage.setItem("mickastore_cart", JSON.stringify(CartModel.items));
-      localStorage.setItem(
-        "mickastore_orders",
-        JSON.stringify(OrderStoreModel.orders),
-      );
+      if (
+        !window.MICKASTORE_CONFIG ||
+        window.MICKASTORE_CONFIG.requireBackend !== true
+      ) {
+        localStorage.setItem(
+          "mickastore_orders",
+          JSON.stringify(OrderStoreModel.orders),
+        );
+      }
     } catch (e) {
       console.warn("Storage save failed", e);
     }
@@ -695,6 +700,30 @@ const UserModel = {
     Storage.save();
   },
 
+  async hydrateBackendBalance() {
+    if (
+      !this.id ||
+      typeof MickaBackend === "undefined" ||
+      typeof MickaBackend.isConfigured !== "function" ||
+      !MickaBackend.isConfigured()
+    ) {
+      return this.balanceAr;
+    }
+    try {
+      const profile = await MickaBackend.getProfile();
+      if (
+        profile &&
+        profile.balance_ar !== undefined &&
+        profile.balance_ar !== null
+      ) {
+        this.balanceAr = Number(profile.balance_ar) || 0;
+      }
+    } catch (error) {
+      console.warn("Solde Supabase indisponible", error);
+    }
+    return this.balanceAr;
+  },
+
   logout() {
     this.id = "";
     this.balanceAr = 0;
@@ -840,16 +869,58 @@ class Order {
 
 const OrderStoreModel = {
   orders: [],
+
+  backendEnabled() {
+    return Boolean(
+      typeof MickaBackend !== "undefined" &&
+        typeof MickaBackend.isConfigured === "function" &&
+        MickaBackend.isConfigured() &&
+        typeof window !== "undefined" &&
+        window.MICKASTORE_CONFIG &&
+        window.MICKASTORE_CONFIG.requireBackend === true,
+    );
+  },
+
   addOrder(order) {
+    if (this.backendEnabled()) return null;
     this.orders.unshift(order);
     Storage.save();
+    return order;
   },
+
   updateStatus(orderId, status) {
+    if (this.backendEnabled()) return;
     const order = this.orders.find((o) => o.id === orderId);
     if (order) {
       order.status = status;
       Storage.save();
     }
+  },
+
+  async hydrateBackendOrders() {
+    const user =
+      typeof AuthModel !== "undefined" ? AuthModel.currentUser : null;
+    if (!this.backendEnabled() || !user) return false;
+    const rows = await MickaBackend.query("orders", (query) =>
+      query
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(200),
+    );
+    if (!Array.isArray(rows)) return false;
+    this.orders = rows.map((row) => ({
+      id: row.id,
+      gameId: row.game_id,
+      productName: row.product_name,
+      productId: row.product_id,
+      quantity: Number(row.quantity) || 1,
+      total: Number(row.total_ar) || 0,
+      uid: row.uid || "",
+      status: row.status === "paye" ? "completed" : row.status,
+      created_at: row.created_at,
+    }));
+    return true;
   },
 };
 

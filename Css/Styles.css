@@ -135,6 +135,10 @@ body {
 }
 
 /* ─── HEADER ─── */
+.header-nav {
+  padding: 12px 80px;
+}
+
 .app-header {
   position: sticky;
   top: 0;
@@ -316,6 +320,7 @@ body {
 .page {
   display: none;
   min-height: calc(100vh - 60px - 80px);
+  padding: 24px 80px; 
 }
 
 .page.active {
@@ -335,17 +340,6 @@ body {
   gap: 12px;
 }
 
-@media (min-width: 480px) {
-  .games-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 768px) {
-  .games-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
 
 /* Game Card */
 .game-card {
@@ -433,18 +427,6 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-}
-
-@media (min-width: 480px) {
-  .products-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 768px) {
-  .products-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 /* Product Card */
@@ -1160,12 +1142,6 @@ body {
   --modal-to: translateY(0) scale(1);
 }
 
-@media (min-width: 640px) {
-  .modal-panel-sheet {
-    --modal-from: translate(-50%, calc(50% + 24px)) scale(0.94);
-    --modal-to: translate(-50%, 50%) scale(1);
-  }
-}
 
 @keyframes modal-overlay-in {
   from {
@@ -1182,13 +1158,6 @@ body {
 
 .animate-modal-overlay {
   animation: modal-overlay-in 0.25s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-modal-in,
-  .animate-modal-overlay {
-    animation: none;
-  }
 }
 
 .input-invalid {
@@ -1257,7 +1226,6 @@ body {
   padding: clamp(1.5rem, 5vw, 4rem);
   background: var(--home-dark);
   opacity: 0;
-  transform: scale(1.025);
   transition: opacity 650ms ease, transform 5s ease;
   pointer-events: none;
 }
@@ -1411,6 +1379,12 @@ body {
   padding-bottom: 0.25rem;
   color: #8e8e8e;
   font-size: 0.78rem;
+}
+
+.home-section-jeux {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 24px;
 }
 
 .home-games-more-wrap {
@@ -1587,12 +1561,12 @@ body {
   color: var(--color-text-secondary);
   font-size: 0.75rem;
   text-align: center;
-  border-top: 1px solid #f1f1f12f;
-  margin: 0 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  margin: 22px;
   padding-top: 24px;
 }
 
-/* ─── SKELETON LOADER (style Facebook Lite) ─── */
+/* SKELETON LOADER */
 #home-skeleton {
   display: none;
 }
@@ -1666,10 +1640,6 @@ body {
   gap: 12px;
 }
 
-@media (min-width: 640px) {
-  .skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 .skeleton-card {
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -1704,56 +1674,5 @@ body {
   to { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton::after { animation: none; }
-  .app-booting #home-skeleton { animation: none; }
-}
 
-@media (max-width: 700px) {
-  .home-benefits-grid { grid-template-columns: 1fr; }
-  .home-benefit {
-    display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
-    column-gap: 0.85rem;
-  }
-  /* .home-benefit-icon { grid-row: span 2; } */
-  .home-benefit h3 { align-self: start; }
-  .home-benefit p { text-align: start; }
 
-  .home-benefit-icon {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    margin-bottom: 1rem;
-  }
-
-  .home-benefit-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-
-@media (max-width: 520px) {
-  .home-carousel { min-height: 340px; border-radius: 18px; }
-  .home-slide { align-items: end; padding: 1.35rem 1.2rem 3.2rem; }
-  .home-slide-bg { object-position: 58% center; }
-  .home-slide-content h1,
-  .home-slide-content h2 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
-  .home-carousel-control { top: 1.15rem; width: 36px; height: 36px; transform: none; }
-  .home-carousel-prev { right: 3.75rem; left: auto; }
-  .home-carousel-next { right: 1rem; }
-  .home-section-caption { display: none; }
-  .home-download { align-items: flex-start; gap: 1.25rem; }
-  .home-download-qr { width: 88px; height: 88px; }
-  .home-download-qr-wrap { max-width: 90px; }
-  .home-store-badge { min-width: 145px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-slide,
-  .home-carousel-control,
-  .home-carousel-dots button,
-  .home-slide-cta,
-  .home-games-more,
-  .home-store-badge { transition: none; }
-}

@@ -303,9 +303,11 @@ class HistoriqueView {
         kind: "order",
         data: order,
         status: order.status,
-        created: order.id?.includes("-")
-          ? parseInt(order.id.split("-")[1]) || 0
-          : 0,
+        created: order.created_at
+          ? Date.parse(order.created_at) || 0
+          : order.id?.includes("-")
+            ? parseInt(order.id.split("-")[1]) || 0
+            : 0,
       })),
       ...transactions.map((tx) => ({
         kind: "tx",
@@ -343,8 +345,9 @@ class HistoriqueView {
             : order.status === "cancelled"
               ? "Annulé"
               : "En attente";
-        const dateStr =
-          order.id && order.id.includes("-")
+        const dateStr = order.created_at
+          ? new Date(order.created_at).toLocaleString("fr-FR")
+          : order.id && order.id.includes("-")
             ? new Date(parseInt(order.id.split("-")[1])).toLocaleString("fr-FR")
             : "";
         return `

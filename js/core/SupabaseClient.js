@@ -199,6 +199,26 @@ const MickaBackend = {
     return data;
   },
 
+  async uploadFile(bucket, path, file, options = {}) {
+    const client = await this.init();
+    if (!client) throw new Error("Backend Supabase non configuré");
+    const { error } = await client.storage
+      .from(bucket)
+      .upload(path, file, { upsert: false, ...options });
+    if (error) throw error;
+    return path;
+  },
+
+  async createSignedUrl(bucket, path, expiresIn = 600) {
+    const client = await this.init();
+    if (!client) throw new Error("Backend Supabase non configuré");
+    const { data, error } = await client.storage
+      .from(bucket)
+      .createSignedUrl(path, expiresIn);
+    if (error) throw error;
+    return data?.signedUrl || "";
+  },
+
   async onAuthStateChange(callback) {
     const client = await this.init();
     if (!client) return { unsubscribe: () => {} };

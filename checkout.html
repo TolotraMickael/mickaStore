@@ -7,25 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        instagram: {
-                            bg: '#FFFFFF', bgSecondary: '#F7F7F7', text: '#262626', textSecondary: '#8E8E8E',
-                            border: '#DFDFDF', blue: '#0095F6', rose: '#E1306C', purple: '#833AB4',
-                            orange: '#F77737', green: '#34C759', yellow: '#FF9500', red: '#FF3B30'
-                        }
-                    }
-                }
-            }
-        };
-    </script>
     <script>
         (function () {
             try {
@@ -35,7 +17,9 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="./Css/Styles.css">
+    <link rel="stylesheet" href="./Css/tailwind.generated.css" />
+    <link rel="stylesheet" href="./Css/Styles.css" />
+    <link rel="stylesheet" href="./Css/Responsives.css" />
 </head>
 <body class="font-inter bg-instagram-bgSecondary dark:bg-neutral-900 text-instagram-text dark:text-neutral-100 min-h-screen pb-28">
 

@@ -49,6 +49,56 @@ const AdminBackend = {
     }));
   },
 
+  async accountCounts() {
+    if (!this.enabled()) return null;
+    const rows = await MickaBackend.query("game_accounts", (query) =>
+      query.select("status"),
+    );
+    return (rows || []).reduce((counts, row) => {
+      counts[row.status] = (counts[row.status] || 0) + 1;
+      return counts;
+    }, {});
+  },
+
+  async auditLog() {
+    if (!this.enabled()) return [];
+    const rows = await MickaBackend.query("audit_log", (query) =>
+      query.select("*").order("created_at", { ascending: false }).limit(100),
+    );
+    return (rows || [])
+      .map((row) => ({
+        _backend: true,
+        id: row.id,
+        action: row.action,
+        email: row.actor_email || "",
+        details: row.details || {},
+        created_at: row.created_at ? Date.parse(row.created_at) : Date.now(),
+      }));
+  },
+
+  async smsLog() {
+    if (!this.enabled()) return [];
+    const rows = await MickaBackend.query("sms_log", (query) =>
+      query.select("*").order("created_at", { ascending: false }).limit(100),
+    );
+    return (rows || [])
+      .map((row) => ({
+        _backend: true,
+        id: row.id,
+        to: row.to_phone || "",
+        message: row.message || "",
+        kind: row.kind || "info",
+        related_id: row.related_id || "",
+        created_at: row.created_at ? Date.parse(row.created_at) : Date.now(),
+      }));
+  },
+
+  async logSecretReveal(accountId) {
+    return MickaBackend.rpc("admin_log_secret_reveal", {
+      p_account_id: accountId,
+    });
+  },
+
   async getCredentials(accountId) {
     return MickaBackend.rpc("get_account_credentials", {
       p_account_id: accountId,
@@ -79,5 +129,20 @@ const AdminBackend = {
       p_transaction_id: transactionId,
       p_reason: reason || "",
     });
+  },
+
+  async proofUrl(path) {
+    const value = String(path || "").trim();
+    if (!value) return "";
+    if (
+      /^https?:\/\//i.test(value) ||
+      value.startsWith("data:image/") ||
+      value.startsWith("./") ||
+      value.startsWith("../") ||
+      value.startsWith("/")
+    ) {
+      return value;
+    }
+    return MickaBackend.createSignedUrl("account-proofs", value, 600);
   },
 };

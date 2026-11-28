@@ -285,21 +285,31 @@ function resetSubmitButton() {
   } catch (e) {}
 }
 
-async function submitBackendPayments(payment) {
+async function submitBackendPayments(payment, groupId, user) {
   const submitted = [];
   let error = null;
   for (const account of CheckoutState.accounts) {
     try {
+      const proofPath = `${user.id}/${groupId}/${account.id}.jpg`;
+      await MickaBackend.uploadFile(
+        "account-proofs",
+        proofPath,
+        ImageUtil.dataUrlToBlob(payment.screenshot),
+        { contentType: "image/jpeg" },
+      );
       const tx = await TransactionStoreModel.submitBackend({
         account_id: account.id,
         payment_operator: payment.operator,
         buyer_phone: payment.phone,
         sms_reference: payment.reference,
-        screenshot_url: payment.screenshot,
+        screenshot_url: proofPath,
       });
       submitted.push({ tx, account });
     } catch (err) {
-      error = err;
+      console.warn("Preuve ou paiement Supabase impossible", err);
+      error = new Error(
+        "Envoi de la preuve ou enregistrement du paiement impossible.",
+      );
       break;
     }
   }
@@ -354,7 +364,7 @@ async function submitPayment() {
   let submitError = null;
 
   if (TransactionStoreModel.backendEnabled()) {
-    const result = await submitBackendPayments(payment);
+    const result = await submitBackendPayments(payment, groupId, user);
     submitted = result.submitted;
     submitError = result.error;
   } else {
@@ -392,12 +402,26 @@ async function submitPayment() {
     return;
   }
 
+  const backendMode = TransactionStoreModel.backendEnabled();
   submitted.forEach(({ tx, account }) => {
-    AccountStoreModel.markAwaitingValidation(account.id, user.id);
-    MarketNotifications.paymentSubmitted(tx, account);
     CartModel.removeAccountSilently(account.id);
+    if (!backendMode) {
+      AccountStoreModel.markAwaitingValidation(account.id, user.id);
+      MarketNotifications.paymentSubmitted(tx, account);
+    }
   });
   Storage.save();
+
+  if (backendMode) {
+    try {
+      await Promise.all([
+        AccountStoreModel.hydrateBackendAccounts(),
+        TransactionStoreModel.hydrateBackendTransactions(),
+      ]);
+    } catch (error) {
+      console.warn("Actualisation Supabase indisponible", error);
+    }
+  }
 
   if (submitError) {
     const done = new Set(submitted.map((entry) => entry.account.id));
