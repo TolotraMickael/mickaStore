@@ -1585,6 +1585,12 @@ body {
   margin-bottom: 10px;
 }
 
+.proof-blur {
+  filter: blur(3px);
+  user-select: none;
+  pointer-events: none;
+}
+
 @keyframes skeleton-shimmer {
   100% { transform: translateX(100%); }
 }

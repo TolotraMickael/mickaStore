@@ -29,6 +29,19 @@ export const PAYMENT_OPERATORS = {
   },
 };
 
+export function whatsappLink(message) {
+  const config =
+    typeof window !== "undefined" && window.MICKASTORE_CONFIG
+      ? window.MICKASTORE_CONFIG
+      : {};
+  const digits = String(config.whatsappPhone || "").replace(/\D/g, "");
+  if (!digits) return "";
+  const phone = digits.startsWith("261")
+    ? digits
+    : `261${digits.replace(/^0/, "")}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
 export function storeRead(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -1278,6 +1291,7 @@ globalThis.RESERVATION_MINUTES = RESERVATION_MINUTES;
 globalThis.ADMIN_SMS_PHONE = ADMIN_SMS_PHONE;
 globalThis.ADMIN_USER_ID = ADMIN_USER_ID;
 globalThis.PAYMENT_OPERATORS = PAYMENT_OPERATORS;
+globalThis.whatsappLink = whatsappLink;
 globalThis.storeRead = storeRead;
 globalThis.storeWrite = storeWrite;
 globalThis.gameCoverFor = gameCoverFor;

@@ -9,4 +9,5 @@ window.MICKASTORE_CONFIG = {
   paymentProvider: "manual",
   paymentSandbox: false,
   requireBackend: false,
+  whatsappPhone: "",
 };

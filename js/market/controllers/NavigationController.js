@@ -2,6 +2,17 @@
 
 export class NavigationController {
   static navigate(pageId) {
+    if (pageId === "home" || pageId === "comptes" || pageId === "boutique") {
+      const tab =
+        pageId === "comptes"
+          ? "comptes"
+          : pageId === "home"
+            ? "recharges"
+            : ShopTabsController.current;
+      ShopTabsController.show(tab);
+      return;
+    }
+    ShopTabsController.hide();
     if (pageId === "profil" && !AuthModel.currentUser) {
       ModalAnimation.open(document.getElementById("auth-gate"));
       document.body.style.overflow = "hidden";
@@ -46,6 +57,7 @@ export class NavigationController {
   }
 
   static showDetail(gameId) {
+    ShopTabsController.hide();
     GameModel.setGame(gameId);
     document
       .querySelectorAll(".page")
@@ -66,7 +78,7 @@ export class NavigationController {
   }
 
   static goBack() {
-    NavigationController.navigate("home");
+    NavigationController.navigate("boutique");
   }
 }
 

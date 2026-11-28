@@ -70,8 +70,11 @@ export class HomeView {
       ? games
       : games.slice(0, this.visibleGamesLimit);
     grid.innerHTML = visibleGames
-      .map(
-        (game) => `
+      .map((game) => {
+        const wa = whatsappLink(
+          `Bonjour MickaStore, je veux recharger ${game.name} pour l'ID [UID] via MVola/Orange Money/Airtel Money.`,
+        );
+        return `
             <div class="game-card group relative bg-white dark:bg-neutral-800 rounded-2xl overflow-hidden border border-instagram-border dark:border-neutral-800 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-white/5 hover:border-instagram-blue dark:hover:border-instagram-blue animate-scale-in" data-game-id="${game.id}">
                 <div class="relative aspect-square bg-gradient-to-br from-instagram-bgSecondary to-white dark:from-neutral-900 dark:to-neutral-950 flex items-center justify-center overflow-hidden">
                     <img src="${game.image}" alt="${game.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(game.name)}&background=0095F6&color=fff&size=200'"/>
@@ -85,10 +88,11 @@ export class HomeView {
                         <span class="w-1.5 h-1.5 rounded-full bg-instagram-green"></span>
                         <span>Recharge ${game.currency}</span>
                     </div>
+                    ${wa ? `<a href="${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer" data-whatsapp-game="${escapeHtml(game.id)}" class="mt-2 inline-flex items-center gap-1 rounded-lg bg-green-50 dark:bg-green-950/30 px-2 py-1 text-[10px] font-bold text-green-700 dark:text-green-400"><i data-lucide="message-circle" class="w-3 h-3"></i> Commander</a>` : ""}
                 </div>
             </div>
-        `,
-      )
+        `;
+      })
       .join("");
     if (showMore) {
       const hasMore = games.length > visibleGames.length;

@@ -14,8 +14,11 @@ test("la boutique affiche les composants après l'initialisation", async ({
 
   await expect(page.locator("body")).not.toHaveClass(/app-booting/);
   await expect(page.locator("header.header-nav")).toBeVisible();
+  await expect(page.locator("#shop-tabs")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Recharges par ID" })).toHaveClass(/active/);
   await expect(page.locator("#page-home")).toBeVisible();
-  await expect(page.locator("#bottom-nav").last()).toBeVisible();
+  await expect(page.locator("#shop-proofs")).toBeVisible();
+  await expect(page.locator("header.header-nav #bottom-nav")).toBeVisible();
   await expect(page.locator("#toast")).toBeAttached();
 });
 
@@ -26,6 +29,19 @@ test("le lien profond #comptes affiche la page des comptes", async ({
 
   await expect(page.locator("body")).not.toHaveClass(/app-booting/);
   await expect(page.locator("#page-comptes")).toBeVisible();
+});
+
+test("les onglets de la boutique basculent entre recharges et comptes", async ({
+  page,
+}) => {
+  await page.goto("/index.html");
+  await page.locator("#btn-close-auth").click();
+
+  await expect(page.locator("#page-home")).toBeVisible();
+  await page.getByRole("button", { name: "Comptes prêts" }).click();
+  await expect(page.locator("#page-comptes")).toBeVisible();
+  await page.getByRole("button", { name: "Recharges par ID" }).click();
+  await expect(page.locator("#page-home")).toBeVisible();
 });
 
 test("le checkout exige une connexion", async ({ page }) => {

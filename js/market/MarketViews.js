@@ -42,6 +42,9 @@ export class AccountsView {
       .map((account) => {
         const cover = account.images_proof?.[0] || gameCoverFor(account.game_type);
         const isPubg = account.game_type.toLowerCase().includes("pubg");
+        const wa = whatsappLink(
+          `Bonjour MickaStore, je veux commander ${account.title} (${formatAr(account.price_ar)}) via MVola/Orange Money/Airtel Money.`,
+        );
         return `
           <div class="account-card group bg-white dark:bg-neutral-950 rounded-2xl border border-instagram-border dark:border-neutral-800 overflow-hidden hover:border-instagram-blue hover:shadow-lg transition-all cursor-pointer animate-scale-in" data-account-id="${escapeHtml(account.id)}">
             <div class="relative aspect-[4/3] bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-neutral-900 dark:to-neutral-950 overflow-hidden">
@@ -54,7 +57,8 @@ export class AccountsView {
               <div class="flex items-end justify-between gap-2">
                 <div>
                   <p class="text-lg font-black text-instagram-blue leading-none">${formatAr(account.price_ar)}</p>
-                  <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 mt-1">Vendeur : ${escapeHtml(account.seller_name || "MickaStore")}</p>
+                   <p class="text-[10px] text-instagram-textSecondary dark:text-neutral-400 mt-1">Vendeur : ${escapeHtml(account.seller_name || "MickaStore")}</p>
+                   ${wa ? `<a href="${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer" data-whatsapp-account="${escapeHtml(account.id)}" class="mt-1 inline-flex items-center gap-1 rounded-lg bg-green-50 dark:bg-green-950/30 px-2 py-1 text-[10px] font-bold text-green-700 dark:text-green-400"><i data-lucide="message-circle" class="w-3 h-3"></i> Commander</a>` : ""}
                 </div>
                 <span class="w-8 h-8 rounded-full bg-instagram-blue/10 text-instagram-blue flex items-center justify-center group-hover:bg-instagram-blue group-hover:text-white transition-colors">
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>

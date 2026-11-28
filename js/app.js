@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   AccountsView.renderNotifications();
   AccountsView.updateNotificationBadge();
 
+  ShopTabsController.init();
   HomeController.init();
   DetailController.init();
   CartController.init();
@@ -52,8 +53,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   HeaderView.render();
 
   const initialPage = window.location.hash.replace(/^#/, "");
-  if (["home", "historique", "profil", "comptes"].includes(initialPage)) {
+  if (
+    ["home", "boutique", "comptes", "historique", "profil"].includes(
+      initialPage,
+    )
+  ) {
     NavigationController.navigate(initialPage);
+  } else {
+    ShopTabsController.show("recharges");
   }
 
   document.getElementById("bottom-nav")?.addEventListener("click", (e) => {

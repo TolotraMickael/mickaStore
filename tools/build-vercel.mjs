@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+const whatsappPhone = process.env.WHATSAPP_PHONE || "";
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error(
@@ -28,6 +29,7 @@ window.MICKASTORE_CONFIG = {
   paymentProvider: "manual",
   paymentSandbox: false,
   requireBackend: true,
+  whatsappPhone: ${JSON.stringify(whatsappPhone)},
 };
 `;
 

@@ -18,14 +18,11 @@ window.MickaComponents["header"] = `
                 </div>
                 <nav id="bottom-nav" class="header-menu">
                     <div class="ml-4 flex items-center gap-4 justify-around">
-                        <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2 active" data-page="home">
-                            Accueil
+                        <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2 active" data-page="boutique">
+                            Boutique
                         </button>
                         <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2" data-page="historique">
                             Historique
-                        </button>
-                        <button class="nav-item text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2" data-page="comptes">
-                            Boutique
                         </button>
                         <button id="nav-cart-btn" class="nav-item relative text-[10px] font-semibold flex flex-col items-center gap-1 px-3 py-2">
                             Panier

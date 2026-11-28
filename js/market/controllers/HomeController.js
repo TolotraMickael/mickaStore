@@ -6,6 +6,7 @@ export class HomeController {
     const grid = document.getElementById("games-grid");
     if (grid) {
       grid.addEventListener("click", (e) => {
+        if (e.target.closest("[data-whatsapp-game]")) return;
         const card = e.target.closest(".game-card");
         if (card) {
           NavigationController.showDetail(card.dataset.gameId);

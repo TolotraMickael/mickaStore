@@ -10,6 +10,7 @@ export class AccountsController {
 
     const grid = document.getElementById("accounts-grid");
     grid?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-whatsapp-account]")) return;
       const card = e.target.closest(".account-card");
       if (card) AccountsView.openDetail(card.dataset.accountId);
     });
