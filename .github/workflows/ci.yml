@@ -28,7 +28,7 @@ jobs:
       - run: deno check supabase/functions/payment-create/index.ts supabase/functions/payment-simulate/index.ts supabase/functions/payment-webhook/index.ts supabase/functions/_shared/payment_test.ts
       - run: deno test --allow-env supabase/functions/_shared/payment_test.ts
 
-      - run: cp js/core/config.example.js js/core/config.js
+      - run: printf 'window.MICKASTORE_CONFIG = {};\n' > js/core/config.js
       - run: npm run build
 
       - run: npx playwright install --with-deps chrome
