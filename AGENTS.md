@@ -23,14 +23,13 @@ MickaStore is a **static multi-page app** built with Vite from HTML + ESM JavaSc
 - `index.html` - main SPA; `[data-component]` placeholders are filled by templates in `js/**/*.js` (global, modals, market, checkout, admin).
 - `checkout.html` - account-purchase checkout (account cart items only).
 - `admin.html` - moderation, payment validation, audit, simulated SMS.
-- `Pages/Historique.html`, `Pages/Profil.html` - legacy standalone pages, not linked from the SPA. They now redirect to `../index.html#historique` / `../index.html#profil`; work in the SPA instead of extending them.
-- `Backup/Acode_backup_*.backup` - Acode editor settings JSON, not source. Ignore it.
+- `vercel.json` redirects legacy `/Pages/Historique*` and `/Pages/Profil*` URLs to `/#historique` and `/#profil`; work in the SPA instead of recreating those pages.
 
 ## Script wiring
 
 - ESM entry files are `js/entries/store.js`, `js/entries/checkout.js`, and `js/entries/admin.js`; each HTML page loads exactly one `<script type="module">`. Do not re-add `<script defer>` chains.
 - Modules export their declarations and also assign them to `globalThis` so legacy vanilla-JS globals keep working. `tests/helpers/model.js` strips `export` before loading sources into a Node `vm`.
-- JS is grouped by role: `js/core/` (models, Supabase client, dialog, payment scaffold), `js/components/` (global shell), `js/modals/`, `js/market/` (SPA storefront, including `js/market/controllers/` split controllers), `js/checkout/`, `js/admin/`. CSS stays in `Css/`, redirect pages in `Pages/`, HTML entrypoints at the repo root.
+- JS is grouped by role: `js/core/` (models, Supabase client, dialog, payment scaffold), `js/components/` (global shell), `js/modals/`, `js/market/` (SPA storefront, including `js/market/controllers/` split controllers), `js/checkout/`, `js/admin/`. CSS stays in `Css/`, HTML entrypoints at the repo root.
 - Import order in entry files preserves the old boot order. SPA: config -> SupabaseClient -> Model -> Views -> StoreModel -> MarketViews -> `controllers/*` -> MarketControllers -> component templates -> Dialog -> app. Admin: config -> SupabaseClient -> StoreModel -> Model -> admin templates -> Components -> Dialog -> Admin. Checkout: config -> SupabaseClient -> StoreModel -> Model -> checkout templates -> Toast -> Components -> Checkout (no dialog).
 - Component files register `window.MickaComponents[name]`; `Components.mount()` runs at boot and replaces matching `[data-component]` placeholders. `Components.js` only needs to load before the page's boot script, so template order is flexible.
 - Use `MickaDialog.confirm(options)` / `MickaDialog.prompt(options)` from `js/core/Dialog.js` instead of native `confirm()`/`prompt()`. Both return Promises; prompt returns `null` on cancel. Include `data-component="dialog-modal"` and `js/modals/DialogModal.js` on any page that uses them. `checkout.html` intentionally has no dialog and uses its own `checkoutToast`/inline error UI. `js/app.js` supports `#boutique`, `#historique` and `#profil`; `#home` and `#comptes` are legacy aliases that select the matching boutique tab.
@@ -38,7 +37,7 @@ MickaStore is a **static multi-page app** built with Vite from HTML + ESM JavaSc
 - Header nav is `#desktop-nav`; mobile bottom nav is `#bottom-nav`. Both share the `.nav-cart-btn` class and are wired to the same click handler in `js/app.js`; do not reuse a single DOM id for both.
 - `js/app.js` guards boot with `window.__mickaStoreBooted`; `js/admin/Admin.js` uses `window.__mickaAdminBooted`. Keep these guards.
 - When Supabase is configured, await `AuthModel.hydrateBackendSession()` before auth-dependent rendering (`js/app.js`, `js/checkout/Checkout.js`). Admin auth is **Supabase-only**: `AdminAuthModel.login()` fails without a backend and requires `profiles.role === "admin"`.
-- Many modules still start with `// @ts-nocheck`; `tsconfig.json` has `checkJs: false`. `js/market/Controllers.js` is now a legacy stub: the real classes live in `js/market/controllers/*.js`.
+- Many modules still start with `// @ts-nocheck`; `tsconfig.json` has `checkJs: false`. The market controllers live in `js/market/controllers/*.js`.
 
 ## Optional Supabase / payment scaffold
 
