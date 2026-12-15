@@ -1,0 +1,3 @@
+# L'APK est généré localement (mobile/dist) et publié manuellement.
+# Garder latest.json versionné, ne pas committer les binaires.
+*.apk

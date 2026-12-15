@@ -1,0 +1,131 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme, useThemeStore } from "@/lib/theme";
+import { useAuthStore } from "@/store/auth";
+import { useCartStore } from "@/store/cart";
+
+/** Logo + nom, identiques à l'en-tête du site web. */
+export function BrandTitle() {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.brand}>
+      <LinearGradient
+        colors={["#833AB4", "#E1306C", "#F77737"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.brandMark}
+      >
+        <Ionicons name="flash" size={18} color="#FFFFFF" />
+      </LinearGradient>
+      <Text style={[styles.brandText, { color: colors.text }]}>
+        Micka<Text style={{ color: colors.rose }}>Store</Text>
+      </Text>
+    </View>
+  );
+}
+
+/** Panier + thème + compte, comme les actions de l'en-tête web. */
+export function HeaderActions() {
+  const { colors, dark } = useTheme();
+  const setMode = useThemeStore((state) => state.setMode);
+  const count = useCartStore((state) => state.count());
+  const profile = useAuthStore((state) => state.profile);
+
+  return (
+    <View style={styles.actions}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Panier"
+        onPress={() => router.push("/cart")}
+        hitSlop={6}
+        style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Ionicons name="bag-outline" size={22} color={colors.text} />
+        {count > 0 ? (
+          <View style={[styles.badge, { backgroundColor: colors.rose }]}>
+            <Text style={styles.badgeText}>{count > 9 ? "9+" : count}</Text>
+          </View>
+        ) : null}
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={dark ? "Passer en mode clair" : "Passer en mode sombre"}
+        onPress={() => setMode(dark ? "light" : "dark")}
+        hitSlop={6}
+        style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Ionicons
+          name={dark ? "sunny-outline" : "moon-outline"}
+          size={21}
+          color={colors.text}
+        />
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={profile ? "Mon compte" : "Se connecter"}
+        onPress={() => router.push(profile ? "/account" : "/auth")}
+        hitSlop={6}
+        style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Ionicons
+          name={profile ? "person-circle" : "person-circle-outline"}
+          size={23}
+          color={profile ? colors.rose : colors.text}
+        />
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  brandMark: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandText: {
+    fontSize: 17,
+    fontWeight: "900",
+    letterSpacing: -0.4,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginRight: 8,
+
+  },
+  action: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badge: {
+    position: "absolute",
+    right: 1,
+    top: 1,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 3,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: {
+    color: "#FFFFFF",
+    fontSize: 9,
+    fontWeight: "800",
+  },
+});

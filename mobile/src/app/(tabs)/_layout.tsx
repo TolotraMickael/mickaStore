@@ -1,0 +1,83 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { BrandTitle, HeaderActions } from "@/components/header";
+import { useTheme } from "@/lib/theme";
+
+export default function TabLayout() {
+  const { colors } = useTheme();
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.rose,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: {
+          position: "absolute",
+          left: 8,
+          right: 8,
+          bottom: 12,
+          height: 64,
+          borderRadius: 18,
+          borderTopWidth: 0,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.surface,
+          paddingTop: 6,
+          paddingBottom: 6,
+          elevation: 10,
+          shadowColor: "#000000",
+          shadowOpacity: 0.12,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarItemStyle: { borderRadius: 14 },
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.text,
+        headerTitleAlign: "left",
+        headerTitle: () => <BrandTitle />,
+        headerRight: () => <HeaderActions />,
+        headerShadowVisible: false,
+        sceneStyle: { backgroundColor: colors.bg },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Accueil",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" color={String(color)} size={size - 2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="orders"
+        options={{
+          title: "Commandes",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="receipt" color={String(color)} size={size - 2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="wallet"
+        options={{
+          title: "Portefeuille",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="wallet" color={String(color)} size={size - 2} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: "Compte",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" color={String(color)} size={size - 2} />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.tsbuildinfo
+dev-dist
+
+# Clés de compte de service (seed admin) — ne jamais committer
+.secrets/
+service-account*.json

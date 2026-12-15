@@ -1,0 +1,12 @@
+{
+  "name": "mickastore-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.mjs",
+    "start": "node server.mjs",
+    "probe:firebase": "node --env-file=../web/.env.local scripts/probe-firebase.mjs",
+    "seed:catalog": "tsx scripts/seed-catalog.ts",
+    "deploy:rules": "node scripts/deploy-rules.mjs"
+  }
+}

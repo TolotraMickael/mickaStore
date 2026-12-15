@@ -1,0 +1,8 @@
+{
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "apkUrl": "/app/mickastore.apk",
+  "notes": "Première version Android : boutique, commandes, portefeuille et suivi.",
+  "mandatory": false,
+  "publishedAt": "2026-12-12T00:00:00.000Z"
+}
