@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   thumbWrap: {
+    width: "100%",
     aspectRatio: 4 / 3,
     overflow: "hidden",
   },

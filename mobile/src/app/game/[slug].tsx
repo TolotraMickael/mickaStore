@@ -375,6 +375,7 @@ const styles = StyleSheet.create({
   heroBadgeImage: {
     width: "100%",
     height: "100%",
+    objectFit: "cover",
   },
   heroBadgeText: {
     color: "#FFFFFF",
@@ -480,7 +481,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 16,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 14,
+    paddingBottom: 24,
     borderTopWidth: 1,
   },
   footerLabel: {

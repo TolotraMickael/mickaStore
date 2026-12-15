@@ -80,9 +80,10 @@ export async function fetchGames(): Promise<Game[]> {
       getDocs(query(collection(firebaseDb, "games"), orderBy("order", "asc"))),
     );
     if (snapshot.empty) return GAMES;
-    return snapshot.docs
-      .map((item) => toGame(item.id, item.data()))
-      .filter((game) => game.category === "topup");
+    const mapped = snapshot.docs
+      .map((item) => mergeLocalGame(toGame(item.id, item.data())));
+    const topups = mapped.filter((game) => !game.category || game.category === "topup");
+    return topups.length ? topups : GAMES;
   } catch (error) {
     markDown();
     console.warn("[catalog] Firestore indisponible, catalogue local", error);
@@ -102,8 +103,17 @@ export async function fetchGiftCards(): Promise<Game[]> {
         ),
       ),
     );
-    if (snapshot.empty) return GIFTCARDS;
-    return snapshot.docs.map((item) => toGame(item.id, item.data()));
+    if (!snapshot.empty) {
+      return snapshot.docs.map((item) => mergeLocalGame(toGame(item.id, item.data())));
+    }
+    // Fallback si aucun doc giftcard taggé (ou index/format différent)
+    const all = await withTimeout(
+      getDocs(query(collection(firebaseDb, "games"), orderBy("order", "asc"))),
+    );
+    const cards = all.docs
+      .map((item) => mergeLocalGame(toGame(item.id, item.data())))
+      .filter((game) => game.category === "giftcard");
+    return cards.length ? cards : GIFTCARDS;
   } catch (error) {
     markDown();
     console.warn("[catalog] Firestore indisponible, cartes locales", error);

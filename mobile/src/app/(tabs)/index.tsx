@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Dimensions,
   Image,
   Pressable,
   RefreshControl,
@@ -12,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { GameCard } from "@/components/catalog";
 import { SiteFooter } from "@/components/footer";
@@ -24,6 +26,55 @@ import { useTheme } from "@/lib/theme";
 import type { Game, Product } from "@/types/catalog";
 
 type Tab = "topup" | "giftcards";
+
+const HERO_ROTATION_MS = 6000;
+
+const HERO_OFFERS = [
+  {
+    id: "freefire",
+    slug: "free-fire",
+    title: "Vos diamants Free Fire, livrés en quelques minutes.",
+    subtitle: "Recharge rapide et sécurisée pour Free Fire. Paiement Mvola, Airtel Money ou Orange Money.",
+    productName: "110 diamants",
+    productBadge: "-12%",
+    playerLabel: "ID joueur",
+    playerValue: "284 917 553",
+    priceAr: 11000,
+  },
+  {
+    id: "mlbb",
+    slug: "mobile-legends",
+    title: "Vos diamants Mobile Legends, livrés en quelques minutes.",
+    subtitle: "Rechargez vos diamants Mobile Legends en toute simplicité, avec paiement mobile money.",
+    productName: "86 diamants",
+    productBadge: "-10%",
+    playerLabel: "User ID (Zone)",
+    playerValue: "49102841 (2015)",
+    priceAr: 8500,
+  },
+  {
+    id: "pubg",
+    slug: "pubg-mobile",
+    title: "Vos UC PUBG Mobile, livrés en quelques minutes.",
+    subtitle: "Préparez votre prochaine partie avec une recharge PUBG Mobile rapide et sécurisée.",
+    productName: "60 UC",
+    productBadge: "-8%",
+    playerLabel: "Player ID",
+    playerValue: "5192048371",
+    priceAr: 4900,
+  },
+  {
+    id: "bloodstrike",
+    slug: "blood-strike",
+    title: "Vos Golds Blood Strike, livrés en quelques minutes.",
+    subtitle: "Recharge Blood Strike rapide, avec paiement sécurisé et livraison en quelques minutes.",
+    productName: "100 Gold",
+    productBadge: undefined as string | undefined,
+    playerLabel: "ID joueur",
+    playerValue: "739104829",
+    priceAr: 5500,
+  },
+] as const;
 
 const STEPS = [
   {
@@ -83,6 +134,11 @@ export default function ShopScreen() {
   const [tab, setTab] = useState<Tab>(tabParam === "giftcards" ? "giftcards" : "topup");
   const [refreshing, setRefreshing] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const heroTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const heroScrollRef = useRef<ScrollViewInstance>(null);
+  const { width: screenWidth } = useWindowDimensions();
+  const heroCardWidth = Math.min(screenWidth - 32, 420);
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const catalogueY = useRef(0);
@@ -98,6 +154,19 @@ export default function ShopScreen() {
       });
     }
   }, [tabParam]);
+
+  useEffect(() => {
+    heroTimer.current = setInterval(() => {
+      setHeroIndex((i) => {
+        const next = (i + 1) % HERO_OFFERS.length;
+        heroScrollRef.current?.scrollTo({ x: next * (heroCardWidth + 12), animated: true });
+        return next;
+      });
+    }, HERO_ROTATION_MS);
+    return () => {
+      if (heroTimer.current) clearInterval(heroTimer.current);
+    };
+  }, [heroCardWidth]);
 
   const load = useCallback(async () => {
     const [nextGames, nextGiftCards, nextProducts] = await Promise.all([
@@ -161,7 +230,7 @@ export default function ShopScreen() {
         />
       }
     >
-      {/* --- Hero marketing, comme la page d'accueil web --- */}
+      {/* --- Hero marketing --- */}
       <LinearGradient
         colors={[`${colors.rose}14`, `${colors.purple}12`, `${colors.orange}0D`]}
         start={{ x: 0, y: 0 }}
@@ -175,12 +244,11 @@ export default function ShopScreen() {
           </Text>
         </View>
 
-        <Text style={[styles.heroTitle, { color: colors.text }]}>
-          Vos diamants, livrés en quelques minutes.
+        <Text style={[styles.heroTitle, { color: colors.text }]} numberOfLines={3}>
+          {HERO_OFFERS[heroIndex].title}
         </Text>
-        <Text style={[styles.heroSubtitle, { color: colors.muted }]}>
-          Recharges de jeux, UC et cartes cadeaux au meilleur prix. Paiement
-          Mvola, Airtel Money ou Orange Money.
+        <Text style={[styles.heroSubtitle, { color: colors.muted }]} numberOfLines={3}>
+          {HERO_OFFERS[heroIndex].subtitle}
         </Text>
 
         <View style={styles.ctaRow}>
@@ -211,8 +279,8 @@ export default function ShopScreen() {
         </View>
 
         <View style={styles.trustRow}>
-          <TrustItem icon="shield-checkmark" label="Paiement sécurisé" color={colors.green} />
-          <TrustItem icon="time" label="Livraison rapide" color={colors.blue} />
+          <TrustItem icon="shield-checkmark" label="Paiement sécurisé" color={colors.rose} />
+          <TrustItem icon="time" label="Livraison rapide" color={colors.muted} />
           <TrustItem icon="checkmark-circle" label="Support 7j/7" color={colors.rose} />
         </View>
 
@@ -222,78 +290,121 @@ export default function ShopScreen() {
           <Stat value="3" label="opérateurs mobile money" />
         </View>
 
-        {featured && featuredProduct ? (
-          <Pressable
-            onPress={() =>
-              router.push({
-                pathname: "/game/[slug]",
-                params: { slug: featured.slug },
-              })
+        <ScrollView
+          ref={heroScrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          decelerationRate="fast"
+          snapToInterval={heroCardWidth + 12}
+          snapToAlignment="start"
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 8, paddingRight: 4 }}
+          onMomentumScrollEnd={(e) => {
+            const idx = Math.round(e.nativeEvent.contentOffset.x / (heroCardWidth + 12));
+            setHeroIndex(Math.max(0, Math.min(idx, HERO_OFFERS.length - 1)));
+          }}
+          onTouchStart={() => {
+            if (heroTimer.current) {
+              clearInterval(heroTimer.current);
+              heroTimer.current = null;
             }
-            style={({ pressed }) => [
-              styles.preview,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                opacity: pressed ? 0.94 : 1,
-              },
-            ]}
-          >
-            <View style={styles.previewMedia}>
-              {featuredImage ? (
-                <Image source={featuredImage} style={styles.previewImage} resizeMode="cover" />
-              ) : (
-                <View style={{ flex: 1, backgroundColor: colors.purple }} />
-              )}
-              <LinearGradient
-                colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.7)"]}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.previewCaption}>
-                <View>
-                  <Text style={styles.previewGame}>{featured.name}</Text>
-                  <Text style={styles.previewProduct}>{featuredProduct.name}</Text>
-                </View>
-                {featuredProduct.badge ? (
-                  <View style={[styles.reduction, { backgroundColor: colors.green }]}>
-                    <Text style={styles.reductionText}>{featuredProduct.badge}</Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-            <View style={styles.previewBody}>
-              <View style={[styles.previewRow, { backgroundColor: colors.surfaceAlt }]}>
-                <Text style={[styles.previewRowLabel, { color: colors.muted }]}>
-                  ID joueur
-                </Text>
-                <Text style={[styles.previewRowValue, { color: colors.text }]}>
-                  284 917 553
-                </Text>
-              </View>
-              <View style={styles.previewTotalRow}>
-                <Text style={[styles.previewRowLabel, { color: colors.muted }]}>
-                  Total
-                </Text>
-                <Text style={[styles.previewTotal, { color: colors.rose }]}>
-                  {formatAr(featuredProduct.priceAr)}
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.previewSecure,
-                  { borderColor: `${colors.green}4D`, backgroundColor: `${colors.green}15` },
+          }}
+          onTouchEnd={() => {
+            if (!heroTimer.current) {
+              heroTimer.current = setInterval(() => {
+                setHeroIndex((i) => {
+                  const next = (i + 1) % HERO_OFFERS.length;
+                  heroScrollRef.current?.scrollTo({ x: next * (heroCardWidth + 12), animated: true });
+                  return next;
+                });
+              }, HERO_ROTATION_MS);
+            }
+          }}
+        >
+          {HERO_OFFERS.map((offer, idx) => {
+            const g = (games ?? []).find((x) => x.slug === offer.slug) ?? (games ?? []).find((x) => x.id === offer.id);
+            const bg = g ? gameBackground(g) ?? gameImage(g) : null;
+            return (
+              <Pressable
+                key={offer.id}
+                onPress={() => g && router.push({ pathname: "/game/[slug]", params: { slug: g.slug } })}
+                style={({ pressed }) => [
+                  styles.preview,
+                  {
+                    width: heroCardWidth,
+                    marginRight: idx < HERO_OFFERS.length - 1 ? 12 : 0,
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    opacity: pressed ? 0.94 : 1,
+                  },
                 ]}
               >
-                <Ionicons name="checkmark-circle" size={14} color={colors.green} />
-                <Text style={[styles.previewSecureText, { color: colors.green }]}>
-                  Paiement sécurisé
-                </Text>
-                <Ionicons name="arrow-forward" size={14} color={colors.green} />
-              </View>
-            </View>
-          </Pressable>
-        ) : null}
+                <View style={styles.previewMedia}>
+                  {bg ? (
+                    <Image source={bg} style={styles.previewImage} resizeMode="cover" />
+                  ) : (
+                    <View style={{ flex: 1, backgroundColor: colors.purple }} />
+                  )}
+                  <LinearGradient
+                    colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.7)"]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.previewCaption}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
+                      <Text style={styles.previewGame} numberOfLines={1}>{g?.name ?? offer.slug}</Text>
+                      <Text style={styles.previewProduct} numberOfLines={1}>{offer.productName}</Text>
+                    </View>
+                    {offer.productBadge ? (
+                      <View style={[styles.reduction, { backgroundColor: colors.rose }]}>
+                        <Text style={styles.reductionText}>{offer.productBadge}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+                <View style={styles.previewBody}>
+                  <View style={[styles.previewRow, { backgroundColor: colors.surfaceAlt }]}>
+                    <Text style={[styles.previewRowLabel, { color: colors.muted }]}>{offer.playerLabel}</Text>
+                    <Text style={[styles.previewRowValue, { color: colors.text }]}>{offer.playerValue}</Text>
+                  </View>
+                  <View style={styles.previewTotalRow}>
+                    <Text style={[styles.previewRowLabel, { color: colors.muted }]}>Total</Text>
+                    <Text style={[styles.previewTotal, { color: colors.rose }]}>{formatAr(offer.priceAr)}</Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.previewSecure,
+                      { borderColor: colors.border, backgroundColor: colors.surfaceAlt },
+                    ]}
+                  >
+                    <Ionicons name="checkmark-circle" size={14} color={colors.rose} />
+                    <Text style={[styles.previewSecureText, { color: colors.text }]}>
+                      Paiement sécurisé
+                    </Text>
+                    <Ionicons name="arrow-forward" size={14} color={colors.rose} />
+                  </View>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <View style={styles.heroDots}>
+          {HERO_OFFERS.map((o, i) => (
+            <Pressable
+              key={o.id}
+              onPress={() => {
+                setHeroIndex(i);
+                heroScrollRef.current?.scrollTo({ x: i * (heroCardWidth + 12), animated: true });
+              }}
+              style={[
+                styles.heroDot,
+                { backgroundColor: i === heroIndex ? colors.rose : colors.border },
+              ]}
+            />
+          ))}
+        </View>
       </LinearGradient>
+
 
       {/* --- Catalogue avec onglets --- */}
       <View
@@ -783,6 +894,18 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+  heroDots: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+  },
+  heroDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
   catalogue: {
     paddingHorizontal: 16,
     paddingTop: 24,
@@ -841,9 +964,9 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
+    gap: 12,
   },
   empty: {
     borderWidth: 1,

@@ -51,5 +51,5 @@ export function whatsappLink(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export const SUPPORT_EMAIL = "support@mickastore.mg";
-export const SITE_URL = "https://mickastore.mg";
+export const SUPPORT_EMAIL = "support@micka-store.vercel.app";
+export const SITE_URL = "https://micka-store.vercel.app";

@@ -6,7 +6,7 @@ import { Linking, Platform } from "react-native";
  * propose le téléchargement du nouvel APK signé avec la même clé.
  *
  * Le manifeste doit rester accessible sans authentification, par exemple
- * `https://mickastore.mg/app/latest.json`.
+ * `https://micka-store.vercel.app/app/latest.json`.
  */
 export interface UpdateManifest {
   versionName: string;
@@ -19,7 +19,7 @@ export interface UpdateManifest {
 
 const MANIFEST_URL =
   process.env.EXPO_PUBLIC_UPDATE_MANIFEST_URL ??
-  "https://mickastore.mg/app/latest.json";
+  "https://micka-store.vercel.app/app/latest.json";
 
 export const currentVersion = {
   name: Application.nativeApplicationVersion ?? "1.0.0",

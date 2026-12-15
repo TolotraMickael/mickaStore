@@ -7,7 +7,7 @@ import {
   type Persistence,
 } from "firebase/auth";
 import * as firebaseAuthModule from "firebase/auth";
-import { initializeFirestore, type Firestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 
 /**
  * Configuration Firebase de l'application mobile.
@@ -33,20 +33,32 @@ let db: Firestore | null = null;
 
 if (isFirebaseConfigured) {
   app = getApps().length ? getApp() : initializeApp(config);
-  // `firebase/auth` expose `getReactNativePersistence` uniquement via la
-  // condition "react-native" du package : les types web ne le déclarent pas.
   const withRnPersistence = firebaseAuthModule as unknown as {
     getReactNativePersistence?: (storage: unknown) => Persistence;
   };
   const rnPersistence = withRnPersistence.getReactNativePersistence;
-  auth = rnPersistence
-    ? initializeAuth(app, { persistence: rnPersistence(AsyncStorage) })
-    : getAuth(app);
-  // React Native + Firestore : le long polling évite les sockets bloqués par
-  // certains opérateurs malgaches.
-  db = initializeFirestore(app, {
-    experimentalForceLongPolling: true,
-  });
+  try {
+    auth = rnPersistence
+      ? initializeAuth(app, { persistence: rnPersistence(AsyncStorage) })
+      : getAuth(app);
+  } catch (e) {
+    if (String(e).includes("already-initialized")) {
+      auth = getAuth(app);
+    } else {
+      throw e;
+    }
+  }
+  try {
+    db = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+    });
+  } catch (e) {
+    if (String(e).includes("already")) {
+      db = getFirestore(app);
+    } else {
+      throw e;
+    }
+  }
 }
 
 export const firebaseApp = app;

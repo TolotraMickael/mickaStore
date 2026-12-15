@@ -6,6 +6,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Wallet,
 } from "lucide-react";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -20,6 +21,7 @@ interface UpdateManifest {
 
 const DEFAULT_APK_URL = "/app/mickastore.apk";
 const MANIFEST_URL = "/app/latest.json";
+const DOWNLOADED_CODE_KEY = "mickastore_apk_downloaded_version_code";
 
 const FEATURES = [
   {
@@ -53,8 +55,18 @@ export default function AppDownloadPage() {
   });
 
   const [manifest, setManifest] = useState<UpdateManifest | null>(null);
+  const [downloadedCode, setDownloadedCode] = useState<number | null>(null);
 
   useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DOWNLOADED_CODE_KEY);
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) setDownloadedCode(parsed);
+      }
+    } catch {
+      /* localStorage indisponible */
+    }
     let cancelled = false;
     void fetch(MANIFEST_URL, { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
@@ -68,9 +80,24 @@ export default function AppDownloadPage() {
   }, []);
 
   const apkUrl = manifest?.apkUrl || DEFAULT_APK_URL;
+  const manifestCode = manifest?.versionCode ?? 0;
+  const hasDownloadedBefore = downloadedCode != null && downloadedCode > 0;
+  const isUpdateAvailable =
+    hasDownloadedBefore && manifestCode > 0 && manifestCode > downloadedCode;
   const version = manifest?.versionName
     ? `Version ${manifest.versionName}`
     : "Dernière version";
+
+  const handleDownload = () => {
+    if (manifestCode > 0) {
+      try {
+        window.localStorage.setItem(DOWNLOADED_CODE_KEY, String(manifestCode));
+        setDownloadedCode(manifestCode);
+      } catch {
+        /* ignore */
+      }
+    }
+  };
 
   return (
     <div className="container-page max-w-4xl py-10">
@@ -88,17 +115,37 @@ export default function AppDownloadPage() {
             commandes, même en déplacement.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          {manifest && isUpdateAvailable ? (
+            <div className="mt-6 rounded-xl border border-instagram-rose/30 bg-instagram-rose/5 p-4">
+              <p className="flex items-start gap-2 text-sm font-semibold text-instagram-rose">
+                <Sparkles className="mt-0.5 size-4 shrink-0" />
+                Mise à jour disponible (build {manifestCode})
+                {downloadedCode ? ` — vous avez le build ${downloadedCode}` : ""}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Une nouvelle version est prête. Téléchargez l'APK ci‑dessous pour passer à la dernière version (vos données restent sur l’appareil).
+              </p>
+            </div>
+          ) : manifest && hasDownloadedBefore ? (
+            <div className="mt-6 rounded-xl border border-border bg-instagram-bgSecondary p-3 text-xs text-muted-foreground dark:bg-neutral-900">
+              Vous êtes sur la dernière version connue ({version}
+              {manifestCode ? ` · build ${manifestCode}` : ""}).
+            </div>
+          ) : null}
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <a
               href={apkUrl}
               download
+              onClick={handleDownload}
               className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
             >
-              <Download className="size-4" /> Télécharger l'APK
+              <Download className="size-4" />{" "}
+              {isUpdateAvailable ? "Installer la mise à jour" : "Télécharger l'APK"}
             </a>
             <span className="text-xs text-muted-foreground">
               {version}
-              {manifest?.versionCode ? ` · build ${manifest.versionCode}` : ""}
+              {manifestCode > 0 ? ` · build ${manifestCode}` : ""}
             </span>
           </div>
 

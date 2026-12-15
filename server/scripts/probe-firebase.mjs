@@ -29,7 +29,7 @@ try {
 }
 
 try {
-  await signInWithEmailAndPassword(auth, "probe-nonexistent@mickastore.mg", "invalid-probe");
+  await signInWithEmailAndPassword(auth, "probe-nonexistent@micka-store.vercel.app", "invalid-probe");
   report.auth = { ok: true, unexpected: "connexion réussie" };
 } catch (error) {
   report.auth = {

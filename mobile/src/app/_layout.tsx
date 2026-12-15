@@ -1,8 +1,8 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import { Stack } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -31,12 +31,23 @@ function navigationTheme(colors: Palette, dark: boolean) {
 export default function RootLayout() {
   const { colors, dark } = useTheme();
   const init = useAuthStore((state) => state.init);
+  const status = useAuthStore((state) => state.status);
+  const router = useRouter();
+  const segments = useSegments();
   const prompted = useRef(false);
 
   useEffect(() => {
     init();
     SplashScreen.hideAsync().catch(() => undefined);
   }, [init]);
+
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "anonymous") {
+      const inAuth = segments[0] === "auth";
+      if (!inAuth) router.replace("/auth");
+    }
+  }, [status, segments, router]);
 
   useEffect(() => {
     let cancelled = false;
