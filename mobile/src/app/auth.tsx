@@ -98,20 +98,13 @@ export default function AuthScreen() {
           </Text>
         </View>
 
-        <View style={styles.header}>
-          {mode !== "login" ? (
-            <Text style={[styles.title, { color: colors.text }]}>
-              {mode === "register" ? "Créer un compte" : "Mot de passe oublié"}
-            </Text>
-          ) : null}
-          <Text style={[styles.subtitle, { color: colors.muted }]}>
-            {mode === "reset"
-              ? "Nous vous enverrons un lien de réinitialisation."
-              : "Connectez-vous pour suivre vos commandes et recharger votre portefeuille."}
+        {mode !== "login" ? (
+          <Text style={[styles.title, { color: colors.text }]}>
+            {mode === "register" ? "Créer un compte" : "Mot de passe oublié"}
           </Text>
-        </View>
+        ) : null}
 
-        <Card style={{ gap: 14 }}>
+        <Card style={[styles.card, { gap: 22, }]}>
           {mode === "register" ? (
             <Field
               label="Nom complet"
@@ -167,28 +160,45 @@ export default function AuthScreen() {
           />
 
           <View style={styles.links}>
-            {mode !== "login" ? (
-              <Pressable onPress={() => setMode("login")}>
-                <Text style={[styles.link, { color: colors.rose }]}>J'ai déjà un compte</Text>
-              </Pressable>
-            ) : null}
-            {mode !== "register" ? (
-              <Pressable onPress={() => setMode("register")}>
-                <Text style={[styles.link, { color: colors.rose }]}>Créer un compte</Text>
-              </Pressable>
-            ) : null}
-            {mode !== "reset" ? (
-              <Pressable onPress={() => setMode("reset")}>
+            {mode !== "reset" && mode !== "register" ? (
+              <Pressable onPress={() => setMode("reset")} style={{width:"stretch", alignItems:"flex-end"}}>
                 <Text style={[styles.link, { color: colors.muted }]}>Mot de passe oublié ?</Text>
               </Pressable>
             ) : null}
+
+            {mode !== "reset" ? (
+              <Text style={{borderColor: colors.border, borderWidth: 1, position: "relative"}}>
+                <Text style={{width: "100%", display: "flex", justifyContent: "center", alignItems: "center"}}>
+                  <span style={{color: colors.muted, paddingRight: 8, paddingLeft: 8, position: "absolute", bottom: -6, backgroundColor: colors.bg}}>ou</span>
+                </Text>
+              </Text>
+            ) : null}
+
+            {mode !== "reset" ? (
+              <Pressable onPress={() => ("")} style={{width:"stretch", alignItems:"center", flexDirection: "row", justifyContent: "center", borderColor: colors.border, borderWidth: 1, padding: 12, borderRadius: 8, backgroundColor: colors.surfaceAlt}}>
+                <Text style={[{ color: colors.text, marginLeft: 4 }]}>Continuer avec Google</Text>
+              </Pressable>
+            ) : null}
+
+
+            {mode !== "login" ? (
+              <Text style={[styles.link, { color: colors.muted }]}>
+                Avez vous déjà un compte? 
+                <Pressable onPress={() => setMode("login")}>
+                  <Text style={[styles.link, { color: colors.rose, marginLeft: 4 }]}>Se connecter</Text>
+                </Pressable>
+              </Text>
+            ) : null}
+            {mode !== "register" && mode !== "reset" ? (
+              <Text style={[styles.link, { color: colors.muted }]}>
+                Pas encore de compte? 
+                <Pressable onPress={() => setMode("register")}>
+                  <Text style={[styles.link, { color: colors.rose, marginLeft: 4 }]}>Créer un compte</Text>
+                </Pressable>
+              </Text>
+            ) : null}
           </View>
         </Card>
-
-        <InfoBanner
-          tone="info"
-          text="La connexion Google sera disponible dans une prochaine mise à jour. Utilisez e-mail + mot de passe pour l'instant."
-        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -215,14 +225,22 @@ function translateAuthError(message: string): string {
 
 const styles = StyleSheet.create({
   container: {
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
     padding: 16,
-    paddingBottom: 32,
     gap: 18,
+    height: "100%", 
+  },
+  card: {
+    width: "stretch",
+    padding: 0, 
+    backgroundColor: "transparent",
+    borderWidth: 0
   },
   brandWrap: {
     alignItems: "center",
-    marginTop: 20,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   logo: {
     width: 42,
@@ -239,25 +257,19 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 13,
   },
-  header: {
-    gap: 4,
-  },
   title: {
     fontSize: 26,
     fontWeight: "900",
     letterSpacing: -0.4,
   },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 21,
-  },
   links: {
-    flexDirection: "row",
+    flexDirection: "column",
     flexWrap: "wrap",
-    gap: 12,
+    gap: 18,
   },
   link: {
-    fontSize: 13,
+    textAlign: "center",
+    fontSize: 11,
     fontWeight: "700",
   },
 });
