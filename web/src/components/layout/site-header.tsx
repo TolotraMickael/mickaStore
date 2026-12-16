@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LogOut, ShoppingBag, User, Wallet, Zap } from "lucide-react";
+import { ShoppingBag, User, Wallet, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { formatAr } from "@/lib/format";
@@ -17,16 +15,15 @@ const NAV_ITEMS = [
   { to: "/cartes-cadeaux", labelKey: "nav.giftCards" },
   { to: "/portefeuille", labelKey: "nav.wallet" },
   { to: "/commandes", labelKey: "nav.orders" },
+  { to: "/profile", labelKey: "nav.profile" },
 ] as const;
 
 export function SiteHeader() {
   const { t } = useTranslation();
   const profile = useAuthStore((state) => state.profile);
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const cartCount = useCartStore((state) => state.count());
   const openAuth = useUiStore((state) => state.openAuth);
-  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const displayName = profile?.displayName || user?.displayName || "";
   const initials =
@@ -74,7 +71,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           {profile ? (
             <Link
-              to="/portefeuille"
+              to="/profile"
               className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold shadow-sm transition-colors hover:border-instagram-rose/40 sm:flex"
             >
               <Wallet className="size-4 text-instagram-rose" />
@@ -101,21 +98,12 @@ export function SiteHeader() {
           {user ? (
             <div className="flex items-center gap-1">
               <Link
-                to="/portefeuille"
+                to="/profile"
                 className="grid size-9 place-items-center rounded-full bg-brand-gradient text-xs font-bold text-white"
                 title={displayName || t("nav.account")}
               >
                 {initials}
               </Link>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setLogoutOpen(true)}
-                aria-label={t("nav.logout")}
-                title={t("nav.logout")}
-              >
-                <LogOut className="size-4" />
-              </Button>
             </div>
           ) : (
             <Button
@@ -128,20 +116,6 @@ export function SiteHeader() {
           )}
         </div>
       </div>
-
-      <ConfirmDialog
-        open={logoutOpen}
-        onOpenChange={setLogoutOpen}
-        title="Se déconnecter ?"
-        description="Vous devrez vous reconnecter pour suivre vos commandes et recharger votre portefeuille."
-        confirmLabel="Se déconnecter"
-        cancelLabel="Annuler"
-        destructive
-        onConfirm={async () => {
-          await logout();
-          setLogoutOpen(false);
-        }}
-      />
     </header>
   );
 }

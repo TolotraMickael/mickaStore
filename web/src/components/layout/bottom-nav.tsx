@@ -41,7 +41,7 @@ export function BottomNav() {
         })}
         {user ? (
           <NavLink
-            to="/portefeuille"
+            to="/profile"
             className={({ isActive }) =>
               cn(
                 "flex flex-col items-center justify-center gap-1 px-1 pb-2 pt-2.5 text-[11px] font-medium text-muted-foreground transition-colors",

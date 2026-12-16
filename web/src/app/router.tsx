@@ -16,6 +16,7 @@ import NotFoundPage from "@/pages/not-found-page";
 import OrderDetailPage from "@/pages/orders/order-detail-page";
 import OrdersPage from "@/pages/orders/orders-page";
 import TrackOrderPage from "@/pages/orders/track-order-page";
+import ProfilePage from "@/pages/profile/profile-page";
 import WalletPage from "@/pages/wallet/wallet-page";
 import WalletTopupPage from "@/pages/wallet/wallet-topup-page";
 
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { path: "/recharger", element: <WalletTopupPage /> },
       { path: "/commandes", element: <OrdersPage /> },
       { path: "/suivi", element: <TrackOrderPage /> },
+      { path: "/profile", element: <ProfilePage /> },
       { path: "/a-propos", element: <AboutPage /> },
       { path: "/application", element: <AppDownloadPage /> },
       { path: "/mentions-legales", element: <TermsPage /> },

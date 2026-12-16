@@ -1,4 +1,5 @@
 export const ADMIN_SMS_PHONE = "034 80 970 30";
+export const SUPPORT_EMAIL = "support@mickastore.mg";
 
 export const PAYMENT_OPERATORS = [
   {

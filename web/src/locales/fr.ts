@@ -7,6 +7,7 @@ export const fr = {
     support: "Support",
     login: "Se connecter",
     account: "Mon compte",
+    profile: "Profil",
     logout: "Déconnexion",
     track: "Suivre ma commande",
   },
@@ -138,6 +139,29 @@ export const fr = {
     submitRegister: "Créer mon compte",
     welcome: "Content de vous revoir",
     errorGeneric: "Identifiants invalides ou service indisponible.",
+  },
+  profile: {
+    title: "Mon profil",
+    subtitle: "Retrouvez vos informations, votre solde et vos préférences.",
+    loginText:
+      "Connectez-vous pour consulter votre profil, votre solde et vos commandes.",
+    balance: "Solde",
+    phone: "Téléphone",
+    emailVerified: "E-mail vérifié",
+    notProvided: "Non renseigné",
+    verified: "Oui",
+    unverified: "Non",
+    adminBadge: "Administrateur",
+    quickLinks: "Accès rapides",
+    topup: "Recharger le portefeuille",
+    appearance: "Apparence",
+    support: "Aide & informations",
+    whatsapp: "Support WhatsApp",
+    contactEmail: "Nous contacter par e-mail",
+    about: "À propos de MickaStore",
+    logoutTitle: "Se déconnecter ?",
+    logoutDescription:
+      "Vous devrez vous reconnecter pour retrouver votre historique et recharger votre portefeuille.",
   },
   footer: {
     tagline:
