@@ -24,6 +24,7 @@ import { gameBackground, gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
 import { useVerifyFF } from "@/lib/use-verify-ff";
+import { useVerifyPubg } from "@/lib/use-verify-pubg";
 import { useTheme } from "@/lib/theme";
 import { useCartStore } from "@/store/cart";
 import type { Game, Product } from "@/types/catalog";
@@ -42,6 +43,7 @@ export default function GameScreen() {
   const [verifyStatus, setVerifyStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [verifyMessage, setVerifyMessage] = useState("");
   const ffVerify = useVerifyFF();
+  const pubgVerify = useVerifyPubg();
 
   useEffect(() => {
     let cancelled = false;
@@ -93,13 +95,16 @@ export default function GameScreen() {
   const thumbnail = gameImage(game);
 
   const playerIdValue = (values.playerId ?? "").trim();
-  const canVerify = playerIdValue.length >= 4;
   const isFreeFire = game.id === "freefire";
+  const isPubg = game.id === "pubg";
+  const canVerify = isPubg ? playerIdValue.length >= 6 : playerIdValue.length >= 4;
 
   const handleVerify = async () => {
     if (!canVerify) {
       if (isFreeFire) {
         await ffVerify.verify(playerIdValue);
+      } else if (isPubg) {
+        await pubgVerify.verify(playerIdValue);
       } else {
         setVerifyStatus("error");
         setVerifyMessage("Renseignez d'abord l'ID joueur.");
@@ -108,6 +113,10 @@ export default function GameScreen() {
     }
     if (isFreeFire) {
       await ffVerify.verify(playerIdValue);
+      return;
+    }
+    if (isPubg) {
+      await pubgVerify.verify(playerIdValue);
       return;
     }
     setVerifyStatus("loading");
@@ -139,6 +148,10 @@ export default function GameScreen() {
     }
     if (game.id === "freefire" && ffVerify.state.status === "not_found") {
       Alert.alert("UID introuvable", "Vérifiez l'UID Free Fire avant de continuer.");
+      return;
+    }
+    if (game.id === "pubg" && pubgVerify.state.status === "not_found") {
+      Alert.alert("ID introuvable", "Vérifiez l'ID PUBG avant de continuer.");
       return;
     }
     addToCart(
@@ -257,10 +270,28 @@ export default function GameScreen() {
               <View style={{ gap: 8, marginTop: 4 }}>
                 <Pressable
                   onPress={() => void handleVerify()}
-                  disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
+                  disabled={
+                    isFreeFire
+                      ? ffVerify.state.status === "loading"
+                      : isPubg
+                        ? pubgVerify.state.status === "loading"
+                        : verifyStatus === "loading"
+                  }
                   style={({ pressed }) => [
                     styles.verifyButton,
-                    { borderColor: colors.border, backgroundColor: colors.surfaceAlt, opacity: pressed || (isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading") ? 0.75 : 1 },
+                    {
+                      borderColor: colors.border,
+                      backgroundColor: colors.surfaceAlt,
+                      opacity:
+                        pressed ||
+                        (isFreeFire
+                          ? ffVerify.state.status === "loading"
+                          : isPubg
+                            ? pubgVerify.state.status === "loading"
+                            : verifyStatus === "loading")
+                          ? 0.75
+                          : 1,
+                    },
                   ]}
                 >
                   {isFreeFire ? (
@@ -289,6 +320,32 @@ export default function GameScreen() {
                         }
                       />
                     )
+                  ) : isPubg ? (
+                    pubgVerify.state.status === "loading" ? (
+                      <ActivityIndicator size="small" color={colors.text} />
+                    ) : (
+                      <Ionicons
+                        name={
+                          pubgVerify.state.status === "success"
+                            ? "checkmark-circle"
+                            : pubgVerify.state.status === "not_found"
+                              ? "close-circle"
+                              : pubgVerify.state.status === "fallback"
+                                ? "warning"
+                                : "shield-checkmark-outline"
+                        }
+                        size={18}
+                        color={
+                          pubgVerify.state.status === "success"
+                            ? colors.green
+                            : pubgVerify.state.status === "not_found"
+                              ? colors.red
+                              : pubgVerify.state.status === "fallback"
+                                ? "#f59e0b"
+                                : colors.text
+                        }
+                      />
+                    )
                   ) : verifyStatus === "loading" ? (
                     <ActivityIndicator size="small" color={colors.text} />
                   ) : (
@@ -312,12 +369,24 @@ export default function GameScreen() {
                       <Text style={{ fontSize: 12, color: "#f59e0b" }}>{ffVerify.state.error}</Text>
                     ) : null}
                   </>
+                ) : isPubg ? (
+                  <>
+                    {pubgVerify.state.status === "success" ? (
+                      <Text style={{ fontSize: 12, color: colors.green }}>Pseudo : {pubgVerify.state.nickname}</Text>
+                    ) : null}
+                    {pubgVerify.state.status === "not_found" ? (
+                      <Text style={{ fontSize: 12, color: colors.red }}>{pubgVerify.state.error}</Text>
+                    ) : null}
+                    {pubgVerify.state.status === "fallback" ? (
+                      <Text style={{ fontSize: 12, color: "#f59e0b" }}>{pubgVerify.state.error}</Text>
+                    ) : null}
+                  </>
                 ) : verifyMessage ? (
                   <Text style={{ fontSize: 12, color: verifyStatus === "ok" ? colors.green : verifyStatus === "error" ? colors.red : colors.muted }}>
                     {verifyMessage}
                   </Text>
                 ) : null}
-                {!isFreeFire && !playerVerifyConfigured() ? (
+                {!isFreeFire && !isPubg && !playerVerifyConfigured() ? (
                   <Text style={{ fontSize: 11, color: colors.muted }}>
                     Vérification automatique en attente de configuration serveur. L'ID saisi sera utilisé pour la commande.
                   </Text>

@@ -29,6 +29,7 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { formatAr } from "@/lib/format";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
 import { useVerifyFF } from "@/lib/use-verify-ff";
+import { useVerifyPubg } from "@/lib/use-verify-pubg";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/cart-store";
@@ -79,6 +80,7 @@ export default function GamePage() {
   const [verifyStatus, setVerifyStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [verifyMessage, setVerifyMessage] = useState("");
   const ffVerify = useVerifyFF();
+  const pubgVerify = useVerifyPubg();
 
   const selected = useMemo(
     () => products.data?.find((product) => product.id === selectedId) ?? null,
@@ -125,6 +127,7 @@ export default function GamePage() {
 
   const currentGame = game.data;
   const isFreeFire = currentGame?.id === "freefire";
+  const isPubg = currentGame?.id === "pubg";
   const missingField = currentGame.fields.some(
     (field) => field.required && !fields[field.key]?.trim(),
   );
@@ -132,11 +135,14 @@ export default function GamePage() {
   const playerIdValue = (fields.playerId ?? "").trim();
   const canVerify = playerIdValue.length >= 4 && !missingField;
   const ffBlocked = isFreeFire && ffVerify.state.status === "not_found";
+  const pubgBlocked = isPubg && pubgVerify.state.status === "not_found";
 
   const handleVerify = async () => {
     if (!canVerify) {
       if (isFreeFire) {
         await ffVerify.verify(playerIdValue);
+      } else if (isPubg) {
+        await pubgVerify.verify(playerIdValue);
       } else {
         setVerifyStatus("error");
         setVerifyMessage("Renseignez d'abord l'ID joueur (et la zone/serveur si demandé).");
@@ -145,6 +151,10 @@ export default function GamePage() {
     }
     if (isFreeFire) {
       await ffVerify.verify(playerIdValue);
+      return;
+    }
+    if (isPubg) {
+      await pubgVerify.verify(playerIdValue);
       return;
     }
     setVerifyStatus("loading");
@@ -322,7 +332,13 @@ export default function GamePage() {
                     variant="outline"
                     className="w-full"
                     onClick={() => void handleVerify()}
-                    disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
+                    disabled={
+                      isFreeFire
+                        ? ffVerify.state.status === "loading"
+                        : isPubg
+                          ? pubgVerify.state.status === "loading"
+                          : verifyStatus === "loading"
+                    }
                   >
                     {isFreeFire ? (
                       ffVerify.state.status === "loading" ? (
@@ -332,6 +348,18 @@ export default function GamePage() {
                       ) : ffVerify.state.status === "not_found" ? (
                         <XCircle className="size-4 text-destructive" />
                       ) : ffVerify.state.status === "fallback" ? (
+                        <ShieldCheck className="size-4 text-amber-600" />
+                      ) : (
+                        <ShieldCheck className="size-4" />
+                      )
+                    ) : isPubg ? (
+                      pubgVerify.state.status === "loading" ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : pubgVerify.state.status === "success" ? (
+                        <CheckCircle2 className="size-4 text-instagram-green" />
+                      ) : pubgVerify.state.status === "not_found" ? (
+                        <XCircle className="size-4 text-destructive" />
+                      ) : pubgVerify.state.status === "fallback" ? (
                         <ShieldCheck className="size-4 text-amber-600" />
                       ) : (
                         <ShieldCheck className="size-4" />
@@ -365,6 +393,24 @@ export default function GamePage() {
                         </p>
                       ) : null}
                     </>
+                  ) : isPubg ? (
+                    <>
+                      {pubgVerify.state.status === "success" ? (
+                        <p className="rounded-md bg-instagram-green/10 px-3 py-2 text-xs text-instagram-green">
+                          Pseudo : {pubgVerify.state.nickname}
+                        </p>
+                      ) : null}
+                      {pubgVerify.state.status === "not_found" ? (
+                        <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                          {pubgVerify.state.error}
+                        </p>
+                      ) : null}
+                      {pubgVerify.state.status === "fallback" ? (
+                        <p className="rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
+                          {pubgVerify.state.error}
+                        </p>
+                      ) : null}
+                    </>
                   ) : verifyMessage ? (
                     <p
                       className={cn(
@@ -379,7 +425,7 @@ export default function GamePage() {
                       {verifyMessage}
                     </p>
                   ) : null}
-                  {!isFreeFire && !playerVerifyConfigured() ? (
+                  {!isFreeFire && !isPubg && !playerVerifyConfigured() ? (
                     <p className="text-[11px] text-muted-foreground">
                       Vérification automatique en attente de configuration serveur. L'ID saisi sera utilisé pour la commande.
                     </p>
@@ -484,6 +530,7 @@ export default function GamePage() {
                   setVerifyStatus("idle");
                   setVerifyMessage("");
                   ffVerify.reset();
+                  pubgVerify.reset();
                 }
               }}
             />
@@ -502,6 +549,24 @@ export default function GamePage() {
                 {ffVerify.state.status === "fallback" ? (
                   <p className="mt-3 rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
                     {ffVerify.state.error}
+                  </p>
+                ) : null}
+              </>
+            ) : isPubg ? (
+              <>
+                {pubgVerify.state.status === "success" ? (
+                  <p className="mt-3 rounded-md bg-instagram-green/10 px-3 py-2 text-xs text-instagram-green">
+                    Pseudo : {pubgVerify.state.nickname}
+                  </p>
+                ) : null}
+                {pubgVerify.state.status === "not_found" ? (
+                  <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    {pubgVerify.state.error}
+                  </p>
+                ) : null}
+                {pubgVerify.state.status === "fallback" ? (
+                  <p className="mt-3 rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
+                    {pubgVerify.state.error}
                   </p>
                 ) : null}
               </>
@@ -525,9 +590,15 @@ export default function GamePage() {
               type="button"
               variant="outline"
               onClick={() => void handleVerify()}
-              disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
+              disabled={
+                isFreeFire
+                  ? ffVerify.state.status === "loading"
+                  : isPubg
+                    ? pubgVerify.state.status === "loading"
+                    : verifyStatus === "loading"
+              }
             >
-              {isFreeFire && ffVerify.state.status === "loading" ? (
+              {(isFreeFire && ffVerify.state.status === "loading") || (isPubg && pubgVerify.state.status === "loading") ? (
                 <LoaderCircle className="size-4 animate-spin" />
               ) : (
                 <ShieldCheck className="size-4" />
@@ -535,7 +606,7 @@ export default function GamePage() {
               Vérifier
             </Button>
             <Button
-              disabled={missingField || ffBlocked}
+              disabled={missingField || ffBlocked || pubgBlocked}
               onClick={() => {
                 if (selected) {
                   addToCart({

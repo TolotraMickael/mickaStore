@@ -8,7 +8,9 @@ export type VerifyFFState =
   | { status: "fallback"; error: string };
 
 const FF_VERIFY_URL =
-  process.env.EXPO_PUBLIC_FF_VERIFY_URL?.trim() || "/api/verify-ff";
+  (typeof process !== "undefined"
+    ? (process.env as Record<string, string | undefined>).EXPO_PUBLIC_FF_VERIFY_URL?.trim()
+    : undefined) || "/api/verify-ff";
 
 export function useVerifyFF() {
   const [state, setState] = useState<VerifyFFState>({ status: "idle" });
