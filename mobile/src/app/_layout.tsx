@@ -2,12 +2,14 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef } from "react";
-import { Alert } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
+import { AppModal } from "@/components/modal";
+import { useDialogStore } from "@/lib/dialog";
 import { useTheme, type Palette } from "@/lib/theme";
-import { checkForUpdate, currentVersion, openUpdate } from "@/lib/update";
+import { checkForUpdate, currentVersion, openUpdate, type UpdateManifest } from "@/lib/update";
 import { useAuthStore } from "@/store/auth";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -34,7 +36,9 @@ export default function RootLayout() {
   const status = useAuthStore((state) => state.status);
   const router = useRouter();
   const segments = useSegments();
-  const prompted = useRef(false);
+  const [updateManifest, setUpdateManifest] = useState<UpdateManifest | null>(null);
+  const [dialogBusy, setDialogBusy] = useState(false);
+  const dialog = useDialogStore();
 
   useEffect(() => {
     init();
@@ -52,35 +56,64 @@ export default function RootLayout() {
   useEffect(() => {
     let cancelled = false;
     void checkForUpdate().then((manifest) => {
-      if (cancelled || !manifest || prompted.current) return;
-      prompted.current = true;
-      Alert.alert(
-        "Mise à jour disponible",
-        `MickaStore ${manifest.versionName} est prêt (installée : ${currentVersion.name}).${
-          manifest.notes ? `\n\n${manifest.notes}` : ""
-        }`,
-        [
-          { text: "Plus tard", style: "cancel" },
-          {
-            text: "Télécharger",
-            onPress: () => {
-              void openUpdate(manifest).catch(() =>
-                Alert.alert("Téléchargement impossible", "Réessayez plus tard."),
-              );
-            },
-          },
-        ],
-      );
+      if (cancelled || !manifest) return;
+      setUpdateManifest(manifest);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  const handleUpdate = () => {
+    if (!updateManifest) return;
+    void openUpdate(updateManifest).catch(() =>
+      useDialogStore.getState().show({
+        title: "Téléchargement impossible",
+        description: "Réessayez plus tard.",
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+        onConfirm: undefined,
+      }),
+    );
+  };
+
+  const handleDialogConfirm = async () => {
+    const onConfirm = dialog.onConfirm;
+    if (!onConfirm) {
+      dialog.hide();
+      return;
+    }
+    setDialogBusy(true);
+    try {
+      await onConfirm();
+      dialog.hide();
+    } finally {
+      setDialogBusy(false);
+    }
+  };
+
   return (
     <SafeAreaProvider>
       <ThemeProvider value={navigationTheme(colors, dark)}>
         <StatusBar style={dark ? "light" : "dark"} />
+        {updateManifest ? (
+          <SafeAreaView edges={["top"]} style={[styles.updateBar, { backgroundColor: colors.rose }]}>
+            <View style={styles.updateTextWrap}>
+              <Text style={styles.updateTitle}>Mise à jour disponible</Text>
+              <Text style={styles.updateDesc} numberOfLines={2}>
+                MickaStore {updateManifest.versionName} (installée {currentVersion.name})
+              </Text>
+            </View>
+            <View style={styles.updateActions}>
+              <Pressable onPress={() => setUpdateManifest(null)} style={styles.updateBtnGhost}>
+                <Text style={styles.updateBtnGhostText}>Plus tard</Text>
+              </Pressable>
+              <Pressable onPress={handleUpdate} style={styles.updateBtn}>
+                <Text style={styles.updateBtnText}>Télécharger</Text>
+              </Pressable>
+            </View>
+          </SafeAreaView>
+        ) : null}
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: colors.surface },
@@ -97,12 +130,43 @@ export default function RootLayout() {
           <Stack.Screen name="order/[id]" options={{ title: "Commande" }} />
           <Stack.Screen
             name="auth"
-            options={{ title: "Connexion", presentation: "modal" }}
+            options={{ title: "Connexion", headerShown: false }}
           />
           <Stack.Screen name="tracking" options={{ title: "Suivi de commande" }} />
           <Stack.Screen name="a-propos" options={{ title: "À propos" }} />
         </Stack>
+        <AppModal
+          visible={dialog.visible}
+          title={dialog.title}
+          description={dialog.description}
+          confirmLabel={dialog.confirmLabel ?? "Confirmer"}
+          cancelLabel={dialog.cancelLabel ?? "Annuler"}
+          destructive={dialog.destructive}
+          loading={dialogBusy}
+          onConfirm={dialog.onConfirm ? () => void handleDialogConfirm() : undefined}
+          onCancel={() => {
+            if (!dialogBusy) dialog.hide();
+          }}
+        />
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  updateBar: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  updateTextWrap: { flex: 1 },
+  updateTitle: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  updateDesc: { color: "rgba(255,255,255,0.9)", fontSize: 11, marginTop: 2 },
+  updateActions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  updateBtnGhost: { paddingHorizontal: 8, paddingVertical: 6 },
+  updateBtnGhostText: { color: "#fff", fontWeight: "600", fontSize: 12 },
+  updateBtn: { backgroundColor: "#fff", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  updateBtnText: { color: "#E1306C", fontWeight: "800", fontSize: 12 },
+});

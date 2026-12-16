@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -12,6 +11,7 @@ import {
 } from "react-native";
 import { Badge, Button, Card, Row, SectionTitle } from "@/components/ui";
 import { SUPPORT_EMAIL, whatsappLink } from "@/lib/constants";
+import { useDialogStore } from "@/lib/dialog";
 import { formatAr } from "@/lib/format";
 import { useTheme, useThemeStore } from "@/lib/theme";
 import { currentVersion } from "@/lib/update";
@@ -30,23 +30,28 @@ export default function AccountScreen() {
   const profile = useAuthStore((state) => state.profile);
   const status = useAuthStore((state) => state.status);
   const logout = useAuthStore((state) => state.logout);
+  const showDialog = useDialogStore((state) => state.show);
   const [busy, setBusy] = useState(false);
 
   const isAuthenticated = status === "authenticated" || status === "demo";
 
   const onLogout = () => {
-    Alert.alert("Se déconnecter", "Voulez-vous vraiment vous déconnecter ?", [
-      { text: "Annuler", style: "cancel" },
-      {
-        text: "Déconnecter",
-        style: "destructive",
-        onPress: async () => {
-          setBusy(true);
+    showDialog({
+      title: "Se déconnecter",
+      description: "Voulez-vous vraiment vous déconnecter de MickaStore ?",
+      confirmLabel: "Déconnecter",
+      cancelLabel: "Annuler",
+      destructive: true,
+      onConfirm: async () => {
+        setBusy(true);
+        try {
           await logout();
+          router.replace("/auth");
+        } finally {
           setBusy(false);
-        },
+        }
       },
-    ]);
+    });
   };
 
   return (

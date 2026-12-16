@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LogOut, ShoppingBag, User, Wallet, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { formatAr } from "@/lib/format";
@@ -24,6 +26,7 @@ export function SiteHeader() {
   const logout = useAuthStore((state) => state.logout);
   const cartCount = useCartStore((state) => state.count());
   const openAuth = useUiStore((state) => state.openAuth);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const displayName = profile?.displayName || user?.displayName || "";
   const initials =
@@ -107,7 +110,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => void logout()}
+                onClick={() => setLogoutOpen(true)}
                 aria-label={t("nav.logout")}
                 title={t("nav.logout")}
               >
@@ -125,6 +128,20 @@ export function SiteHeader() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        title="Se déconnecter ?"
+        description="Vous devrez vous reconnecter pour suivre vos commandes et recharger votre portefeuille."
+        confirmLabel="Se déconnecter"
+        cancelLabel="Annuler"
+        destructive
+        onConfirm={async () => {
+          await logout();
+          setLogoutOpen(false);
+        }}
+      />
     </header>
   );
 }

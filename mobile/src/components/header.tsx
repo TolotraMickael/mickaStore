@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { BrandMark } from "@/components/brand";
 import { useTheme, useThemeStore } from "@/lib/theme";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
@@ -9,19 +9,22 @@ import { useCartStore } from "@/store/cart";
 /** Logo + nom, identiques à l'en-tête du site web. */
 export function BrandTitle() {
   const { colors } = useTheme();
+  const profile = useAuthStore((state) => state.profile);
+  const isAdmin = profile?.role === "admin";
   return (
     <View style={styles.brand}>
-      <LinearGradient
-        colors={["#833AB4", "#E1306C", "#F77737"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.brandMark}
-      >
-        <Ionicons name="flash" size={18} color="#FFFFFF" />
-      </LinearGradient>
-      <Text style={[styles.brandText, { color: colors.text }]}>
-        Micka<Text style={{ color: colors.rose }}>Store</Text>
-      </Text>
+      <BrandMark size={32} />
+      <View>
+        <Text style={[styles.brandText, { color: colors.text }]}>
+          Micka<Text style={{ color: colors.rose }}>Store</Text>
+        </Text>
+        {isAdmin ? (
+          <View style={styles.adminStatus}>
+            <View style={[styles.adminDot, { backgroundColor: colors.green }]} />
+            <Text style={[styles.adminText, { color: colors.green }]}>Admin actif</Text>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -87,17 +90,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  brandMark: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   brandText: {
     fontSize: 17,
     fontWeight: "900",
     letterSpacing: -0.4,
+  },
+  adminStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 1,
+  },
+  adminDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  adminText: {
+    fontSize: 10,
+    fontWeight: "700",
   },
   actions: {
     flexDirection: "row",

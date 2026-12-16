@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -202,9 +203,7 @@ export default function AdminPage() {
           <code>role: "admin"</code>.
         </p>
         <div className="mt-5 flex justify-center gap-2">
-          <Button variant="outline" onClick={() => void logout()}>
-            <LogOut className="size-4" /> Se déconnecter
-          </Button>
+          <LogoutButton logout={logout} label="Se déconnecter" />
           <Button variant="ghost" asChild>
             <a href={`mailto:support@mickastore.mg`}>Contacter le support</a>
           </Button>
@@ -225,9 +224,7 @@ export default function AdminPage() {
             {user.email}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void logout()}>
-          <LogOut className="size-4" /> Déconnexion
-        </Button>
+        <LogoutButton logout={logout} label="Déconnexion" size="sm" />
       </header>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -500,5 +497,37 @@ export default function AdminPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function LogoutButton({
+  logout,
+  label,
+  size = "md",
+}: {
+  logout: () => Promise<void>;
+  label: string;
+  size?: "sm" | "md";
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" size={size} onClick={() => setOpen(true)}>
+        <LogOut className="size-4" /> {label}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Se déconnecter ?"
+        description="Vous serez redirigé vers la page de connexion."
+        confirmLabel="Se déconnecter"
+        cancelLabel="Annuler"
+        destructive
+        onConfirm={async () => {
+          await logout();
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }

@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
 } from "react-native";
 import { Button, Card, Field, InfoBanner } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
@@ -77,18 +78,32 @@ export default function AuthScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1, backgroundColor: colors.bg }}
     >
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]}>
-            {mode === "login"
-              ? "Bon retour"
-              : mode === "register"
-                ? "Créer un compte"
-                : "Mot de passe oublié"}
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        <View style={styles.brandWrap}>
+          <Image
+            source={require("../../assets/images/icon.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <Text style={[styles.brandName, { color: colors.text }]}>MickaStore</Text>
+          <Text style={[styles.brandTag, { color: colors.muted }]}>
+            Recharge rapide & sécurisée
           </Text>
+        </View>
+
+        <View style={styles.header}>
+          {mode !== "login" ? (
+            <Text style={[styles.title, { color: colors.text }]}>
+              {mode === "register" ? "Créer un compte" : "Mot de passe oublié"}
+            </Text>
+          ) : null}
           <Text style={[styles.subtitle, { color: colors.muted }]}>
             {mode === "reset"
               ? "Nous vous enverrons un lien de réinitialisation."
@@ -154,23 +169,17 @@ export default function AuthScreen() {
           <View style={styles.links}>
             {mode !== "login" ? (
               <Pressable onPress={() => setMode("login")}>
-                <Text style={[styles.link, { color: colors.rose }]}>
-                  J'ai déjà un compte
-                </Text>
+                <Text style={[styles.link, { color: colors.rose }]}>J'ai déjà un compte</Text>
               </Pressable>
             ) : null}
             {mode !== "register" ? (
               <Pressable onPress={() => setMode("register")}>
-                <Text style={[styles.link, { color: colors.rose }]}>
-                  Créer un compte
-                </Text>
+                <Text style={[styles.link, { color: colors.rose }]}>Créer un compte</Text>
               </Pressable>
             ) : null}
             {mode !== "reset" ? (
               <Pressable onPress={() => setMode("reset")}>
-                <Text style={[styles.link, { color: colors.muted }]}>
-                  Mot de passe oublié ?
-                </Text>
+                <Text style={[styles.link, { color: colors.muted }]}>Mot de passe oublié ?</Text>
               </Pressable>
             ) : null}
           </View>
@@ -210,27 +219,45 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     gap: 18,
   },
+  brandWrap: {
+    alignItems: "center",
+    marginTop: 20,
+    marginBottom: 4,
+  },
+  logo: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+  },
+  brandName: {
+    marginTop: 10,
+    fontSize: 24,
+    fontWeight: "900",
+    letterSpacing: -0.4,
+  },
+  brandTag: {
+    marginTop: 4,
+    fontSize: 13,
+  },
   header: {
     gap: 4,
-    marginTop: 8,
   },
   title: {
     fontSize: 26,
     fontWeight: "900",
+    letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 14,
+    lineHeight: 21,
   },
   links: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 8,
-    marginTop: 4,
+    gap: 12,
   },
   link: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
   },
 });

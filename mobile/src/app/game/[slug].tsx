@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -18,6 +17,7 @@ import {
 import { ProductRow } from "@/components/catalog";
 import { Badge, Button, InfoBanner, Loader, SectionTitle } from "@/components/ui";
 import { fetchGame, fetchProducts } from "@/lib/catalog-api";
+import { useDialogStore } from "@/lib/dialog";
 import { fieldLabel, fieldPlaceholder, validateFields } from "@/lib/fields";
 import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage } from "@/lib/game-image";
@@ -137,21 +137,44 @@ export default function GameScreen() {
   };
 
   const onAdd = () => {
+    const showDialog = useDialogStore.getState().show;
     if (!selected) {
-      Alert.alert("Choisissez une offre");
+      showDialog({
+        title: "Choisissez une offre",
+        description: "Sélectionnez un pack avant d'ajouter au panier.",
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+      });
       return;
     }
     const error = validateFields(game.fields, values);
     if (error) {
-      Alert.alert("Champ requis", error);
+      showDialog({
+        title: "Champ requis",
+        description: error,
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+      });
       return;
     }
     if (game.id === "freefire" && ffVerify.state.status === "not_found") {
-      Alert.alert("UID introuvable", "Vérifiez l'UID Free Fire avant de continuer.");
+      showDialog({
+        title: "UID introuvable",
+        description: "Vérifiez l'UID Free Fire avant de continuer.",
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+        destructive: true,
+      });
       return;
     }
     if (game.id === "pubg" && pubgVerify.state.status === "not_found") {
-      Alert.alert("ID introuvable", "Vérifiez l'ID PUBG avant de continuer.");
+      showDialog({
+        title: "ID introuvable",
+        description: "Vérifiez l'ID PUBG avant de continuer.",
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+        destructive: true,
+      });
       return;
     }
     addToCart(
@@ -170,10 +193,15 @@ export default function GameScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       style={{ flex: 1, backgroundColor: colors.bg }}
     >
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         <View style={styles.hero}>
           {background ? (
             <Image

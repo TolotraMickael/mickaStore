@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Badge } from "@/components/ui";
 import { formatAr } from "@/lib/format";
 import { gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
+import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useTheme } from "@/lib/theme";
 import type { Game } from "@/types/catalog";
 import {
@@ -28,71 +29,95 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
   return <Badge label={ORDER_STATUS_LABELS[status]} tone={STATUS_TONE[status]} />;
 }
 
-export function GameCard({ game }: { game: Game }) {
+export function GameCard({
+  game,
+  style,
+}: {
+  game: Game;
+  style?: import("react-native").StyleProp<import("react-native").ViewStyle>;
+}) {
   const { colors } = useTheme();
+  const router = useRouter();
   const gradient = gameGradient(game);
   const source = gameImage(game);
+  const unavailable = isGameUnavailable(game.id);
 
   return (
-    <Link href={{ pathname: "/game/[slug]", params: { slug: game.slug } }} asChild>
-      <Pressable
-        style={({ pressed }) => [
-          styles.card,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-            opacity: pressed ? 0.9 : 1,
-          },
-        ]}
-      >
-        <View style={styles.thumbWrap}>
-          {source ? (
-            <Image source={source} style={styles.thumbImage} resizeMode="cover" />
-          ) : (
-            <LinearGradient
-              colors={[...gradient]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.thumb}
-            >
-              <Text style={styles.thumbText}>{game.initials}</Text>
-            </LinearGradient>
-          )}
-          <LinearGradient
-            colors={["transparent", "rgba(0,0,0,0.55)"]}
-            style={StyleSheet.absoluteFill}
+    <Pressable
+      disabled={unavailable}
+      onPress={() => {
+        if (!unavailable) {
+          router.push({ pathname: "/game/[slug]", params: { slug: game.slug } });
+        }
+      }}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          opacity: unavailable ? 0.55 : pressed ? 0.9 : 1,
+        },
+        style,
+      ]}
+    >
+      <View style={styles.thumbWrap}>
+        {source ? (
+          <Image
+            source={source}
+            style={[styles.thumbImage, unavailable && { opacity: 0.6 }]}
+            resizeMode="cover"
           />
-          {game.popular ? (
-            <View style={styles.popularBadge}>
-              <Text style={[styles.popularBadgeText, { color: colors.rose }]}>
-                Populaire
-              </Text>
-            </View>
-          ) : null}
+        ) : (
+          <LinearGradient
+            colors={[...gradient]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.thumb, unavailable && { opacity: 0.6 }]}
+          >
+            <Text style={styles.thumbText}>{game.initials}</Text>
+          </LinearGradient>
+        )}
+        <LinearGradient
+          colors={["transparent", "rgba(0,0,0,0.55)"]}
+          style={StyleSheet.absoluteFill}
+        />
+        {unavailable ? (
+          <View style={[styles.popularBadge, { backgroundColor: "rgba(0,0,0,0.75)" }]}>
+            <Text style={[styles.popularBadgeText, { color: "#FFFFFF" }]}>Indisponible</Text>
+          </View>
+        ) : game.popular ? (
+          <View style={styles.popularBadge}>
+            <Text style={[styles.popularBadgeText, { color: colors.rose }]}>
+              Populaire
+            </Text>
+          </View>
+        ) : null}
+        {!unavailable ? (
           <View style={styles.deliveryBadge}>
             <Ionicons name="time" size={10} color="#FFFFFF" />
             <Text style={styles.deliveryBadgeText}>{game.deliveryMinutes} min</Text>
           </View>
-        </View>
-        <View style={styles.cardBody}>
-          <View style={styles.cardTitleRow}>
-            <View style={styles.cardTitleText}>
-              <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>
-                {game.name}
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={[styles.publisher, { color: colors.muted }]}
-              >
-                {game.publisher}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+        ) : null}
+      </View>
+      <View style={styles.cardBody}>
+        <View style={styles.cardTitleRow}>
+          <View style={styles.cardTitleText}>
+            <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>
+              {game.name}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[styles.publisher, { color: colors.muted }]}
+            >
+              {game.publisher}
+            </Text>
           </View>
-
+          {!unavailable ? (
+            <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+          ) : null}
         </View>
-      </Pressable>
-    </Link>
+      </View>
+    </Pressable>
   );
 }
 
@@ -198,15 +223,14 @@ export function ProductRow({
 
 const styles = StyleSheet.create({
   card: {
-    width: "48.2%",
-    marginBottom: 12,
+    width: "100%",
     borderRadius: 16,
     borderWidth: 1,
     overflow: "hidden",
   },
   thumbWrap: {
     width: "100%",
-    aspectRatio: 4 / 3,
+    aspectRatio: 1,
     overflow: "hidden",
   },
   thumb: {

@@ -22,6 +22,7 @@ import { fetchGames, fetchGiftCards, fetchProducts } from "@/lib/catalog-api";
 import { PAYMENT_OPERATORS } from "@/lib/constants";
 import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage, operatorImage } from "@/lib/game-image";
+import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useTheme } from "@/lib/theme";
 import type { Game, Product } from "@/types/catalog";
 
@@ -188,16 +189,61 @@ export default function ShopScreen() {
   const filteredGames = useMemo(() => {
     const source = tab === "topup" ? (games ?? []) : giftCards;
     const term = search.trim().toLowerCase();
-    if (!term) return source;
-    return source.filter(
-      (game) =>
-        game.name.toLowerCase().includes(term) ||
-        game.publisher.toLowerCase().includes(term),
-    );
+    const base = term
+      ? source.filter(
+          (game) =>
+            game.name.toLowerCase().includes(term) ||
+            game.publisher.toLowerCase().includes(term),
+        )
+      : source;
+    if (tab !== "topup") return base;
+    const availablePriority = (id: string) => {
+      if (id === "pubg") return 0;
+      if (id === "freefire") return 1;
+      return 2;
+    };
+    return [...base].sort((a, b) => {
+      const au = isGameUnavailable(a.id) ? 1 : 0;
+      const bu = isGameUnavailable(b.id) ? 1 : 0;
+      if (au !== bu) return au - bu;
+      const ap = availablePriority(a.id);
+      const bp = availablePriority(b.id);
+      if (ap !== bp) return ap - bp;
+      return (a.order ?? 999) - (b.order ?? 999);
+    });
   }, [giftCards, games, search, tab]);
 
-  const featured =
-    (games ?? []).find((game) => game.id === "freefire") ?? (games ?? [])[0];
+  const sortedAvailable = (list: Game[] | null) => {
+    const arr = list ?? [];
+    const availablePriority = (id: string) => {
+      if (id === "pubg") return 0;
+      if (id === "freefire") return 1;
+      return 2;
+    };
+    return [...arr].sort((a, b) => {
+      const au = isGameUnavailable(a.id) ? 1 : 0;
+      const bu = isGameUnavailable(b.id) ? 1 : 0;
+      if (au !== bu) return au - bu;
+      const ap = availablePriority(a.id);
+      const bp = availablePriority(b.id);
+      if (ap !== bp) return ap - bp;
+      return (a.order ?? 999) - (b.order ?? 999);
+    });
+  };
+
+  const heroOffers = useMemo(
+    () =>
+      HERO_OFFERS.filter((o) => !isGameUnavailable(o.id)).sort((a, b) => {
+        const ap = a.id === "pubg" ? 0 : a.id === "freefire" ? 1 : 2;
+        const bp = b.id === "pubg" ? 0 : b.id === "freefire" ? 1 : 2;
+        if (ap !== bp) return ap - bp;
+        return 0;
+      }),
+    [],
+  );
+
+  const featuredFromSorted = sortedAvailable(games).find((g) => !isGameUnavailable(g.id)) ?? (games ?? [])[0];
+  const featured = featuredFromSorted;
   const featuredProduct =
     products.find(
       (product) => product.gameId === featured?.id && product.popular,
@@ -245,10 +291,10 @@ export default function ShopScreen() {
         </View>
 
         <Text style={[styles.heroTitle, { color: colors.text }]} numberOfLines={3}>
-          {HERO_OFFERS[heroIndex].title}
+          {(heroOffers[heroIndex] ?? HERO_OFFERS[0]).title}
         </Text>
         <Text style={[styles.heroSubtitle, { color: colors.muted }]} numberOfLines={3}>
-          {HERO_OFFERS[heroIndex].subtitle}
+          {(heroOffers[heroIndex] ?? HERO_OFFERS[0]).subtitle}
         </Text>
 
         <View style={styles.ctaRow}>
@@ -301,7 +347,7 @@ export default function ShopScreen() {
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 8, paddingRight: 4 }}
           onMomentumScrollEnd={(e) => {
             const idx = Math.round(e.nativeEvent.contentOffset.x / (heroCardWidth + 12));
-            setHeroIndex(Math.max(0, Math.min(idx, HERO_OFFERS.length - 1)));
+            setHeroIndex(Math.max(0, Math.min(idx, heroOffers.length - 1)));
           }}
           onTouchStart={() => {
             if (heroTimer.current) {
@@ -313,7 +359,7 @@ export default function ShopScreen() {
             if (!heroTimer.current) {
               heroTimer.current = setInterval(() => {
                 setHeroIndex((i) => {
-                  const next = (i + 1) % HERO_OFFERS.length;
+                  const next = (i + 1) % Math.max(heroOffers.length, 1);
                   heroScrollRef.current?.scrollTo({ x: next * (heroCardWidth + 12), animated: true });
                   return next;
                 });
@@ -321,40 +367,47 @@ export default function ShopScreen() {
             }
           }}
         >
-          {HERO_OFFERS.map((offer, idx) => {
+          {heroOffers.map((offer, idx) => {
             const g = (games ?? []).find((x) => x.slug === offer.slug) ?? (games ?? []).find((x) => x.id === offer.id);
             const bg = g ? gameBackground(g) ?? gameImage(g) : null;
+            const isUnavailable = isGameUnavailable(offer.id);
             return (
               <Pressable
                 key={offer.id}
-                onPress={() => g && router.push({ pathname: "/game/[slug]", params: { slug: g.slug } })}
+                disabled={isUnavailable}
+                onPress={() => g && !isUnavailable && router.push({ pathname: "/game/[slug]", params: { slug: g.slug } })}
                 style={({ pressed }) => [
                   styles.preview,
                   {
                     width: heroCardWidth,
-                    marginRight: idx < HERO_OFFERS.length - 1 ? 12 : 0,
+                    marginRight: idx < heroOffers.length - 1 ? 12 : 0,
                     backgroundColor: colors.surface,
                     borderColor: colors.border,
-                    opacity: pressed ? 0.94 : 1,
+                    opacity: isUnavailable ? 0.55 : pressed ? 0.94 : 1,
                   },
                 ]}
               >
                 <View style={styles.previewMedia}>
                   {bg ? (
-                    <Image source={bg} style={styles.previewImage} resizeMode="cover" />
+                    <Image source={bg} style={[styles.previewImage, isUnavailable && { opacity: 0.6 }]} resizeMode="cover" />
                   ) : (
-                    <View style={{ flex: 1, backgroundColor: colors.purple }} />
+                    <View style={{ flex: 1, backgroundColor: colors.purple, opacity: isUnavailable ? 0.6 : 1 }} />
                   )}
                   <LinearGradient
                     colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.7)"]}
                     style={StyleSheet.absoluteFill}
                   />
+                  {isUnavailable ? (
+                    <View style={[styles.reduction, { backgroundColor: "rgba(0,0,0,0.75)", position: "absolute", top: 10, left: 10 }]}>
+                      <Text style={styles.reductionText}>Indisponible</Text>
+                    </View>
+                  ) : null}
                   <View style={styles.previewCaption}>
                     <View style={{ flex: 1, paddingRight: 8 }}>
                       <Text style={styles.previewGame} numberOfLines={1}>{g?.name ?? offer.slug}</Text>
                       <Text style={styles.previewProduct} numberOfLines={1}>{offer.productName}</Text>
                     </View>
-                    {offer.productBadge ? (
+                    {offer.productBadge && !isUnavailable ? (
                       <View style={[styles.reduction, { backgroundColor: colors.rose }]}>
                         <Text style={styles.reductionText}>{offer.productBadge}</Text>
                       </View>
@@ -380,7 +433,7 @@ export default function ShopScreen() {
                     <Text style={[styles.previewSecureText, { color: colors.text }]}>
                       Paiement sécurisé
                     </Text>
-                    <Ionicons name="arrow-forward" size={14} color={colors.rose} />
+                    {!isUnavailable ? <Ionicons name="arrow-forward" size={14} color={colors.rose} /> : null}
                   </View>
                 </View>
               </Pressable>
@@ -509,8 +562,10 @@ export default function ShopScreen() {
           </Text>
         ) : (
           <View style={styles.grid}>
-            {filteredGames.map((game) => (
-              <GameCard key={game.id} game={game} />
+            {filteredGames.slice(0, 8).map((game) => (
+              <View key={game.id} style={styles.gridItem}>
+                <GameCard game={game} />
+              </View>
             ))}
           </View>
         )}
@@ -966,7 +1021,12 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 12,
+    marginHorizontal: -6,
+  },
+  gridItem: {
+    width: "50%",
+    paddingHorizontal: 6,
+    marginBottom: 12,
   },
   empty: {
     borderWidth: 1,

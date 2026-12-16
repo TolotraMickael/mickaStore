@@ -1,4 +1,5 @@
-import { useColorScheme } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, useColorScheme } from "react-native";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -84,8 +85,20 @@ export const useThemeStore = create<ThemeState>()(
 export function useTheme(): { colors: Palette; dark: boolean; mode: ThemeMode } {
   const system = useColorScheme();
   const mode = useThemeStore((state) => state.mode);
-  const dark = mode === "auto" ? system === "dark" : mode === "dark";
-  return { colors: dark ? DARK : LIGHT, dark, mode };
+  const [hydrated, setHydrated] = useState(() => !Platform.OS || Platform.OS !== "web");
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const api = useThemeStore.persist;
+    if (api?.hasHydrated?.()) {
+      setHydrated(true);
+      return;
+    }
+    const unsub = api?.onFinishHydration?.(() => setHydrated(true));
+    return () => unsub?.();
+  }, []);
+  const effectiveMode = Platform.OS === "web" && !hydrated ? "light" : mode;
+  const dark = effectiveMode === "auto" ? system === "dark" : effectiveMode === "dark";
+  return { colors: dark ? DARK : LIGHT, dark, mode: effectiveMode };
 }
 
 export const gradients = {

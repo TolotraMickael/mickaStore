@@ -4,41 +4,49 @@ type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
 
-function readInitialTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
 function applyTheme(theme: Theme) {
+  if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", theme === "dark");
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", theme === "dark" ? "#121212" : "#E1306C");
 }
 
-const initialTheme = readInitialTheme();
-applyTheme(initialTheme);
+function readStoredTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored === "light" || stored === "dark") return stored;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 interface ThemeState {
   theme: Theme;
+  initialized: boolean;
   toggle: () => void;
   setTheme: (theme: Theme) => void;
+  initTheme: () => void;
 }
 
+const initialThemeClient: Theme = readStoredTheme();
+
 export const useThemeStore = create<ThemeState>((set, get) => ({
-  theme: initialTheme,
+  theme: initialThemeClient,
+  initialized: false,
   toggle: () => {
     const next: Theme = get().theme === "dark" ? "light" : "dark";
-    localStorage.setItem(STORAGE_KEY, next);
+    if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, next);
     applyTheme(next);
     set({ theme: next });
   },
   setTheme: (theme) => {
-    localStorage.setItem(STORAGE_KEY, theme);
+    if (typeof window !== "undefined") localStorage.setItem(STORAGE_KEY, theme);
     applyTheme(theme);
     set({ theme });
+  },
+  initTheme: () => {
+    if (typeof window === "undefined") return;
+    const theme = readStoredTheme();
+    applyTheme(theme);
+    set({ theme, initialized: true });
   },
 }));

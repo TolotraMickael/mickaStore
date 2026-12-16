@@ -6,8 +6,26 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGames, useGiftCards } from "@/hooks/use-catalog";
+import { isGameUnavailable } from "@/lib/unavailable-games";
 import type { Game } from "@/types/catalog";
 
+
+function sortGamesForHome(games: Game[]) {
+  const availablePriority = (id: string) => {
+    if (id === "pubg") return 0;
+    if (id === "freefire") return 1;
+    return 2;
+  };
+  return [...games].sort((a, b) => {
+    const au = isGameUnavailable(a.id) ? 1 : 0;
+    const bu = isGameUnavailable(b.id) ? 1 : 0;
+    if (au !== bu) return au - bu;
+    const ap = availablePriority(a.id);
+    const bp = availablePriority(b.id);
+    if (ap !== bp) return ap - bp;
+    return (a.order ?? 999) - (b.order ?? 999);
+  });
+}
 
 function CatalogGrid({
   games,
@@ -27,6 +45,7 @@ function CatalogGrid({
           game.publisher.toLowerCase().includes(normalized),
       )
     : games;
+  const sorted = sortGamesForHome(filtered);
 
   if (loading) {
     return (
@@ -44,7 +63,7 @@ function CatalogGrid({
     );
   }
 
-  if (!filtered.length) {
+  if (!sorted.length) {
     return (
       <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
         {t("common.empty")}
@@ -54,7 +73,7 @@ function CatalogGrid({
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {filtered.map((game) => (
+      {sorted.map((game) => (
         <GameCard key={game.id} game={game} />
       ))}
     </div>

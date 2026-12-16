@@ -229,6 +229,13 @@ function buildProducts(
 }
 
 export const PRODUCTS: Product[] = [
+  ...buildProducts("pubg", "UC", [
+    { name: "60", price: 4_900 },
+    { name: "325", price: 24_000, popular: true },
+    { name: "660", price: 47_500 },
+    { name: "1800", price: 127_000 },
+    { name: "3850", price: 258_000 },
+  ]),
   ...buildProducts("freefire", "diamants", [
     { name: "25", price: 2_900 },
     { name: "50", price: 5_500 },
@@ -244,13 +251,6 @@ export const PRODUCTS: Product[] = [
     { name: "56", price: 23_500 },
     { name: "86", price: 35_500 },
     { name: "172", price: 69_000 },
-  ]),
-  ...buildProducts("pubg", "UC", [
-    { name: "60", price: 4_900 },
-    { name: "325", price: 24_000, popular: true },
-    { name: "660", price: 47_500 },
-    { name: "1800", price: 127_000 },
-    { name: "3850", price: 258_000 },
   ]),
   ...buildProducts("bloodstrike", "or", [
     { name: "100", price: 5_500 },

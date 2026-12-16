@@ -14,10 +14,10 @@ export default function TabLayout() {
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
           position: "absolute",
-          left: 12,
-          right: 12,
+          left: 6,
+          right: 6,
           bottom: 12,
-          height: 70,
+          height: 64,
           borderRadius: 22,
           borderTopWidth: 0,
           borderWidth: 1,
