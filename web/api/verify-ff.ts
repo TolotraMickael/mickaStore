@@ -10,7 +10,6 @@ type VercelRes = {
   end(): unknown;
 };
 
-const UPSTREAM = "https://api-cek-id-game-ten.vercel.app/api/check-id-game";
 const TIMEOUT_MS = 5000;
 
 function setCors(res: VercelRes) {
@@ -46,17 +45,58 @@ export default async function handler(req: VercelReq, res: VercelRes) {
     return;
   }
 
+  const volseverKey = process.env.VOLSEVER_API_KEY?.trim();
+  const volseverUrl =
+    process.env.VOLSEVER_FF_URL?.trim() ||
+    "https://gate.volsever.com/proxy/api/game/free-fire-mena";
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const upstreamUrl = `${UPSTREAM}?type_name=free_fire&userId=${encodeURIComponent(uidRaw)}`;
-    const response = await fetch(upstreamUrl, {
+    if (volseverKey) {
+      const upstreamUrl = `${volseverUrl}${volseverUrl.includes("?") ? "&" : "?"}id=${encodeURIComponent(uidRaw)}`;
+      const response = await fetch(upstreamUrl, {
+        method: "GET",
+        headers: { Accept: "application/json", "X-API-KEY": volseverKey },
+        signal: controller.signal,
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { status?: boolean; message?: string; data?: { username?: string | null } }
+        | null;
+
+      if (response.ok && data?.status === true) {
+        const nickname = typeof data?.data?.username === "string" ? data.data.username.trim() : "";
+        if (!nickname) {
+          res.status(404).json({ valid: false, error: "UID introuvable" });
+          return;
+        }
+        res
+          .status(200)
+          .setHeader("Cache-Control", "public, s-maxage=7200, stale-while-revalidate=86400")
+          .json(okPayload(nickname));
+        return;
+      }
+
+      const msg = typeof data?.message === "string" ? data.message.trim() : "";
+      const isNotFound = response.status === 404 || (data?.status === false && /not found|introuvable|invalid|tidak ditemukan/i.test(msg));
+      if (isNotFound || (data?.status === false && msg)) {
+        res.status(404).json({ valid: false, error: msg || "UID introuvable" });
+        return;
+      }
+      res
+        .status(503)
+        .setHeader("Cache-Control", "no-store")
+        .json({ valid: false, fallback: true, error: "Vérification indisponible, vérifiez votre UID manuellement." });
+      return;
+    }
+
+    const legacyUrl = `https://api-cek-id-game-ten.vercel.app/api/check-id-game?type_name=free_fire&userId=${encodeURIComponent(uidRaw)}`;
+    const response = await fetch(legacyUrl, {
       method: "GET",
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });
-
     const data = (await response.json().catch(() => null)) as
       | { status?: boolean; nickname?: string | null; message?: string | null }
       | null;
