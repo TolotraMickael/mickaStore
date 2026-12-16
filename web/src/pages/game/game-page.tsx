@@ -28,6 +28,7 @@ import { useGame, useProducts } from "@/hooks/use-catalog";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { formatAr } from "@/lib/format";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
+import { useVerifyFF } from "@/lib/use-verify-ff";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/cart-store";
@@ -77,6 +78,7 @@ export default function GamePage() {
   const [dialogAction, setDialogAction] = useState<"buy" | "cart" | null>(null);
   const [verifyStatus, setVerifyStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [verifyMessage, setVerifyMessage] = useState("");
+  const ffVerify = useVerifyFF();
 
   const selected = useMemo(
     () => products.data?.find((product) => product.id === selectedId) ?? null,
@@ -122,17 +124,27 @@ export default function GamePage() {
   }
 
   const currentGame = game.data;
+  const isFreeFire = currentGame?.id === "freefire";
   const missingField = currentGame.fields.some(
     (field) => field.required && !fields[field.key]?.trim(),
   );
   const ready = Boolean(selected) && !missingField;
   const playerIdValue = (fields.playerId ?? "").trim();
   const canVerify = playerIdValue.length >= 4 && !missingField;
+  const ffBlocked = isFreeFire && ffVerify.state.status === "not_found";
 
   const handleVerify = async () => {
     if (!canVerify) {
-      setVerifyStatus("error");
-      setVerifyMessage("Renseignez d'abord l'ID joueur (et la zone/serveur si demandé).");
+      if (isFreeFire) {
+        await ffVerify.verify(playerIdValue);
+      } else {
+        setVerifyStatus("error");
+        setVerifyMessage("Renseignez d'abord l'ID joueur (et la zone/serveur si demandé).");
+      }
+      return;
+    }
+    if (isFreeFire) {
+      await ffVerify.verify(playerIdValue);
       return;
     }
     setVerifyStatus("loading");
@@ -310,9 +322,21 @@ export default function GamePage() {
                     variant="outline"
                     className="w-full"
                     onClick={() => void handleVerify()}
-                    disabled={verifyStatus === "loading"}
+                    disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
                   >
-                    {verifyStatus === "loading" ? (
+                    {isFreeFire ? (
+                      ffVerify.state.status === "loading" ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : ffVerify.state.status === "success" ? (
+                        <CheckCircle2 className="size-4 text-instagram-green" />
+                      ) : ffVerify.state.status === "not_found" ? (
+                        <XCircle className="size-4 text-destructive" />
+                      ) : ffVerify.state.status === "fallback" ? (
+                        <ShieldCheck className="size-4 text-amber-600" />
+                      ) : (
+                        <ShieldCheck className="size-4" />
+                      )
+                    ) : verifyStatus === "loading" ? (
                       <LoaderCircle className="size-4 animate-spin" />
                     ) : verifyStatus === "ok" ? (
                       <CheckCircle2 className="size-4 text-instagram-green" />
@@ -323,7 +347,25 @@ export default function GamePage() {
                     )}
                     Vérifier l'ID joueur
                   </Button>
-                  {verifyMessage ? (
+                  {isFreeFire ? (
+                    <>
+                      {ffVerify.state.status === "success" ? (
+                        <p className="rounded-md bg-instagram-green/10 px-3 py-2 text-xs text-instagram-green">
+                          Pseudo : {ffVerify.state.nickname}
+                        </p>
+                      ) : null}
+                      {ffVerify.state.status === "not_found" ? (
+                        <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                          {ffVerify.state.error}
+                        </p>
+                      ) : null}
+                      {ffVerify.state.status === "fallback" ? (
+                        <p className="rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
+                          {ffVerify.state.error}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : verifyMessage ? (
                     <p
                       className={cn(
                         "rounded-md px-3 py-2 text-xs",
@@ -337,7 +379,7 @@ export default function GamePage() {
                       {verifyMessage}
                     </p>
                   ) : null}
-                  {!playerVerifyConfigured() ? (
+                  {!isFreeFire && !playerVerifyConfigured() ? (
                     <p className="text-[11px] text-muted-foreground">
                       Vérification automatique en attente de configuration serveur. L'ID saisi sera utilisé pour la commande.
                     </p>
@@ -441,10 +483,29 @@ export default function GamePage() {
                 if (key === "playerId" || key === "zoneId" || key === "serverId") {
                   setVerifyStatus("idle");
                   setVerifyMessage("");
+                  ffVerify.reset();
                 }
               }}
             />
-            {verifyMessage ? (
+            {isFreeFire ? (
+              <>
+                {ffVerify.state.status === "success" ? (
+                  <p className="mt-3 rounded-md bg-instagram-green/10 px-3 py-2 text-xs text-instagram-green">
+                    Pseudo : {ffVerify.state.nickname}
+                  </p>
+                ) : null}
+                {ffVerify.state.status === "not_found" ? (
+                  <p className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    {ffVerify.state.error}
+                  </p>
+                ) : null}
+                {ffVerify.state.status === "fallback" ? (
+                  <p className="mt-3 rounded-md bg-amber-500/15 px-3 py-2 text-xs text-amber-800">
+                    {ffVerify.state.error}
+                  </p>
+                ) : null}
+              </>
+            ) : verifyMessage ? (
               <p
                 className={cn(
                   "mt-3 rounded-md px-3 py-2 text-xs",
@@ -464,13 +525,17 @@ export default function GamePage() {
               type="button"
               variant="outline"
               onClick={() => void handleVerify()}
-              disabled={verifyStatus === "loading"}
+              disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
             >
-              {verifyStatus === "loading" ? <LoaderCircle className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+              {isFreeFire && ffVerify.state.status === "loading" ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="size-4" />
+              )}
               Vérifier
             </Button>
             <Button
-              disabled={missingField}
+              disabled={missingField || ffBlocked}
               onClick={() => {
                 if (selected) {
                   addToCart({

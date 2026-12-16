@@ -964,8 +964,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
   empty: {

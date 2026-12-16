@@ -23,6 +23,7 @@ import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
+import { useVerifyFF } from "@/lib/use-verify-ff";
 import { useTheme } from "@/lib/theme";
 import { useCartStore } from "@/store/cart";
 import type { Game, Product } from "@/types/catalog";
@@ -40,6 +41,7 @@ export default function GameScreen() {
   const [loading, setLoading] = useState(true);
   const [verifyStatus, setVerifyStatus] = useState<"idle" | "loading" | "ok" | "error">("idle");
   const [verifyMessage, setVerifyMessage] = useState("");
+  const ffVerify = useVerifyFF();
 
   useEffect(() => {
     let cancelled = false;
@@ -92,11 +94,20 @@ export default function GameScreen() {
 
   const playerIdValue = (values.playerId ?? "").trim();
   const canVerify = playerIdValue.length >= 4;
+  const isFreeFire = game.id === "freefire";
 
   const handleVerify = async () => {
     if (!canVerify) {
-      setVerifyStatus("error");
-      setVerifyMessage("Renseignez d'abord l'ID joueur.");
+      if (isFreeFire) {
+        await ffVerify.verify(playerIdValue);
+      } else {
+        setVerifyStatus("error");
+        setVerifyMessage("Renseignez d'abord l'ID joueur.");
+      }
+      return;
+    }
+    if (isFreeFire) {
+      await ffVerify.verify(playerIdValue);
       return;
     }
     setVerifyStatus("loading");
@@ -124,6 +135,10 @@ export default function GameScreen() {
     const error = validateFields(game.fields, values);
     if (error) {
       Alert.alert("Champ requis", error);
+      return;
+    }
+    if (game.id === "freefire" && ffVerify.state.status === "not_found") {
+      Alert.alert("UID introuvable", "Vérifiez l'UID Free Fire avant de continuer.");
       return;
     }
     addToCart(
@@ -242,13 +257,39 @@ export default function GameScreen() {
               <View style={{ gap: 8, marginTop: 4 }}>
                 <Pressable
                   onPress={() => void handleVerify()}
-                  disabled={verifyStatus === "loading"}
+                  disabled={isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading"}
                   style={({ pressed }) => [
                     styles.verifyButton,
-                    { borderColor: colors.border, backgroundColor: colors.surfaceAlt, opacity: pressed || verifyStatus === "loading" ? 0.75 : 1 },
+                    { borderColor: colors.border, backgroundColor: colors.surfaceAlt, opacity: pressed || (isFreeFire ? ffVerify.state.status === "loading" : verifyStatus === "loading") ? 0.75 : 1 },
                   ]}
                 >
-                  {verifyStatus === "loading" ? (
+                  {isFreeFire ? (
+                    ffVerify.state.status === "loading" ? (
+                      <ActivityIndicator size="small" color={colors.text} />
+                    ) : (
+                      <Ionicons
+                        name={
+                          ffVerify.state.status === "success"
+                            ? "checkmark-circle"
+                            : ffVerify.state.status === "not_found"
+                              ? "close-circle"
+                              : ffVerify.state.status === "fallback"
+                                ? "warning"
+                                : "shield-checkmark-outline"
+                        }
+                        size={18}
+                        color={
+                          ffVerify.state.status === "success"
+                            ? colors.green
+                            : ffVerify.state.status === "not_found"
+                              ? colors.red
+                              : ffVerify.state.status === "fallback"
+                                ? "#f59e0b"
+                                : colors.text
+                        }
+                      />
+                    )
+                  ) : verifyStatus === "loading" ? (
                     <ActivityIndicator size="small" color={colors.text} />
                   ) : (
                     <Ionicons
@@ -259,12 +300,24 @@ export default function GameScreen() {
                   )}
                   <Text style={[styles.verifyButtonText, { color: colors.text }]}>Vérifier l'ID joueur</Text>
                 </Pressable>
-                {verifyMessage ? (
+                {isFreeFire ? (
+                  <>
+                    {ffVerify.state.status === "success" ? (
+                      <Text style={{ fontSize: 12, color: colors.green }}>Pseudo : {ffVerify.state.nickname}</Text>
+                    ) : null}
+                    {ffVerify.state.status === "not_found" ? (
+                      <Text style={{ fontSize: 12, color: colors.red }}>{ffVerify.state.error}</Text>
+                    ) : null}
+                    {ffVerify.state.status === "fallback" ? (
+                      <Text style={{ fontSize: 12, color: "#f59e0b" }}>{ffVerify.state.error}</Text>
+                    ) : null}
+                  </>
+                ) : verifyMessage ? (
                   <Text style={{ fontSize: 12, color: verifyStatus === "ok" ? colors.green : verifyStatus === "error" ? colors.red : colors.muted }}>
                     {verifyMessage}
                   </Text>
                 ) : null}
-                {!playerVerifyConfigured() ? (
+                {!isFreeFire && !playerVerifyConfigured() ? (
                   <Text style={{ fontSize: 11, color: colors.muted }}>
                     Vérification automatique en attente de configuration serveur. L'ID saisi sera utilisé pour la commande.
                   </Text>

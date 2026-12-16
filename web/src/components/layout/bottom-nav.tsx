@@ -18,8 +18,8 @@ export function BottomNav() {
   const user = useAuthStore((state) => state.user);
 
   return (
-    <nav className="safe-bottom fixed inset-x-0 bottom-4 px-2 left-4 right-4 z-40 rounded-2xl border-t border-border bg-background/95 backdrop-blur-xl md:hidden">
-      <div className="mx-auto grid max-w-md h-[64px] grid-cols-4">
+    <nav className="safe-bottom fixed inset-x-0 bottom-4 left-4 right-4 z-40 rounded-2xl border-t border-border bg-background/95 backdrop-blur-xl md:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-4">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           return (
