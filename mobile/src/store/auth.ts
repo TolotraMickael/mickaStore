@@ -149,12 +149,18 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
             createdAt: serverTimestamp(),
           });
         }
-        await sendEmailVerification(credential.user).catch(() => undefined);
+        await sendEmailVerification(credential.user, {
+          url: "https://micka-store.vercel.app/auth/action",
+          handleCodeInApp: false,
+        }).catch(() => undefined);
       },
 
       resetPassword: async (email) => {
         if (!firebaseAuth) throw new Error("Firebase Auth n'est pas configuré.");
-        await sendPasswordResetEmail(firebaseAuth, email);
+        await sendPasswordResetEmail(firebaseAuth, email, {
+          url: "https://micka-store.vercel.app/auth/action",
+          handleCodeInApp: false,
+        });
       },
 
       refreshProfile: async () => {

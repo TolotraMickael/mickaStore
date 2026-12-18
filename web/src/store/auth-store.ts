@@ -166,7 +166,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         createdAt: serverTimestamp(),
       });
     }
-    await sendEmailVerification(credential.user);
+    await sendEmailVerification(credential.user, {
+      url: `${window.location.origin}/auth/action`,
+      handleCodeInApp: false,
+    });
   },
 
   signInWithGoogle: async () => {
@@ -176,7 +179,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   resetPassword: async (email) => {
-    await sendPasswordResetEmail(requireFirebaseAuth(), email);
+    await sendPasswordResetEmail(requireFirebaseAuth(), email, {
+      url: `${window.location.origin}/auth/action`,
+      handleCodeInApp: false,
+    });
   },
 
   logout: async () => {

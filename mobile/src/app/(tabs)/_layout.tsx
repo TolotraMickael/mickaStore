@@ -2,9 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { BrandTitle, HeaderActions } from "@/components/header";
 import { useTheme } from "@/lib/theme";
+import { useUpdateStore } from "@/store/update";
 
 export default function TabLayout() {
   const { colors } = useTheme();
+  const updateAvailable = useUpdateStore((s) => Boolean(s.manifest));
 
   return (
     <Tabs
@@ -75,6 +77,15 @@ export default function TabLayout() {
         name="account"
         options={{
           title: "Compte",
+          tabBarBadge: updateAvailable ? "" : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.rose,
+            minWidth: 8,
+            maxWidth: 8,
+            height: 8,
+            borderRadius: 4,
+            marginTop: 2,
+          },
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={String(color)} size={size - 2} />
           ),

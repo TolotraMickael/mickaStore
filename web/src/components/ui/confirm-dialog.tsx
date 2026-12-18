@@ -52,7 +52,7 @@ export function ConfirmDialog({
             {description}
           </DialogDescription>
         ) : null}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}

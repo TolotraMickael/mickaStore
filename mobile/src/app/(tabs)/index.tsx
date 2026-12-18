@@ -16,7 +16,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { GameCard } from "@/components/catalog";
-import { SiteFooter } from "@/components/footer";
 import { Badge, Loader } from "@/components/ui";
 import { fetchGames, fetchGiftCards, fetchProducts } from "@/lib/catalog-api";
 import { PAYMENT_OPERATORS } from "@/lib/constants";
@@ -731,7 +730,6 @@ export default function ShopScreen() {
         </Pressable>
       </LinearGradient>
 
-      <SiteFooter />
     </ScrollView>
   );
 }

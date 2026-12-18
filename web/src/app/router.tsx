@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import AdminPage from "@/pages/admin/admin-page";
+import AuthActionPage from "@/pages/auth/action-page";
 import CartPage from "@/pages/cart/cart-page";
 import CheckoutPage from "@/pages/checkout/checkout-page";
 import GamePage from "@/pages/game/game-page";
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { path: "/profile", element: <ProfilePage /> },
       { path: "/a-propos", element: <AboutPage /> },
       { path: "/application", element: <AppDownloadPage /> },
+      { path: "/auth/action", element: <AuthActionPage /> },
       { path: "/mentions-legales", element: <TermsPage /> },
       { path: "/confidentialite", element: <PrivacyPage /> },
       { path: "/admin", element: <AdminPage /> },

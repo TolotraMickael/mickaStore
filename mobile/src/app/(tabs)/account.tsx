@@ -9,13 +9,14 @@ import {
   Text,
   View,
 } from "react-native";
-import { Badge, Button, Card, Row, SectionTitle } from "@/components/ui";
+import { Badge, Button, Card, InfoBanner, Row, SectionTitle } from "@/components/ui";
 import { SUPPORT_EMAIL, whatsappLink } from "@/lib/constants";
 import { useDialogStore } from "@/lib/dialog";
 import { formatAr } from "@/lib/format";
 import { useTheme, useThemeStore } from "@/lib/theme";
 import { currentVersion } from "@/lib/update";
 import { useAuthStore } from "@/store/auth";
+import { useUpdateStore } from "@/store/update";
 
 const MODES = [
   { id: "auto", label: "Auto", icon: "contrast" },
@@ -31,7 +32,13 @@ export default function AccountScreen() {
   const status = useAuthStore((state) => state.status);
   const logout = useAuthStore((state) => state.logout);
   const showDialog = useDialogStore((state) => state.show);
+  const updateManifest = useUpdateStore((state) => state.manifest);
+  const checkingUpdate = useUpdateStore((state) => state.checking);
+  const checkedUpdate = useUpdateStore((state) => state.checked);
+  const checkUpdate = useUpdateStore((state) => state.check);
+  const openUpdateAction = useUpdateStore((state) => state.open);
   const [busy, setBusy] = useState(false);
+  const [updateBusy, setUpdateBusy] = useState(false);
 
   const isAuthenticated = status === "authenticated" || status === "demo";
 
@@ -52,6 +59,22 @@ export default function AccountScreen() {
         }
       },
     });
+  };
+
+  const onUpdate = async () => {
+    setUpdateBusy(true);
+    try {
+      await openUpdateAction();
+    } catch {
+      showDialog({
+        title: "Mise à jour impossible",
+        description: "Impossible d'ouvrir le lien de téléchargement. Réessayez plus tard.",
+        confirmLabel: "OK",
+        cancelLabel: "Fermer",
+      });
+    } finally {
+      setUpdateBusy(false);
+    }
   };
 
   return (
@@ -162,11 +185,49 @@ export default function AccountScreen() {
           label="À propos de MickaStore"
           onPress={() => router.push("/a-propos")}
         />
-        <MenuRow
-          icon="wallet"
-          label="Recharger le portefeuille"
-          onPress={() => router.push("/topup")}
+      </Card>
+
+      <Card style={{ gap: 12 }}>
+        <SectionTitle
+          title="Application"
+          action={
+            updateManifest ? (
+              <Badge label="Mise à jour dispo" tone="warning" />
+            ) : checkedUpdate ? (
+              <Badge label="À jour" tone="success" />
+            ) : undefined
+          }
         />
+        <Row label="Version installée" value={`${currentVersion.name} (${currentVersion.code})`} />
+        {updateManifest ? (
+          <>
+            <InfoBanner
+              tone="warning"
+              text={`Nouvelle version disponible : ${updateManifest.versionName} (${updateManifest.versionCode}).${updateManifest.notes ? `\n${updateManifest.notes}` : ""}`}
+            />
+            <Button
+              label={`Mettre à jour vers ${updateManifest.versionName}`}
+              icon="download-outline"
+              loading={updateBusy}
+              onPress={() => void onUpdate()}
+            />
+          </>
+        ) : (
+          <>
+            <Text style={[styles.versionHint, { color: colors.muted }]}>
+              {checkedUpdate
+                ? "Vous utilisez la dernière version disponible."
+                : "Vérifiez si une nouvelle version est disponible."}
+            </Text>
+            <Button
+              label={checkedUpdate ? "Revérifier" : "Vérifier les mises à jour"}
+              variant="outline"
+              icon="refresh-outline"
+              loading={checkingUpdate}
+              onPress={() => void checkUpdate({ force: true })}
+            />
+          </>
+        )}
       </Card>
 
       {isAuthenticated ? (
@@ -178,10 +239,6 @@ export default function AccountScreen() {
           onPress={onLogout}
         />
       ) : null}
-
-      <Text style={[styles.version, { color: colors.muted }]}>
-        MickaStore {currentVersion.name} ({currentVersion.code})
-      </Text>
     </ScrollView>
   );
 }
@@ -214,8 +271,7 @@ function MenuRow({
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-    paddingBottom: 32,
-    marginBottom: 64,
+    paddingBottom: 120,
     gap: 16,
   },
   profileRow: {
@@ -262,6 +318,10 @@ const styles = StyleSheet.create({
   modeText: {
     fontSize: 12,
     fontWeight: "700",
+  },
+  versionHint: {
+    fontSize: 13,
+    lineHeight: 19,
   },
   menu: {
     flexDirection: "row",
