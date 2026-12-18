@@ -8,8 +8,8 @@ import {
   StyleSheet,
   Text,
   View,
-  Image,
 } from "react-native";
+import { BrandMark } from "@/components/brand";
 import { Button, Card, Field, InfoBanner } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
 import { useAuthStore } from "@/store/auth";
@@ -87,12 +87,10 @@ export default function AuthScreen() {
         keyboardDismissMode="on-drag"
       >
         <View style={styles.brandWrap}>
-          <Image
-            source={require("../../assets/images/icon.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-          <Text style={[styles.brandName, { color: colors.text }]}>MickaStore</Text>
+          <BrandMark size={72} />
+          <Text style={[styles.brandName, { color: colors.text }]}>
+            Micka<Text style={{ color: colors.rose }}>Store</Text>
+          </Text>
           <Text style={[styles.brandTag, { color: colors.muted }]}>
             Recharge rapide & sécurisée
           </Text>
@@ -241,11 +239,6 @@ const styles = StyleSheet.create({
   brandWrap: {
     alignItems: "center",
     marginBottom: 8,
-  },
-  logo: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
   },
   brandName: {
     marginTop: 10,

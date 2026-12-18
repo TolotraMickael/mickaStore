@@ -7,7 +7,7 @@ export const PAYMENT_OPERATORS = [
     name: "Yas (Telma Money)",
     number: "034 80 970 30",
     holder: "Tolotra Michaël",
-    image: "/images/operators/mvola.png",
+    image: "/images/operators/mvola.webp",
     accent: "bg-instagram-yellow/10 text-instagram-yellow",
   },
   {
@@ -15,7 +15,7 @@ export const PAYMENT_OPERATORS = [
     name: "Airtel Money",
     number: "033 36 665 25",
     holder: "Miora Marinah",
-    image: "/images/operators/airtel.png",
+    image: "/images/operators/airtel.webp",
     accent: "bg-instagram-red/10 text-instagram-red",
   },
   {
@@ -23,7 +23,7 @@ export const PAYMENT_OPERATORS = [
     name: "Orange Money",
     number: "032 65 290 99",
     holder: "Tolotra Michaël",
-    image: "/images/operators/orange.png",
+    image: "/images/operators/orange.webp",
     accent: "bg-instagram-orange/10 text-instagram-orange",
   },
 ] as const;

@@ -32,8 +32,19 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Precacher l'app shell uniquement; les images catalogue sont mises en cache runtime.
+        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/images/"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "catalog-images",
+              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+        ],
       },
     }),
   ],

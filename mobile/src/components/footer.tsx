@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { BrandMark } from "@/components/brand";
 import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import {
@@ -31,14 +31,7 @@ export function SiteFooter() {
       ]}
     >
       <View style={styles.brandRow}>
-        <LinearGradient
-          colors={["#833AB4", "#E1306C", "#F77737"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.brandMark}
-        >
-          <Ionicons name="flash" size={15} color="#FFFFFF" />
-        </LinearGradient>
+        <BrandMark size={30} />
         <Text style={[styles.brandText, { color: colors.text }]}>
           Micka<Text style={{ color: colors.rose }}>Store</Text>
         </Text>
@@ -185,13 +178,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  brandMark: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+
   brandText: {
     fontSize: 16,
     fontWeight: "900",
