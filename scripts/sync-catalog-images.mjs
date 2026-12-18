@@ -1,54 +1,54 @@
 #!/usr/bin/env node
 /**
- * Vérifie la source unique des images catalogue.
+ * Synchronise les images du catalogue (source unique -> mobile).
  *
  * Source unique: web/public/images/{games,operators}
- * Le mobile pointe vers cette source via des symlinks:
- *   mobile/assets/images/games     -> ../../../web/public/images/games
- *   mobile/assets/images/operators -> ../../../web/public/images/operators
+ * Cible mobile:   mobile/assets/images/{games,operators} (copie réelle)
+ *
+ * Pourquoi une copie (pas un symlink) : Metro bundler ne résout pas
+ * correctement les assets importés via des dossiers symlinkés hors du projet
+ * mobile (ex: ../../../web/public/images/...), ce qui casse le build APK.
  *
  * Usage:
- *   node scripts/sync-catalog-images.mjs          # vérifie les liens
- *   node scripts/sync-catalog-images.mjs --fix    # recrée les liens si besoin
+ *   node scripts/sync-catalog-images.mjs
+ *   node scripts/sync-catalog-images.mjs --dry-run
  */
-import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fix = process.argv.includes('--fix');
+const dryRun = process.argv.includes('--dry-run');
 
 const pairs = [
-  { name: 'games', web: 'web/public/images/games', mobile: 'mobile/assets/images/games', target: '../../../web/public/images/games' },
-  { name: 'operators', web: 'web/public/images/operators', mobile: 'mobile/assets/images/operators', target: '../../../web/public/images/operators' },
+  { name: 'games', src: 'web/public/images/games', dst: 'mobile/assets/images/games' },
+  { name: 'operators', src: 'web/public/images/operators', dst: 'mobile/assets/images/operators' },
 ];
 
-let ok = true;
+let copied = 0;
 for (const p of pairs) {
-  const webAbs = path.join(root, p.web);
-  const mobileAbs = path.join(root, p.mobile);
-  const files = existsSync(webAbs) ? readdirSync(webAbs).length : 0;
-  const isLink = existsSync(mobileAbs) && lstatSync(mobileAbs).isSymbolicLink();
-  const current = isLink ? readlinkSync(mobileAbs) : null;
-  const good = isLink && current === p.target;
-
-  if (good) {
-    console.log(`OK ${p.name}: ${p.mobile} -> ${p.target} (${files} fichiers source)`);
-    continue;
+  const src = path.join(root, p.src);
+  const dst = path.join(root, p.dst);
+  if (!existsSync(src)) throw new Error(`Source manquante: ${p.src}`);
+  mkdirSync(path.dirname(dst), { recursive: true });
+  // Replace symlink/dir with a real directory
+  if (existsSync(dst)) {
+    const st = statSync(dst, { throwIfNoEntry: false });
+    // lstat to detect symlink
+    const { lstatSync } = await import('node:fs');
+    const lst = lstatSync(dst);
+    if (lst.isSymbolicLink() || lst.isDirectory()) {
+      if (!dryRun) rmSync(dst, { recursive: true, force: true });
+      console.log(`${dryRun ? '[dry] ' : ''}reset ${p.dst}`);
+    }
   }
-
-  ok = false;
-  console.log(`MISMATCH ${p.name}: ${p.mobile} ${isLink ? `-> ${current}` : '(pas un symlink)'}`);
-  if (fix) {
-    mkdirSync(path.dirname(mobileAbs), { recursive: true });
-    rmSync(mobileAbs, { recursive: true, force: true });
-    symlinkSync(p.target, mobileAbs);
-    console.log(`  fixed: ${p.mobile} -> ${p.target}`);
-    ok = true;
+  if (!dryRun) mkdirSync(dst, { recursive: true });
+  for (const f of readdirSync(src)) {
+    const from = path.join(src, f);
+    if (!statSync(from).isFile()) continue;
+    if (dryRun) console.log(`[dry] copy ${p.src}/${f} -> ${p.dst}/${f}`);
+    else cpSync(from, path.join(dst, f));
+    copied++;
   }
 }
-
-if (!ok) {
-  console.log('Lance avec --fix pour recréer les symlinks.');
-  process.exit(1);
-}
+console.log(`${dryRun ? 'Would copy' : 'Copied'} ${copied} file(s) from web/public/images -> mobile/assets/images.`);
