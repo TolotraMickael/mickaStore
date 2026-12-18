@@ -1,8 +1,10 @@
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
@@ -43,6 +45,7 @@ interface AuthState {
     phone: string,
     password: string,
   ) => Promise<void>;
+  signInWithGoogle: (idToken: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -150,15 +153,22 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
           });
         }
         await sendEmailVerification(credential.user, {
-          url: "https://micka-store.vercel.app/auth/action",
+          url: "https://micka-store.vercel.app/",
           handleCodeInApp: false,
         }).catch(() => undefined);
+      },
+
+      signInWithGoogle: async (idToken) => {
+        if (!firebaseAuth) throw new Error("Firebase Auth n'est pas configuré.");
+        const credential = GoogleAuthProvider.credential(idToken);
+        const result = await signInWithCredential(firebaseAuth, credential);
+        await ensureProfile(result.user);
       },
 
       resetPassword: async (email) => {
         if (!firebaseAuth) throw new Error("Firebase Auth n'est pas configuré.");
         await sendPasswordResetEmail(firebaseAuth, email, {
-          url: "https://micka-store.vercel.app/auth/action",
+          url: "https://micka-store.vercel.app/",
           handleCodeInApp: false,
         });
       },

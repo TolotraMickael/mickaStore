@@ -167,7 +167,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
     }
     await sendEmailVerification(credential.user, {
-      url: `${window.location.origin}/auth/action`,
+      url: `${window.location.origin}/`,
       handleCodeInApp: false,
     });
   },
@@ -180,7 +180,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   resetPassword: async (email) => {
     await sendPasswordResetEmail(requireFirebaseAuth(), email, {
-      url: `${window.location.origin}/auth/action`,
+      url: `${window.location.origin}/`,
       handleCodeInApp: false,
     });
   },

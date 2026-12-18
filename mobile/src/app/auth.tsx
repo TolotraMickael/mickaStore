@@ -265,4 +265,33 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+  separatorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 2,
+  },
+  separatorLine: {
+    flex: 1,
+    height: 1,
+  },
+  separatorText: {
+    fontSize: 12,
+    fontWeight: "500",
+    paddingHorizontal: 4,
+  },
+  googleButton: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  googleButtonText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
 });
