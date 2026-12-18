@@ -35,10 +35,14 @@ function fromDoc<T extends { id: string }>(id: string, data: unknown): T {
 function mergeLocalGame<T extends Game>(game: T): T {
   const local = ALL_GAMES.find((item) => item.id === game.id || item.slug === game.slug);
   if (!local) return game;
+  const image =
+    game.image && /^https?:\/\//.test(game.image)
+      ? game.image
+      : local.image || game.image?.replace(/\.png$/i, ".webp");
   return {
     ...local,
     ...game,
-    image: game.image || local.image,
+    image,
     accent: game.accent || local.accent,
     initials: game.initials || local.initials,
     fields: game.fields?.length ? game.fields : local.fields,
