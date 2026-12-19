@@ -26,8 +26,8 @@ const STATUS_DOT: Record<OrderStatus, string> = {
   pending: "bg-instagram-yellow",
   processing: "bg-instagram-blue",
   delivered: "bg-instagram-green",
-  rejected: "bg-instagram-red",
-  refunded: "bg-muted-foreground",
+  rejected: "bg-instagram-yellow",
+  refunded: "bg-instagram-red",
 };
 
 export function OrderTimeline({

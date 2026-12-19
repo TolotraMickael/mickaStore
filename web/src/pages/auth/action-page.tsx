@@ -4,6 +4,7 @@ import {
   applyActionCode,
   checkActionCode,
   confirmPasswordReset,
+  signInWithEmailAndPassword,
   verifyPasswordResetCode,
 } from "firebase/auth";
 import {
@@ -181,12 +182,23 @@ export default function AuthActionPage() {
     }
     setSubmitting(true);
     try {
+      const email = state.status === "ready-reset" ? state.email : "";
       await confirmPasswordReset(firebaseAuth, oobCode, password);
+      let signedIn = false;
+      if (email) {
+        try {
+          await signInWithEmailAndPassword(firebaseAuth, email, password);
+          signedIn = true;
+        } catch {
+          // Le mot de passe est bien changé; la connexion auto a échoué.
+        }
+      }
       setState({
         status: "success",
         title: "Mot de passe modifié",
-        message:
-          "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+        message: signedIn
+          ? "Votre mot de passe a été réinitialisé et vous êtes maintenant connecté."
+          : "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
         action: "login",
       });
     } catch (error) {
@@ -270,6 +282,20 @@ export default function AuthActionPage() {
                 {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
                 Enregistrer le nouveau mot de passe
               </Button>
+
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                ou
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <Button asChild variant="outline" className="w-full">
+                <a href={`mickastore://auth/action?mode=${encodeURIComponent(mode ?? "")}&oobCode=${encodeURIComponent(oobCode ?? "")}`}>
+                  Ouvrir dans l'application MickaStore
+                </a>
+              </Button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                Sur mobile, ouvrez l'application pour réinitialiser et vous reconnecter automatiquement.
+              </p>
             </form>
           ) : null}
 
@@ -283,8 +309,13 @@ export default function AuthActionPage() {
                 <Button asChild className="w-full">
                   <Link to="/">Aller à l'accueil</Link>
                 </Button>
+                <Button asChild variant="outline" className="w-full">
+                  <a href={`mickastore://auth/action?mode=${encodeURIComponent(mode ?? "")}&oobCode=${encodeURIComponent(oobCode ?? "")}`}>
+                    Ouvrir l'application MickaStore
+                  </a>
+                </Button>
                 {continueUrl ? (
-                  <Button asChild variant="outline" className="w-full">
+                  <Button asChild variant="ghost" className="w-full">
                     <a href={continueUrl}>Continuer</a>
                   </Button>
                 ) : null}

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   Clock,
-  Lock,
   Mail,
   MessageCircle,
   Phone,
@@ -131,14 +130,6 @@ export function SiteFooter() {
                 >
                   <Phone className="size-4 shrink-0" /> {ADMIN_SMS_PHONE}
                 </a>
-              </li>
-              <li>
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center gap-2 hover:text-instagram-rose"
-                >
-                  <Lock className="size-4 shrink-0" /> Administration
-                </Link>
               </li>
             </ul>
           </div>

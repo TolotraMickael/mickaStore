@@ -32,7 +32,21 @@ const serverId = {
   required: true,
 };
 
-export const GAMES: Game[] = [
+/** Jeux non activés tant que l'admin ne les rend pas disponibles. */
+const DISABLED_BY_DEFAULT = new Set([
+  "mlbb",
+  "bloodstrike",
+  "arenabreakout",
+  "farlight84",
+  "genshin",
+  "hsr",
+  "honorofkings",
+  "magicchess",
+  "sausageman",
+  "wuwa",
+]);
+
+const BASE_GAMES: Game[] = [
   {
     id: "pubg",
     slug: "pubg-mobile",
@@ -202,6 +216,10 @@ export const GAMES: Game[] = [
     deliveryMinutes: 15,
   },
 ];
+
+export const GAMES: Game[] = BASE_GAMES.map((game) =>
+  DISABLED_BY_DEFAULT.has(game.id) ? { ...game, active: false } : game,
+);
 
 interface Tier {
   name: string;

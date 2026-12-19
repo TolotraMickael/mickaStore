@@ -230,6 +230,21 @@ export default function AccountScreen() {
         )}
       </Card>
 
+      {isAuthenticated && profile?.role === "admin" ? (
+        <Card style={{ gap: 12 }}>
+          <SectionTitle title="Administration" />
+          <Text style={[styles.versionHint, { color: colors.muted }]}>
+            Gérez les commandes et le catalogue depuis l&apos;espace admin web.
+          </Text>
+          <Button
+            label="Ouvrir l'administration web"
+            variant="outline"
+            icon="shield-checkmark-outline"
+            onPress={() => void Linking.openURL("https://micka-store.vercel.app/admin")}
+          />
+        </Card>
+      ) : null}
+
       {isAuthenticated ? (
         <Button
           label="Se déconnecter"

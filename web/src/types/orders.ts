@@ -49,16 +49,16 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   processing: "En cours de traitement",
   delivered: "Livrée",
   rejected: "Rejetée",
-  refunded: "Remboursée",
+  refunded: "Annulée",
 };
 
 export const ORDER_STATUS_TONES: Record<
   OrderStatus,
-  "default" | "secondary" | "success" | "warning" | "outline"
+  "default" | "secondary" | "success" | "warning" | "danger" | "outline"
 > = {
   pending: "warning",
   processing: "default",
   delivered: "success",
-  rejected: "outline",
-  refunded: "secondary",
+  rejected: "warning",
+  refunded: "danger",
 };

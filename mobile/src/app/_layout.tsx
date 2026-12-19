@@ -1,5 +1,11 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import { Stack, useRouter, useSegments } from "expo-router";
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -93,6 +99,7 @@ export default function RootLayout() {
             name="auth"
             options={{ title: "Connexion", headerShown: false }}
           />
+          <Stack.Screen name="auth/action" options={{ title: "Réinitialisation" }} />
           <Stack.Screen name="tracking" options={{ title: "Suivi de commande" }} />
           <Stack.Screen name="a-propos" options={{ title: "À propos" }} />
         </Stack>

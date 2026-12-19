@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Fingerprint,
   KeyRound,
   Lock,
   Plus,
@@ -21,14 +20,9 @@ import { useWalletTransactions } from "@/hooks/use-orders";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { formatAr, formatDate } from "@/lib/format";
 import {
-  clearWalletBiometric,
   clearWalletPin,
-  hasWalletBiometric,
   hasWalletPin,
-  isBiometricAvailable,
-  registerWalletBiometric,
   setWalletPin,
-  verifyWalletBiometric,
   verifyWalletPin,
 } from "@/lib/wallet-lock";
 import { useAuthStore } from "@/store/auth-store";
@@ -83,9 +77,7 @@ export default function WalletPage() {
   const transactions = useWalletTransactions(user?.uid);
 
   const [pinConfigured, setPinConfigured] = useState(hasWalletPin());
-  const [bioConfigured, setBioConfigured] = useState(hasWalletBiometric());
-  const [bioAvailable, setBioAvailable] = useState(false);
-  const [unlocked, setUnlocked] = useState(() => !hasWalletPin() && !hasWalletBiometric());
+  const [unlocked, setUnlocked] = useState(() => !hasWalletPin());
 
   const [pinInput, setPinInput] = useState("");
   const [pinConfirm, setPinConfirm] = useState("");
@@ -101,13 +93,8 @@ export default function WalletPage() {
   });
 
   useEffect(() => {
-    void isBiometricAvailable().then(setBioAvailable);
-  }, []);
-
-  useEffect(() => {
     setPinConfigured(hasWalletPin());
-    setBioConfigured(hasWalletBiometric());
-    setUnlocked(!hasWalletPin() && !hasWalletBiometric());
+    setUnlocked(!hasWalletPin());
   }, [user?.uid]);
 
   if (!user) {
@@ -127,7 +114,7 @@ export default function WalletPage() {
     );
   }
 
-  const lockRequired = pinConfigured || bioConfigured;
+  const lockRequired = pinConfigured;
 
   const handleUnlockPin = async () => {
     setPinError(null);
@@ -140,20 +127,6 @@ export default function WalletPage() {
       } else {
         setPinError("Code PIN incorrect.");
       }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleUnlockBio = async () => {
-    setPinError(null);
-    setBusy(true);
-    try {
-      const ok = await verifyWalletBiometric();
-      if (ok) setUnlocked(true);
-      else setPinError("Vérification biométrique échouée.");
-    } catch {
-      setPinError("Empreinte/Face ID indisponible ou annulée.");
     } finally {
       setBusy(false);
     }
@@ -182,29 +155,10 @@ export default function WalletPage() {
     }
   };
 
-  const handleRegisterBio = async () => {
-    setPinError(null);
-    setBusy(true);
-    try {
-      await registerWalletBiometric(user.email || user.uid);
-      setBioConfigured(true);
-    } catch (e) {
-      setPinError(e instanceof Error ? e.message : "Impossible d'activer l'empreinte.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const removePin = () => {
     clearWalletPin();
     setPinConfigured(false);
-    if (!hasWalletBiometric()) setUnlocked(true);
-  };
-
-  const removeBio = () => {
-    clearWalletBiometric();
-    setBioConfigured(false);
-    if (!hasWalletPin()) setUnlocked(true);
+    setUnlocked(true);
   };
 
   if (lockRequired && !unlocked) {
@@ -220,31 +174,23 @@ export default function WalletPage() {
           </p>
 
           <div className="mt-6 space-y-4">
-            {pinConfigured ? (
-              <div className="space-y-3">
-                <label className="block text-sm font-medium">
-                  Code PIN (5 chiffres)
-                  <Input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={5}
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                    className="mt-1 text-center text-lg tracking-[0.4em]"
-                    placeholder="•••••"
-                  />
-                </label>
-                <Button className="w-full" onClick={() => void handleUnlockPin()} disabled={busy || pinInput.length !== 5}>
-                  <KeyRound className="size-4" /> Déverrouiller avec le PIN
-                </Button>
-              </div>
-            ) : null}
-
-            {bioConfigured ? (
-              <Button variant="outline" className="w-full" onClick={() => void handleUnlockBio()} disabled={busy}>
-                <Fingerprint className="size-4" /> Utiliser l'empreinte / Face ID
+            <div className="space-y-3">
+              <label className="block text-sm font-medium">
+                Code PIN (5 chiffres)
+                <Input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                  className="mt-1 text-center text-lg tracking-[0.4em]"
+                  placeholder="•••••"
+                />
+              </label>
+              <Button className="w-full" onClick={() => void handleUnlockPin()} disabled={busy || pinInput.length !== 5}>
+                <KeyRound className="size-4" /> Déverrouiller avec le PIN
               </Button>
-            ) : null}
+            </div>
 
             {pinError ? (
               <p className="rounded-md bg-destructive/10 p-3 text-xs font-medium text-destructive">{pinError}</p>
@@ -340,32 +286,15 @@ export default function WalletPage() {
 
         <article className="rounded-lg border border-border bg-card p-5 shadow-card">
           <span className="grid size-10 place-items-center rounded-lg bg-brand-soft text-instagram-rose">
-            <Fingerprint className="size-5" />
+            <ShieldCheck className="size-5" />
           </span>
           <div className="mt-3 flex items-center gap-2">
-            <h2 className="text-sm font-bold">{t("wallet.fingerprint")}</h2>
-            <Badge variant="secondary">
-              {bioConfigured ? "Activé" : bioAvailable ? "Disponible" : "Non disponible"}
-            </Badge>
+            <h2 className="text-sm font-bold">Sécurité du portefeuille</h2>
+            <Badge variant="secondary">{pinConfigured ? "PIN activé" : "PIN non configuré"}</Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Déverrouillez votre portefeuille avec l'empreinte ou Face ID (si votre appareil le supporte).
+            Sur le web, l'accès au portefeuille est protégé par un code PIN à 5 chiffres (stocké localement sur cet appareil).
           </p>
-          {pinError && setupMode !== "set-pin" ? <p className="mt-3 text-xs font-medium text-destructive">{pinError}</p> : null}
-          <div className="mt-4 flex gap-2">
-            {bioConfigured ? (
-              <Button size="sm" variant="ghost" onClick={removeBio}>Désactiver</Button>
-            ) : (
-              <Button size="sm" variant="outline" onClick={() => void handleRegisterBio()} disabled={busy || !bioAvailable}>
-                Activer l'empreinte
-              </Button>
-            )}
-          </div>
-          {!bioAvailable ? (
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              Nécessite un appareil compatible et une connexion sécurisée (HTTPS).
-            </p>
-          ) : null}
         </article>
       </div>
 

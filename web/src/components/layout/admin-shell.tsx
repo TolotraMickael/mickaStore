@@ -1,0 +1,143 @@
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  BarChart3,
+  ClipboardList,
+  ExternalLink,
+  LayoutGrid,
+  Settings,
+  ShieldCheck,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useAuthStore } from "@/store/auth-store";
+import { useThemeStore } from "@/store/theme-store";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { to: "/admin", label: "Commandes", icon: ClipboardList, end: true },
+  { to: "/admin/catalogue", label: "Catalogue", icon: LayoutGrid, end: false },
+  { to: "/admin/clients", label: "Clients", icon: Users, end: false },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3, end: false },
+  {
+    to: "/admin/configuration",
+    label: "Configuration",
+    icon: Settings,
+    end: false,
+  },
+] as const;
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    "relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+    isActive
+      ? "text-[#E1306C] after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:admin-gradient"
+      : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
+  );
+
+export function AdminShell() {
+  const initAuth = useAuthStore((state) => state.init);
+  const initTheme = useThemeStore((state) => state.initTheme);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    initTheme();
+  }, [initTheme]);
+
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
+
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+    return () => useThemeStore.getState().initTheme();
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return (
+    <div className="min-h-dvh bg-[#0c0c0f] text-zinc-100">
+      <header className="sticky top-0 z-40 border-b border-[#26262c] bg-[#0c0c0f]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+          <Link
+            to="/admin"
+            className="flex items-center gap-3 rounded-md focus-ring"
+            aria-label="MickaStore Administration"
+          >
+            <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-white shadow-card">
+              <Zap className="size-5" fill="currentColor" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-base font-extrabold tracking-tight">
+                Micka<span className="text-gradient">Store</span>
+              </p>
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <ShieldCheck className="size-3" /> Administration
+                <span className="rounded-full border border-[#2c2c34] bg-[#101014] px-1.5 py-0.5 text-[9px] font-bold text-zinc-400">
+                  v2.4
+                </span>
+              </p>
+            </div>
+          </Link>
+
+          <nav className="hidden items-center gap-0.5 lg:flex">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+                {item.label}
+              </NavLink>
+            ))}
+            <Link
+              to="/"
+              className="ml-2 inline-flex items-center gap-2 rounded-lg border border-[#26262c] bg-[#16161a] px-3 py-2 text-sm font-semibold text-zinc-400 transition-colors hover:text-zinc-100"
+            >
+              Voir le site <ExternalLink className="size-3.5" />
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link
+              to="/"
+              aria-label="Voir le site"
+              className="grid size-8 place-items-center rounded-lg border border-[#26262c] bg-[#16161a] text-zinc-400"
+            >
+              <ExternalLink className="size-4" />
+            </Link>
+            <span className="rounded-full border border-[#E1306C]/30 bg-[#E1306C]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E1306C]">
+              Admin
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
+        <Outlet />
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#26262c] bg-[#0e0e11]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        <div className="grid grid-cols-5">
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "flex flex-col items-center gap-1 px-1 py-3 text-center text-[10px] font-semibold leading-tight",
+                    isActive ? "text-[#E1306C]" : "text-zinc-500",
+                  )
+                }
+              >
+                <Icon className="size-5" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

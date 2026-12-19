@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 import { Gift } from "lucide-react";
 import { GameCard } from "@/components/catalog/game-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGiftCards } from "@/hooks/use-catalog";
+import { useGiftCards, useProducts } from "@/hooks/use-catalog";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
 export default function GiftCardsPage() {
   const { t } = useTranslation();
   const giftCards = useGiftCards();
+  const products = useProducts();
 
   usePageMeta({
     title: "Cartes cadeaux - Google Play, Steam, PlayStation",
@@ -39,7 +40,7 @@ export default function GiftCardsPage() {
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {(giftCards.data ?? []).map((card) => (
-            <GameCard key={card.id} game={card} />
+            <GameCard key={card.id} game={card} products={products.data ?? []} />
           ))}
         </div>
       )}

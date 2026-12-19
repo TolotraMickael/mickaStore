@@ -23,6 +23,7 @@ import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
+import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useVerifyFF } from "@/lib/use-verify-ff";
 import { useVerifyPubg } from "@/lib/use-verify-pubg";
 import { useTheme } from "@/lib/theme";
@@ -83,6 +84,17 @@ export default function GameScreen() {
       <View style={styles.center}>
         <Text style={[styles.centerText, { color: colors.muted }]}>
           Cette offre est introuvable.
+        </Text>
+        <Button label="Retour à la boutique" variant="outline" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  if (isGameUnavailable(game, products)) {
+    return (
+      <View style={styles.center}>
+        <Text style={[styles.centerText, { color: colors.muted }]}>
+          Cette offre est indisponible à l'achat pour le moment.
         </Text>
         <Button label="Retour à la boutique" variant="outline" onPress={() => router.back()} />
       </View>

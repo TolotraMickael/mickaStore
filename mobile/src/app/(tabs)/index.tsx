@@ -202,15 +202,15 @@ export default function ShopScreen() {
       return 2;
     };
     return [...base].sort((a, b) => {
-      const au = isGameUnavailable(a.id) ? 1 : 0;
-      const bu = isGameUnavailable(b.id) ? 1 : 0;
+      const au = isGameUnavailable(a, products) ? 1 : 0;
+      const bu = isGameUnavailable(b, products) ? 1 : 0;
       if (au !== bu) return au - bu;
       const ap = availablePriority(a.id);
       const bp = availablePriority(b.id);
       if (ap !== bp) return ap - bp;
       return (a.order ?? 999) - (b.order ?? 999);
     });
-  }, [giftCards, games, search, tab]);
+  }, [giftCards, games, products, search, tab]);
 
   const sortedAvailable = (list: Game[] | null) => {
     const arr = list ?? [];
@@ -220,8 +220,8 @@ export default function ShopScreen() {
       return 2;
     };
     return [...arr].sort((a, b) => {
-      const au = isGameUnavailable(a.id) ? 1 : 0;
-      const bu = isGameUnavailable(b.id) ? 1 : 0;
+      const au = isGameUnavailable(a, products) ? 1 : 0;
+      const bu = isGameUnavailable(b, products) ? 1 : 0;
       if (au !== bu) return au - bu;
       const ap = availablePriority(a.id);
       const bp = availablePriority(b.id);
@@ -232,16 +232,21 @@ export default function ShopScreen() {
 
   const heroOffers = useMemo(
     () =>
-      HERO_OFFERS.filter((o) => !isGameUnavailable(o.id)).sort((a, b) => {
+      HERO_OFFERS.filter((o) => {
+        const game = (games ?? []).find(
+          (item) => item.id === o.id || item.slug === o.slug,
+        );
+        return game ? !isGameUnavailable(game, products) : false;
+      }).sort((a, b) => {
         const ap = a.id === "pubg" ? 0 : a.id === "freefire" ? 1 : 2;
         const bp = b.id === "pubg" ? 0 : b.id === "freefire" ? 1 : 2;
         if (ap !== bp) return ap - bp;
         return 0;
       }),
-    [],
+    [games, products],
   );
 
-  const featuredFromSorted = sortedAvailable(games).find((g) => !isGameUnavailable(g.id)) ?? (games ?? [])[0];
+  const featuredFromSorted = sortedAvailable(games).find((g) => !isGameUnavailable(g, products)) ?? (games ?? [])[0];
   const featured = featuredFromSorted;
   const featuredProduct =
     products.find(
@@ -369,7 +374,7 @@ export default function ShopScreen() {
           {heroOffers.map((offer, idx) => {
             const g = (games ?? []).find((x) => x.slug === offer.slug) ?? (games ?? []).find((x) => x.id === offer.id);
             const bg = g ? gameBackground(g) ?? gameImage(g) : null;
-            const isUnavailable = isGameUnavailable(offer.id);
+            const isUnavailable = g ? isGameUnavailable(g, products) : true;
             return (
               <Pressable
                 key={offer.id}
@@ -563,7 +568,7 @@ export default function ShopScreen() {
           <View style={styles.grid}>
             {filteredGames.slice(0, 8).map((game) => (
               <View key={game.id} style={styles.gridItem}>
-                <GameCard game={game} />
+                <GameCard game={game} products={products} />
               </View>
             ))}
           </View>

@@ -4,16 +4,17 @@ import { ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { isGameUnavailable } from "@/lib/unavailable-games";
-import type { Game } from "@/types/catalog";
+import type { Game, Product } from "@/types/catalog";
 
 interface GameCardProps {
   game: Game;
+  products?: Product[];
   className?: string;
 }
 
-export function GameCard({ game, className }: GameCardProps) {
+export function GameCard({ game, products = [], className }: GameCardProps) {
   const { t } = useTranslation();
-  const unavailable = isGameUnavailable(game.id);
+  const unavailable = isGameUnavailable(game, products);
 
   const cardInner = (
     <>

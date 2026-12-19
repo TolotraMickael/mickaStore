@@ -27,6 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useGame, useProducts } from "@/hooks/use-catalog";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { formatAr } from "@/lib/format";
+import { isGameUnavailable } from "@/lib/unavailable-games";
 import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify";
 import { useVerifyFF } from "@/lib/use-verify-ff";
 import { useVerifyPubg } from "@/lib/use-verify-pubg";
@@ -126,6 +127,21 @@ export default function GamePage() {
   }
 
   const currentGame = game.data;
+  if (isGameUnavailable(currentGame, products.data ?? [])) {
+    return (
+      <div className="container-page py-20 text-center">
+        <h1 className="text-2xl font-extrabold">{currentGame.name}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Cette offre est indisponible à l'achat pour le moment.
+        </p>
+        <Button className="mt-6" asChild>
+          <Link to="/">
+            <ArrowLeft className="size-4" /> {t("nav.home")}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
   const isFreeFire = currentGame?.id === "freefire";
   const isPubg = currentGame?.id === "pubg";
   const missingField = currentGame.fields.some(
@@ -211,7 +227,7 @@ export default function GamePage() {
           />
           {currentGame.image ? (
             <img
-              src={currentGame.image.replace(".png", "-bg.png")}
+              src={currentGame.image.replace(/\.(png|webp|jpe?g|avif)$/i, "-bg.webp")}
               alt=""
               className="absolute inset-0 size-full object-cover"
               onError={(event) => {

@@ -13,6 +13,7 @@ const badgeVariants = cva(
           "border-transparent bg-instagram-green/10 text-instagram-green",
         warning:
           "border-transparent bg-instagram-yellow/10 text-instagram-yellow",
+        danger: "border-transparent bg-instagram-red/10 text-instagram-red",
         outline: "border-border text-foreground",
       },
     },

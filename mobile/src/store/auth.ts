@@ -168,7 +168,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       resetPassword: async (email) => {
         if (!firebaseAuth) throw new Error("Firebase Auth n'est pas configuré.");
         await sendPasswordResetEmail(firebaseAuth, email, {
-          url: "https://micka-store.vercel.app/",
+          url: "https://micka-store.vercel.app/auth/action",
           handleCodeInApp: false,
         });
       },

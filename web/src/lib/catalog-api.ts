@@ -89,27 +89,39 @@ function withTimeout<T>(promise: Promise<T>, ms = 8_000): Promise<T> {
   });
 }
 
-export async function fetchGames(): Promise<Game[]> {
-  if (!firebaseDb || !canUseFirestore()) return GAMES;
+export async function fetchGames(options?: { includeInactive?: boolean }): Promise<Game[]> {
+  // Les cartes indisponibles restent affichées sur l'accueil, mais non cliquables.
+  const includeInactive = options?.includeInactive ?? true;
+  if (!firebaseDb || !canUseFirestore()) {
+    const list = GAMES;
+    return includeInactive ? list : list.filter((g) => g.active !== false);
+  }
   try {
     const snapshot = await withTimeout(
       getDocs(
         query(collection(firebaseDb, "games"), orderBy("order", "asc")),
       ),
     );
-    if (snapshot.empty) return GAMES;
-    return snapshot.docs
-      .map((item) => mergeLocalGame(fromDoc<Game>(item.id, item.data())))
-      .filter((game) => game.category === "topup");
+    const list = snapshot.empty
+      ? GAMES
+      : snapshot.docs
+          .map((item) => mergeLocalGame(fromDoc<Game>(item.id, item.data())))
+          .filter((game) => game.category === "topup");
+    return includeInactive ? list : list.filter((game) => game.active !== false);
   } catch (error) {
     markFirestoreDown();
     console.warn("[catalog] Firestore indisponible, catalogue local utilisé", error);
-    return GAMES;
+    const list = GAMES;
+    return includeInactive ? list : list.filter((g) => g.active !== false);
   }
 }
 
-export async function fetchGiftCards(): Promise<Game[]> {
-  if (!firebaseDb || !canUseFirestore()) return GIFTCARDS;
+export async function fetchGiftCards(options?: { includeInactive?: boolean }): Promise<Game[]> {
+  // Les cartes indisponibles restent affichées sur l'accueil, mais non cliquables.
+  const includeInactive = options?.includeInactive ?? true;
+  if (!firebaseDb || !canUseFirestore()) {
+    return includeInactive ? GIFTCARDS : GIFTCARDS.filter((g) => g.active !== false);
+  }
   try {
     const snapshot = await withTimeout(
       getDocs(
@@ -120,32 +132,41 @@ export async function fetchGiftCards(): Promise<Game[]> {
         ),
       ),
     );
-    if (snapshot.empty) return GIFTCARDS;
-    return snapshot.docs.map((item) => mergeLocalGame(fromDoc<Game>(item.id, item.data())));
+    const list = snapshot.empty
+      ? GIFTCARDS
+      : snapshot.docs.map((item) => mergeLocalGame(fromDoc<Game>(item.id, item.data())));
+    return includeInactive ? list : list.filter((game) => game.active !== false);
   } catch (error) {
     markFirestoreDown();
     console.warn("[catalog] Firestore indisponible, cartes locales utilisées", error);
-    return GIFTCARDS;
+    return includeInactive ? GIFTCARDS : GIFTCARDS.filter((g) => g.active !== false);
   }
 }
 
-export async function fetchProducts(gameId?: string): Promise<Product[]> {
+export async function fetchProducts(
+  gameId?: string,
+  options?: { includeInactive?: boolean },
+): Promise<Product[]> {
+  // Les cartes indisponibles restent affichées sur l'accueil, mais non cliquables.
+  const includeInactive = options?.includeInactive ?? true;
   if (!firebaseDb || !canUseFirestore()) {
-    return gameId ? productsForGame(gameId) : ALL_PRODUCTS;
+    const list = gameId ? productsForGame(gameId) : ALL_PRODUCTS;
+    return includeInactive ? list : list.filter((p) => p.active !== false && p.inStock !== false);
   }
   try {
     const base = collection(firebaseDb, "products");
     const snapshot = await withTimeout(
       getDocs(gameId ? query(base, where("gameId", "==", gameId)) : base),
     );
-    if (snapshot.empty) {
-      return gameId ? productsForGame(gameId) : ALL_PRODUCTS;
-    }
-    return snapshot.docs.map((item) => fromDoc<Product>(item.id, item.data()));
+    const list = snapshot.empty
+      ? (gameId ? productsForGame(gameId) : ALL_PRODUCTS)
+      : snapshot.docs.map((item) => fromDoc<Product>(item.id, item.data()));
+    return includeInactive ? list : list.filter((p) => p.active !== false && p.inStock !== false);
   } catch (error) {
     markFirestoreDown();
     console.warn("[catalog] Firestore indisponible, produits locaux utilisés", error);
-    return gameId ? productsForGame(gameId) : ALL_PRODUCTS;
+    const list = gameId ? productsForGame(gameId) : ALL_PRODUCTS;
+    return includeInactive ? list : list.filter((p) => p.active !== false && p.inStock !== false);
   }
 }
 

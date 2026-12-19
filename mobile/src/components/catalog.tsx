@@ -8,7 +8,7 @@ import { gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
 import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useTheme } from "@/lib/theme";
-import type { Game } from "@/types/catalog";
+import type { Game, Product } from "@/types/catalog";
 import {
   ORDER_STATUS_LABELS,
   type OrderStatus,
@@ -21,8 +21,8 @@ const STATUS_TONE: Record<
   pending: "warning",
   processing: "default",
   delivered: "success",
-  rejected: "danger",
-  refunded: "muted",
+  rejected: "warning",
+  refunded: "danger",
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
@@ -31,16 +31,18 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 
 export function GameCard({
   game,
+  products = [],
   style,
 }: {
   game: Game;
+  products?: Product[];
   style?: import("react-native").StyleProp<import("react-native").ViewStyle>;
 }) {
   const { colors } = useTheme();
   const router = useRouter();
   const gradient = gameGradient(game);
   const source = gameImage(game);
-  const unavailable = isGameUnavailable(game.id);
+  const unavailable = isGameUnavailable(game, products);
 
   return (
     <Pressable

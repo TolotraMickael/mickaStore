@@ -5,20 +5,20 @@ import { GameCard } from "@/components/catalog/game-card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useGames, useGiftCards } from "@/hooks/use-catalog";
+import { useGames, useGiftCards, useProducts } from "@/hooks/use-catalog";
 import { isGameUnavailable } from "@/lib/unavailable-games";
-import type { Game } from "@/types/catalog";
+import type { Game, Product } from "@/types/catalog";
 
 
-function sortGamesForHome(games: Game[]) {
+function sortGamesForHome(games: Game[], products: Product[]) {
   const availablePriority = (id: string) => {
     if (id === "pubg") return 0;
     if (id === "freefire") return 1;
     return 2;
   };
   return [...games].sort((a, b) => {
-    const au = isGameUnavailable(a.id) ? 1 : 0;
-    const bu = isGameUnavailable(b.id) ? 1 : 0;
+    const au = isGameUnavailable(a, products) ? 1 : 0;
+    const bu = isGameUnavailable(b, products) ? 1 : 0;
     if (au !== bu) return au - bu;
     const ap = availablePriority(a.id);
     const bp = availablePriority(b.id);
@@ -29,10 +29,12 @@ function sortGamesForHome(games: Game[]) {
 
 function CatalogGrid({
   games,
+  products,
   query,
   loading,
 }: {
   games: Game[];
+  products: Product[];
   query: string;
   loading: boolean;
 }) {
@@ -45,7 +47,7 @@ function CatalogGrid({
           game.publisher.toLowerCase().includes(normalized),
       )
     : games;
-  const sorted = sortGamesForHome(filtered);
+  const sorted = sortGamesForHome(filtered, products);
 
   if (loading) {
     return (
@@ -74,7 +76,7 @@ function CatalogGrid({
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {sorted.map((game) => (
-        <GameCard key={game.id} game={game} />
+        <GameCard key={game.id} game={game} products={products} />
       ))}
     </div>
   );
@@ -85,6 +87,7 @@ export function CatalogSection() {
   const [query, setQuery] = useState("");
   const games = useGames();
   const giftCards = useGiftCards();
+  const products = useProducts();
 
   return (
     <section id="catalogue" className="container-page scroll-mt-20 py-12">
@@ -124,6 +127,7 @@ export function CatalogSection() {
         <TabsContent value="topup">
           <CatalogGrid
             games={games.data ?? []}
+            products={products.data ?? []}
             query={query}
             loading={games.isLoading}
           />
@@ -131,6 +135,7 @@ export function CatalogSection() {
         <TabsContent value="giftcards">
           <CatalogGrid
             games={giftCards.data ?? []}
+            products={products.data ?? []}
             query={query}
             loading={giftCards.isLoading}
           />

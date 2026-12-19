@@ -55,6 +55,9 @@ function authErrorMessage(error: unknown, fallback: string): string {
     case "auth/wrong-password":
     case "auth/user-not-found":
       return "E-mail ou mot de passe incorrect.";
+    case "auth/invalid-email":
+    case "auth/missing-email":
+      return "Indiquez une adresse e-mail valide.";
     case "auth/too-many-requests":
       return "Trop de tentatives. Réessayez dans quelques minutes.";
     case "auth/popup-closed-by-user":
@@ -83,10 +86,12 @@ export function AuthDialog() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resetMode, setResetMode] = useState(false);
 
   useEffect(() => {
     setError(null);
     setNotice(null);
+    setResetMode(false);
   }, [mode, open]);
 
   const run = async (action: () => Promise<void>, success?: string) => {
@@ -116,11 +121,53 @@ export function AuthDialog() {
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? null : close())}>
       <DialogContent>
-        <DialogTitle>{t("auth.loginTitle")}</DialogTitle>
+        <DialogTitle>{resetMode ? "Mot de passe oublié" : t("auth.loginTitle")}</DialogTitle>
         <DialogDescription className="mt-1">
-          {t("home.heroSubtitle")}
+          {resetMode
+            ? "Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation."
+            : t("home.heroSubtitle")}
         </DialogDescription>
 
+        {resetMode ? (
+          <form
+            className="mt-5 space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void run(
+                () => resetPassword(email.trim()),
+                "E-mail de réinitialisation envoyé. Vérifiez votre boîte mail.",
+              );
+            }}
+          >
+            <label className="block text-sm font-medium">
+              {t("auth.email")}
+              <Input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="mt-1"
+                placeholder="vous@exemple.com"
+              />
+            </label>
+            <Button type="submit" className="w-full" disabled={pending}>
+              {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+              Envoyer le lien
+            </Button>
+            <button
+              type="button"
+              className="w-full text-center text-sm font-medium text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                setResetMode(false);
+                setError(null);
+                setNotice(null);
+              }}
+            >
+              Retour à la connexion
+            </button>
+          </form>
+        ) : (
         <Tabs
           value={mode}
           onValueChange={(value) => setMode(value === "register" ? "register" : "login")}
@@ -164,18 +211,19 @@ export function AuthDialog() {
                   className="mt-1"
                 />
               </label>
-              <button
-                type="button"
-                className="text-xs font-medium text-instagram-blue hover:underline"
-                onClick={() =>
-                  void run(
-                    () => resetPassword(email.trim()),
-                    "E-mail de réinitialisation envoyé.",
-                  )
-                }
-              >
-                {t("auth.forgot")}
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  className="text-xs font-medium text-instagram-blue hover:underline"
+                  onClick={() => {
+                    setError(null);
+                    setNotice(null);
+                    setResetMode(true);
+                  }}
+                >
+                  {t("auth.forgot")}
+                </button>
+              </div>
               <Button type="submit" className="w-full" disabled={pending}>
                 {pending ? <Loader2 className="size-4 animate-spin" /> : null}
                 {t("auth.submitLogin")}
@@ -247,24 +295,27 @@ export function AuthDialog() {
             </form>
           </TabsContent>
         </Tabs>
+        )}
 
-        <div className="mt-4 space-y-3">
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            ou
-            <span className="h-px flex-1 bg-border" />
+        {!resetMode ? (
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              ou
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={pending}
+              onClick={() => void run(() => signInWithGoogle())}
+            >
+              <GoogleIcon />
+              {t("auth.google")}
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={pending}
-            onClick={() => void run(() => signInWithGoogle())}
-          >
-            <GoogleIcon />
-            {t("auth.google")}
-          </Button>
-        </div>
+        ) : null}
 
         {!isFirebaseConfigured ? (
           <p className="mt-4 rounded-md bg-instagram-yellow/10 p-3 text-xs text-instagram-yellow">

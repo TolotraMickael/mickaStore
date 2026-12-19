@@ -7,7 +7,6 @@ import {
   Mail,
   MessageCircle,
   Package,
-  Search,
   ShieldCheck,
   User,
   Wallet,
@@ -20,7 +19,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { SUPPORT_EMAIL } from "@/lib/constants";
-import { formatAr } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { useAuthStore } from "@/store/auth-store";
 import { useUiStore } from "@/store/ui-store";
@@ -152,23 +150,9 @@ export default function ProfilePage() {
                   {profile?.email ?? user.email ?? t("profile.notProvided")}
                 </p>
               </div>
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/portefeuille">
-                  <Wallet className="size-4" />
-                  {formatAr(profile?.balanceAr ?? 0)}
-                </Link>
-              </Button>
             </div>
 
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg bg-muted/50 p-3">
-                <dt className="text-xs text-muted-foreground">
-                  {t("profile.balance")}
-                </dt>
-                <dd className="mt-1 text-sm font-bold">
-                  {formatAr(profile?.balanceAr ?? 0)}
-                </dd>
-              </div>
+            <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg bg-muted/50 p-3">
                 <dt className="text-xs text-muted-foreground">
                   {t("profile.phone")}
@@ -197,6 +181,13 @@ export default function ProfilePage() {
           <section>
             <h2 className="text-lg font-bold">{t("profile.quickLinks")}</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {profile?.role === "admin" ? (
+                <QuickLink
+                  to="/admin"
+                  icon={ShieldCheck}
+                  label="Administration"
+                />
+              ) : null}
               <QuickLink
                 to="/portefeuille"
                 icon={Wallet}
@@ -208,22 +199,10 @@ export default function ProfilePage() {
                 label={t("nav.orders")}
               />
               <QuickLink
-                to="/suivi"
-                icon={Search}
-                label={t("nav.track")}
-              />
-              <QuickLink
                 to="/recharger"
                 icon={Wallet}
                 label={t("profile.topup")}
               />
-              {profile?.role === "admin" ? (
-                <QuickLink
-                  to="/admin"
-                  icon={ShieldCheck}
-                  label="Administration"
-                />
-              ) : null}
             </div>
           </section>
         </div>

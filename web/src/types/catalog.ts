@@ -20,6 +20,8 @@ export interface Game {
   fields: GameField[];
   /** Délai de livraison affiché, en minutes. */
   deliveryMinutes: number;
+  /** Indisponible à l'achat = carte affichée mais non cliquable. */
+  active?: boolean;
 }
 
 export interface Product {
@@ -31,6 +33,10 @@ export interface Product {
   oldPriceAr?: number;
   badge?: string;
   popular?: boolean;
+  /** Indisponible à l'achat = carte affichée mais non cliquable. */
+  active?: boolean;
+  /** Rupture de stock = produit non achetable. */
+  inStock?: boolean;
 }
 
 export interface WalletTransaction {

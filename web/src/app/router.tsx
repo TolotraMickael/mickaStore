@@ -1,5 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
+import { AdminShell } from "@/components/layout/admin-shell";
 import { AppShell } from "@/components/layout/app-shell";
+import AdminAnalyticsPage from "@/pages/admin/admin-analytics-page";
+import AdminCatalogPage from "@/pages/admin/admin-catalog-page";
+import AdminClientsPage from "@/pages/admin/admin-clients-page";
+import AdminConfigPage from "@/pages/admin/admin-config-page";
 import AdminPage from "@/pages/admin/admin-page";
 import AuthActionPage from "@/pages/auth/action-page";
 import CartPage from "@/pages/cart/cart-page";
@@ -41,8 +46,17 @@ export const router = createBrowserRouter([
       { path: "/auth/action", element: <AuthActionPage /> },
       { path: "/mentions-legales", element: <TermsPage /> },
       { path: "/confidentialite", element: <PrivacyPage /> },
-      { path: "/admin", element: <AdminPage /> },
       { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+  {
+    element: <AdminShell />,
+    children: [
+      { path: "/admin", element: <AdminPage /> },
+      { path: "/admin/catalogue", element: <AdminCatalogPage /> },
+      { path: "/admin/clients", element: <AdminClientsPage /> },
+      { path: "/admin/analytics", element: <AdminAnalyticsPage /> },
+      { path: "/admin/configuration", element: <AdminConfigPage /> },
     ],
   },
 ]);
