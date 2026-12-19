@@ -4,6 +4,7 @@ import {
   openUpdate,
   type UpdateManifest,
 } from "@/lib/update";
+import { useStoreSettingsStore } from "@/store/settings";
 
 type UpdateState = {
   manifest: UpdateManifest | null;
@@ -29,8 +30,27 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     set({ checking: true, error: null });
     try {
       const manifest = await checkForUpdate();
-      set({ manifest, checking: false, checked: true, error: null });
-      return manifest;
+      if (!manifest) {
+        set({ manifest: null, checking: false, checked: true, error: null });
+        return null;
+      }
+      const settingsStore = useStoreSettingsStore.getState();
+      const settings = settingsStore.initialized
+        ? settingsStore.settings
+        : await settingsStore.init().then(() => useStoreSettingsStore.getState().settings);
+      const configuredCode = Number(settings.apkVersionCode || 0);
+      const merged: UpdateManifest = {
+        ...manifest,
+        apkUrl: settings.apkUrl?.trim() || manifest.apkUrl,
+        versionName: settings.apkVersionName?.replace(/^v/i, "") || manifest.versionName,
+        versionCode:
+          Number.isFinite(configuredCode) && configuredCode > 0
+            ? configuredCode
+            : manifest.versionCode,
+        mandatory: manifest.mandatory || settings.forceUpdate,
+      };
+      set({ manifest: merged, checking: false, checked: true, error: null });
+      return merged;
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Vérification impossible.";

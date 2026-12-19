@@ -17,7 +17,9 @@ import {
 import { Button, Card, EmptyState, InfoBanner, Row, SectionTitle } from "@/components/ui";
 import { formatAr } from "@/lib/format";
 import { createOrder } from "@/lib/orders-api";
+import { isStoreOpenNow } from "@/lib/store-settings-api";
 import { useTheme } from "@/lib/theme";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import type { OrderItem } from "@/types/orders";
@@ -29,6 +31,8 @@ export default function CheckoutScreen() {
   const lines = useCartStore((state) => state.lines);
   const total = useCartStore((state) => state.total());
   const clear = useCartStore((state) => state.clear);
+  const settings = useStoreSettingsStore((state) => state.settings);
+  const closed = settings.maintenance || (settings.outsideClosed && !isStoreOpenNow(settings));
 
   const [payment, setPayment] = useState<PaymentValues>(EMPTY_PAYMENT);
   const [submitting, setSubmitting] = useState(false);
@@ -81,6 +85,10 @@ export default function CheckoutScreen() {
 
   const onSubmit = async () => {
     setError(null);
+    if (closed) {
+      setError("La boutique est momentanément fermée aux nouvelles commandes. Revenez plus tard ou contactez le support.");
+      return;
+    }
     const validation = validatePayment(payment);
     if (validation) {
       setError(validation);
@@ -148,7 +156,12 @@ export default function CheckoutScreen() {
           submitting={submitting}
           onSubmit={onSubmit}
           error={error}
+          disabled={closed || submitting}
         />
+
+        {closed ? (
+          <InfoBanner tone="warning" text="Boutique en maintenance ou hors horaires d'ouverture : les nouvelles commandes sont suspendues." />
+        ) : null}
 
         <InfoBanner
           tone="info"

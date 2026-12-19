@@ -476,7 +476,7 @@ export default function AdminCatalogPage() {
                   onClick={() => setSelectedGameId(game.id)}
                   className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                     selectedGame?.id === game.id
-                      ? "border-[1.5px] border-transparent text-white [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
+                      ? "admin-selected-card border-[1.5px] border-transparent text-white [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
                       : "border border-[#26262c] bg-[#101014] text-zinc-400"
                   }`}
                 >
@@ -509,7 +509,7 @@ export default function AdminCatalogPage() {
                   onClick={() => setSelectedGameId(game.id)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
                     selected
-                      ? "border-[1.5px] border-transparent [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
+                      ? "admin-selected-card border-[1.5px] border-transparent [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
                       : "border border-[#26262c] bg-[#101014] hover:border-[#E1306C]/30"
                   }`}
                 >
@@ -779,7 +779,7 @@ export default function AdminCatalogPage() {
                       Réinitialiser
                     </button>
                     <AdminSaveButton
-                      label="Enregistrer le jeu"
+                      label="Enregistrer"
                       icon={<Save className="size-4" />}
                       loading={busyKey === `game:${gameDraft.id}`}
                       onClick={() => void onSaveGame()}

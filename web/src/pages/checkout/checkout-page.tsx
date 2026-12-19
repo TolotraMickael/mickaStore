@@ -10,6 +10,9 @@ import {
 import { useCreateOrder } from "@/hooks/use-orders";
 import { useProducts, useGames, useGiftCards } from "@/hooks/use-catalog";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useStoreSettings } from "@/hooks/use-store-settings";
+import { getEnabledPaymentOperators, type OperatorId } from "@/lib/payment";
+import { isStoreOpenNow } from "@/lib/store-settings";
 import { ALL_GAMES, findGame } from "@/data/catalog";
 import { formatAr } from "@/lib/format";
 import { useAuthStore } from "@/store/auth-store";
@@ -23,6 +26,7 @@ export default function CheckoutPage() {
   const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
   const openAuth = useUiStore((state) => state.openAuth);
+  const settings = useStoreSettings();
 
   const lines = useCartStore((state) => state.lines);
   const clear = useCartStore((state) => state.clear);
@@ -30,8 +34,9 @@ export default function CheckoutPage() {
   const games = useGames();
   const giftCards = useGiftCards();
 
+  const enabledOperators = getEnabledPaymentOperators(settings);
   const [values, setValues] = useState<PaymentFormValues>({
-    operator: "yas",
+    operator: (enabledOperators[0]?.id ?? "yas") as OperatorId,
     senderName: profile?.displayName ?? "",
     senderPhone: profile?.phone ?? "",
     transactionRef: "",
@@ -39,6 +44,12 @@ export default function CheckoutPage() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const createOrder = useCreateOrder();
+
+  useEffect(() => {
+    if (!enabledOperators.some((op) => op.id === values.operator) && enabledOperators[0]) {
+      setValues((current) => ({ ...current, operator: enabledOperators[0].id }));
+    }
+  }, [enabledOperators, values.operator]);
 
   useEffect(() => {
     if (!profile) return;
@@ -115,6 +126,14 @@ export default function CheckoutPage() {
 
   const submit = async () => {
     setError(null);
+    if (settings.maintenance || (settings.outsideClosed && !isStoreOpenNow(settings))) {
+      setError("La boutique est momentanément fermée aux nouvelles commandes. Revenez plus tard ou contactez le support.");
+      return;
+    }
+    if (!enabledOperators.some((op) => op.id === values.operator)) {
+      setError("Choisissez un opérateur de paiement disponible.");
+      return;
+    }
     const senderName = values.senderName.trim() || profile?.displayName || "";
     const senderPhone = values.senderPhone.trim() || profile?.phone || "";
     if (!senderName || !senderPhone) {
@@ -189,7 +208,7 @@ export default function CheckoutPage() {
           <Button
             className="mt-5 w-full"
             size="lg"
-            disabled={createOrder.isPending}
+            disabled={createOrder.isPending || settings.maintenance || (settings.outsideClosed && !isStoreOpenNow(settings))}
             onClick={() => void submit()}
           >
             {createOrder.isPending ? (

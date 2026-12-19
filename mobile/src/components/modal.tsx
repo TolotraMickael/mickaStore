@@ -10,6 +10,7 @@ type AppModalProps = {
   children?: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
+  hideCancel?: boolean;
   destructive?: boolean;
   loading?: boolean;
   onConfirm?: () => void;
@@ -23,6 +24,7 @@ export function AppModal({
   children,
   confirmLabel = "Confirmer",
   cancelLabel = "Annuler",
+  hideCancel = false,
   destructive = false,
   loading = false,
   onConfirm,
@@ -51,9 +53,11 @@ export function AppModal({
           ) : null}
           {children ? <ScrollView style={styles.body}>{children}</ScrollView> : null}
           <View style={styles.actions}>
-            <View style={styles.actionFlex}>
-              <Button label={cancelLabel} variant="ghost" onPress={onCancel} disabled={loading} />
-            </View>
+            {!hideCancel ? (
+              <View style={styles.actionFlex}>
+                <Button label={cancelLabel} variant="ghost" onPress={onCancel} disabled={loading} />
+              </View>
+            ) : null}
             {onConfirm ? (
               <View style={styles.actionFlex}>
                 <Button

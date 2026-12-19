@@ -6,10 +6,15 @@ const STORAGE_KEY = "theme";
 
 function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
+  const admin =
+    typeof window !== "undefined" && /^\/admin(?:\/|$)/.test(window.location.pathname);
   document.documentElement.classList.toggle("dark", theme === "dark");
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "dark" ? "#121212" : "#E1306C");
+    ?.setAttribute(
+      "content",
+      theme === "dark" ? (admin ? "#0c0c0f" : "#121212") : "#E1306C",
+    );
 }
 
 function readStoredTheme(): Theme {

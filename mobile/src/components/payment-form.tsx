@@ -3,8 +3,12 @@ import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Button, Field, InfoBanner } from "@/components/ui";
-import { PAYMENT_OPERATORS } from "@/lib/constants";
 import { compressProof } from "@/lib/proof";
+import {
+  findPaymentOperator,
+  getEnabledPaymentOperators,
+} from "@/lib/store-settings-api";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useTheme } from "@/lib/theme";
 
 export interface PaymentValues {
@@ -16,7 +20,7 @@ export interface PaymentValues {
 }
 
 export const EMPTY_PAYMENT: PaymentValues = {
-  operator: PAYMENT_OPERATORS[0].id,
+  operator: "yas",
   senderName: "",
   senderPhone: "",
   transactionRef: "",
@@ -41,9 +45,12 @@ export function PaymentForm({
   disabled?: boolean;
 }) {
   const { colors } = useTheme();
+  const settings = useStoreSettingsStore((state) => state.settings);
+  const operators = getEnabledPaymentOperators(settings);
   const [compressing, setCompressing] = useState(false);
   const [proofError, setProofError] = useState<string | null>(null);
-  const operator = PAYMENT_OPERATORS.find((item) => item.id === values.operator);
+  const operator = findPaymentOperator(values.operator, settings) ?? operators[0];
+  const activeOperatorId = operator?.id ?? operators[0]?.id;
 
   const pickProof = async () => {
     setProofError(null);
@@ -76,8 +83,8 @@ export function PaymentForm({
       <View>
         <Text style={[styles.label, { color: colors.text }]}>Opérateur de paiement</Text>
         <View style={styles.operators}>
-          {PAYMENT_OPERATORS.map((item) => {
-            const active = item.id === values.operator;
+          {operators.map((item) => {
+            const active = item.id === activeOperatorId;
             return (
               <Pressable
                 key={item.id}

@@ -10,6 +10,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuthStore } from "@/store/auth-store";
 import { useThemeStore } from "@/store/theme-store";
 import { cn } from "@/lib/utils";
@@ -49,16 +50,11 @@ export function AdminShell() {
   }, [initAuth]);
 
   useEffect(() => {
-    document.documentElement.classList.add("dark");
-    return () => useThemeStore.getState().initTheme();
-  }, []);
-
-  useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 
   return (
-    <div className="min-h-dvh bg-[#0c0c0f] text-zinc-100">
+    <div className="admin-scope min-h-dvh bg-[#0c0c0f] text-zinc-100">
       <header className="sticky top-0 z-40 border-b border-[#26262c] bg-[#0c0c0f]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link
@@ -94,17 +90,23 @@ export function AdminShell() {
             >
               Voir le site <ExternalLink className="size-3.5" />
             </Link>
+            <div className="ml-1">
+              <ThemeToggle />
+            </div>
           </nav>
 
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2">
+            <div className="lg:hidden">
+              <ThemeToggle />
+            </div>
             <Link
               to="/"
               aria-label="Voir le site"
-              className="grid size-8 place-items-center rounded-lg border border-[#26262c] bg-[#16161a] text-zinc-400"
+              className="grid size-9 place-items-center rounded-lg border border-[#26262c] bg-[#16161a] text-zinc-400 lg:hidden"
             >
               <ExternalLink className="size-4" />
             </Link>
-            <span className="rounded-full border border-[#E1306C]/30 bg-[#E1306C]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E1306C]">
+            <span className="rounded-full border border-[#E1306C]/30 bg-[#E1306C]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E1306C] lg:hidden">
               Admin
             </span>
           </div>

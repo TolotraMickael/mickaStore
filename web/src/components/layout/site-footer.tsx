@@ -6,12 +6,15 @@ import {
   Phone,
   Zap,
 } from "lucide-react";
-import { ADMIN_SMS_PHONE } from "@/lib/constants";
-
-const WHATSAPP_NUMBER = ADMIN_SMS_PHONE.replace(/\D/g, "").replace(/^0/, "261");
+import { useStoreSettings } from "@/hooks/use-store-settings";
+import { SUPPORT_EMAIL } from "@/lib/constants";
+import { formatMgPhoneForWa, isStoreOpenNow, storeOpenLabel } from "@/lib/store-settings";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const settings = useStoreSettings();
+  const whatsappNumber = formatMgPhoneForWa(settings.whatsapp);
+  const open = isStoreOpenNow(settings);
 
   return (
     <footer className="mt-12 border-t border-border bg-instagram-bgSecondary pb-24 pt-20 dark:bg-neutral-950 md:pb-24">
@@ -31,7 +34,9 @@ export function SiteFooter() {
           </p>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="size-4 shrink-0" />
-            Ouvert tous les jours de 08h à 22h.
+            <span className={open ? undefined : "text-amber-600 dark:text-amber-400"}>
+              {storeOpenLabel(settings)}
+            </span>
           </p>
         </div>
 
@@ -99,7 +104,7 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                  href={`https://wa.me/${whatsappNumber}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 hover:text-instagram-rose"
@@ -109,10 +114,20 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="mailto:support@mickastore.mg"
+                  href={`https://${settings.messenger.replace(/^https?:\/\//, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex items-center gap-2 hover:text-instagram-rose"
                 >
-                  <Mail className="size-4 shrink-0" /> support@mickastore.mg
+                  <MessageCircle className="size-4 shrink-0" /> Messenger
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="inline-flex items-center gap-2 hover:text-instagram-rose"
+                >
+                  <Mail className="size-4 shrink-0" /> {SUPPORT_EMAIL}
                 </a>
               </li>
             </ul>
@@ -125,10 +140,10 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href={`tel:${ADMIN_SMS_PHONE.replace(/\s/g, "")}`}
+                  href={`tel:${settings.whatsapp.replace(/\s/g, "")}`}
                   className="inline-flex items-center gap-2 hover:text-instagram-rose"
                 >
-                  <Phone className="size-4 shrink-0" /> {ADMIN_SMS_PHONE}
+                  <Phone className="size-4 shrink-0" /> {settings.whatsapp}
                 </a>
               </li>
             </ul>

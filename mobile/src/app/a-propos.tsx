@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Card, InfoBanner, SectionTitle } from "@/components/ui";
-import { ADMIN_SMS_PHONE, DELIVERY_HOURS, SUPPORT_EMAIL, whatsappLink } from "@/lib/constants";
+import { SUPPORT_EMAIL } from "@/lib/constants";
+import { deliveryHoursLabel, whatsappLinkFor } from "@/lib/store-settings-api";
 import { useTheme } from "@/lib/theme";
+import { useStoreSettingsStore } from "@/store/settings";
 import { currentVersion } from "@/lib/update";
 import { Button } from "@/components/ui";
 
 export default function AboutScreen() {
   const { colors } = useTheme();
+  const settings = useStoreSettingsStore((state) => state.settings);
 
   return (
     <ScrollView
@@ -32,7 +35,7 @@ export default function AboutScreen() {
           Steam, PlayStation…) avec un paiement mobile money malgache.
         </Text>
         <Text style={[styles.paragraph, { color: colors.text }]}>
-          Livraison manuelle vérifiée par notre équipe entre {DELIVERY_HOURS}. Votre
+          Livraison manuelle vérifiée par notre équipe entre {deliveryHoursLabel(settings)}. Votre
           portefeuille MickaStore permet de régler plus vite et d'être remboursé en
           cas de problème.
         </Text>
@@ -40,11 +43,11 @@ export default function AboutScreen() {
 
       <Card style={{ gap: 10 }}>
         <SectionTitle title="Nous contacter" />
-        <InfoBanner tone="info" text={`Support : ${ADMIN_SMS_PHONE} · ${SUPPORT_EMAIL}`} />
+        <InfoBanner tone="info" text={`Support : ${settings.whatsapp} · ${SUPPORT_EMAIL}`} />
         <Button
           label="Discuter sur WhatsApp"
           icon="logo-whatsapp"
-          onPress={() => void Linking.openURL(whatsappLink("Bonjour MickaStore 👋"))}
+          onPress={() => void Linking.openURL(whatsappLinkFor("Bonjour MickaStore 👋", settings))}
         />
       </Card>
 

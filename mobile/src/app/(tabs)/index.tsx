@@ -16,13 +16,17 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { GameCard } from "@/components/catalog";
-import { Badge, Loader } from "@/components/ui";
+import { Badge, InfoBanner, Loader } from "@/components/ui";
 import { fetchGames, fetchGiftCards, fetchProducts } from "@/lib/catalog-api";
-import { PAYMENT_OPERATORS } from "@/lib/constants";
 import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage, operatorImage } from "@/lib/game-image";
 import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useTheme } from "@/lib/theme";
+import {
+  deliveryHoursLabel,
+  getEnabledPaymentOperators,
+} from "@/lib/store-settings-api";
+import { useStoreSettingsStore } from "@/store/settings";
 import type { Game, Product } from "@/types/catalog";
 
 type Tab = "topup" | "giftcards";
@@ -103,7 +107,7 @@ const FAQ = [
   {
     question: "Combien de temps prend la livraison ?",
     answer:
-      "La plupart des commandes sont livrées en 5 à 15 minutes pendant les heures d'ouverture (08h–22h).",
+      "La plupart des commandes sont livrées en 5 à 15 minutes pendant les heures d'ouverture.",
   },
   {
     question: "Que faire si je me trompe d'ID joueur ?",
@@ -127,6 +131,7 @@ function minPriceFor(products: Product[], gameId: string): number | undefined {
 export default function ShopScreen() {
   const { colors } = useTheme();
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+  const settings = useStoreSettingsStore((state) => state.settings);
   const [games, setGames] = useState<Game[] | null>(null);
   const [giftCards, setGiftCards] = useState<Game[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -280,6 +285,16 @@ export default function ShopScreen() {
         />
       }
     >
+      {settings.bannerEnabled && settings.bannerText.trim() ? (
+        <InfoBanner tone="info" text={settings.bannerText} />
+      ) : null}
+      {settings.maintenance ? (
+        <InfoBanner
+          tone="warning"
+          text="Boutique en maintenance : les nouvelles commandes peuvent être suspendues."
+        />
+      ) : null}
+
       {/* --- Hero marketing --- */}
       <LinearGradient
         colors={[`${colors.rose}14`, `${colors.purple}12`, `${colors.orange}0D`]}
@@ -290,7 +305,7 @@ export default function ShopScreen() {
         <View style={[styles.heroBadge, { backgroundColor: colors.roseSoft }]}>
           <Ionicons name="sparkles" size={12} color={colors.rose} />
           <Text style={[styles.heroBadgeText, { color: colors.rose }]}>
-            Livraison de 08h à 22h, 7j/7
+            Livraison de {deliveryHoursLabel(settings)}, 7j/7
           </Text>
         </View>
 
@@ -627,7 +642,7 @@ export default function ShopScreen() {
           <Badge label="Paiement sécurisé" tone="success" />
         </View>
 
-        {PAYMENT_OPERATORS.map((operator) => {
+        {getEnabledPaymentOperators(settings).map((operator) => {
           const logo = operatorImage(operator.id);
           return (
             <View

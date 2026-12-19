@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Copy, Phone, ShieldCheck, TriangleAlert } from "lucide-react";
-import { PAYMENT_OPERATORS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
+import { useStoreSettings } from "@/hooks/use-store-settings";
+import { getEnabledPaymentOperators } from "@/lib/payment";
 
 export function PaymentsSection() {
   const { t } = useTranslation();
+  const settings = useStoreSettings();
+  const operators = getEnabledPaymentOperators(settings);
 
   return (
     <section className="container-page py-12">
@@ -24,7 +27,7 @@ export function PaymentsSection() {
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        {PAYMENT_OPERATORS.map((operator) => (
+        {operators.map((operator) => (
           <article
             key={operator.id}
             className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 shadow-card transition-colors hover:border-instagram-rose/40"

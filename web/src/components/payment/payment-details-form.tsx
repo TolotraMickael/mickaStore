@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, ImagePlus, Phone, ShieldCheck, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { PAYMENT_OPERATORS } from "@/lib/constants";
-import { getOperator, type OperatorId } from "@/lib/payment";
+import { useStoreSettings } from "@/hooks/use-store-settings";
+import { getEnabledPaymentOperators, getOperator, type OperatorId } from "@/lib/payment";
 import { cn } from "@/lib/utils";
 
 export interface PaymentFormValues {
@@ -53,8 +53,17 @@ export function PaymentDetailsForm({
   disabled = false,
 }: PaymentDetailsFormProps) {
   const { t } = useTranslation();
-  const operator = getOperator(values.operator);
+  const settings = useStoreSettings();
+  const operators = useMemo(() => getEnabledPaymentOperators(settings), [settings]);
+  const operator = getOperator(values.operator, settings) ?? operators[0];
   const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!operators.length) return;
+    if (!operators.some((item) => item.id === values.operator)) {
+      onChange({ ...values, operator: operators[0].id });
+    }
+  }, [operators, onChange, values]);
 
   useEffect(() => {
     if (!proofFile) {
@@ -76,7 +85,7 @@ export function PaymentDetailsForm({
       <div>
         <p className="text-sm font-semibold">Opérateur de paiement</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          {PAYMENT_OPERATORS.map((item) => {
+          {operators.map((item) => {
             const active = item.id === values.operator;
             return (
               <button

@@ -15,6 +15,7 @@ import { AppModal } from "@/components/modal";
 import { useDialogStore } from "@/lib/dialog";
 import { useTheme, type Palette } from "@/lib/theme";
 import { useAuthStore } from "@/store/auth";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useUpdateStore } from "@/store/update";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -42,13 +43,15 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   const checkUpdate = useUpdateStore((state) => state.check);
+  const initSettings = useStoreSettingsStore((state) => state.init);
   const [dialogBusy, setDialogBusy] = useState(false);
   const dialog = useDialogStore();
 
   useEffect(() => {
     init();
+    void initSettings();
     SplashScreen.hideAsync().catch(() => undefined);
-  }, [init]);
+  }, [init, initSettings]);
 
   useEffect(() => {
     if (status === "loading") return;

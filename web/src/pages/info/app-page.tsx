@@ -10,6 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useStoreSettings } from "@/hooks/use-store-settings";
 
 interface UpdateManifest {
   versionName?: string;
@@ -54,6 +55,7 @@ export default function AppDownloadPage() {
     canonicalPath: "/application",
   });
 
+  const settings = useStoreSettings();
   const [manifest, setManifest] = useState<UpdateManifest | null>(null);
   const [downloadedCode, setDownloadedCode] = useState<number | null>(null);
 
@@ -79,14 +81,15 @@ export default function AppDownloadPage() {
     };
   }, []);
 
-  const apkUrl = manifest?.apkUrl || DEFAULT_APK_URL;
-  const manifestCode = manifest?.versionCode ?? 0;
+  const configuredApkUrl = settings.apkUrl?.trim() || DEFAULT_APK_URL;
+  const configuredCode = Number(settings.apkVersionCode || 0);
+  const apkUrl = manifest?.apkUrl || configuredApkUrl;
+  const manifestCode = manifest?.versionCode ?? (Number.isFinite(configuredCode) ? configuredCode : 0);
   const hasDownloadedBefore = downloadedCode != null && downloadedCode > 0;
   const isUpdateAvailable =
     hasDownloadedBefore && manifestCode > 0 && manifestCode > downloadedCode;
-  const version = manifest?.versionName
-    ? `Version ${manifest.versionName}`
-    : "Dernière version";
+  const versionName = manifest?.versionName || settings.apkVersionName?.replace(/^v/i, "") || "";
+  const version = versionName ? `Version ${versionName}` : "Dernière version";
 
   const handleDownload = () => {
     if (manifestCode > 0) {

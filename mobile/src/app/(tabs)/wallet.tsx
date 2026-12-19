@@ -13,7 +13,9 @@ import {
 import { Badge, Button, EmptyState, Loader, SectionTitle } from "@/components/ui";
 import { formatAr, formatDate } from "@/lib/format";
 import { listWalletTransactions } from "@/lib/wallet-api";
+import { deliveryHoursLabel } from "@/lib/store-settings-api";
 import { useTheme } from "@/lib/theme";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useAuthStore } from "@/store/auth";
 import type { WalletTransaction } from "@/types/catalog";
 
@@ -33,6 +35,7 @@ export default function WalletScreen() {
   const profile = useAuthStore((state) => state.profile);
   const status = useAuthStore((state) => state.status);
   const refreshProfile = useAuthStore((state) => state.refreshProfile);
+  const settings = useStoreSettingsStore((state) => state.settings);
 
   const [transactions, setTransactions] = useState<WalletTransaction[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -170,7 +173,7 @@ export default function WalletScreen() {
         )}
       </View>
 
-      <Badge label="Vérification manuelle 08h–22h" tone="muted" />
+      <Badge label={`Vérification manuelle ${deliveryHoursLabel(settings)}`} tone="muted" />
     </ScrollView>
   );
 }

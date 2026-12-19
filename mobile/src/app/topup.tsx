@@ -19,7 +19,9 @@ import {
 import { Badge, Button, Card, InfoBanner, SectionTitle } from "@/components/ui";
 import { formatAr } from "@/lib/format";
 import { createOrder } from "@/lib/orders-api";
+import { deliveryHoursLabel, isStoreOpenNow } from "@/lib/store-settings-api";
 import { useTheme } from "@/lib/theme";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useAuthStore } from "@/store/auth";
 
 const PRESETS = [5_000, 10_000, 25_000, 50_000, 100_000];
@@ -28,6 +30,8 @@ export default function TopupScreen() {
   const { colors } = useTheme();
   const profile = useAuthStore((state) => state.profile);
   const status = useAuthStore((state) => state.status);
+  const settings = useStoreSettingsStore((state) => state.settings);
+  const closed = settings.maintenance || (settings.outsideClosed && !isStoreOpenNow(settings));
 
   const [amount, setAmount] = useState(10_000);
   const [custom, setCustom] = useState("");
@@ -54,6 +58,10 @@ export default function TopupScreen() {
 
   const submit = async () => {
     setError(null);
+    if (closed) {
+      setError("La boutique est momentanément fermée aux nouvelles recharges. Revenez plus tard ou contactez le support.");
+      return;
+    }
     const validation = validatePayment(payment);
     if (validation) {
       setError(validation);
@@ -175,11 +183,12 @@ export default function TopupScreen() {
           submitting={submitting}
           onSubmit={submit}
           error={error}
+          disabled={closed || submitting}
         />
 
         <InfoBanner
           tone="info"
-          text="Le solde est crédité après vérification manuelle de la preuve (08h–22h)."
+          text={`Le solde est crédité après vérification manuelle de la preuve (${deliveryHoursLabel(settings)}).`}
         />
       </ScrollView>
     </KeyboardAvoidingView>

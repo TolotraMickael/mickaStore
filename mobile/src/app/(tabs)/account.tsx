@@ -10,12 +10,14 @@ import {
   View,
 } from "react-native";
 import { Badge, Button, Card, InfoBanner, Row, SectionTitle } from "@/components/ui";
-import { SUPPORT_EMAIL, whatsappLink } from "@/lib/constants";
+import { SUPPORT_EMAIL } from "@/lib/constants";
+import { whatsappLinkFor } from "@/lib/store-settings-api";
 import { useDialogStore } from "@/lib/dialog";
 import { formatAr } from "@/lib/format";
 import { useTheme, useThemeStore } from "@/lib/theme";
 import { currentVersion } from "@/lib/update";
 import { useAuthStore } from "@/store/auth";
+import { useStoreSettingsStore } from "@/store/settings";
 import { useUpdateStore } from "@/store/update";
 
 const MODES = [
@@ -36,6 +38,7 @@ export default function AccountScreen() {
   const checkingUpdate = useUpdateStore((state) => state.checking);
   const checkedUpdate = useUpdateStore((state) => state.checked);
   const checkUpdate = useUpdateStore((state) => state.check);
+  const settings = useStoreSettingsStore((state) => state.settings);
   const openUpdateAction = useUpdateStore((state) => state.open);
   const [busy, setBusy] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
@@ -171,7 +174,7 @@ export default function AccountScreen() {
           label="Support WhatsApp"
           onPress={() =>
             void Linking.openURL(
-              whatsappLink("Bonjour MickaStore, j'ai besoin d'aide."),
+              whatsappLinkFor("Bonjour MickaStore, j'ai besoin d'aide.", settings),
             )
           }
         />

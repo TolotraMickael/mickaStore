@@ -1,14 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { BrandTitle, HeaderActions } from "@/components/header";
+import { AppModal } from "@/components/modal";
 import { useTheme } from "@/lib/theme";
 import { useUpdateStore } from "@/store/update";
 
 export default function TabLayout() {
   const { colors } = useTheme();
-  const updateAvailable = useUpdateStore((s) => Boolean(s.manifest));
+  const updateManifest = useUpdateStore((s) => s.manifest);
+  const updateAvailable = Boolean(updateManifest);
+  const openUpdate = useUpdateStore((s) => s.open);
 
   return (
+    <>
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.rose,
@@ -92,5 +96,16 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    <AppModal
+      visible={Boolean(updateManifest?.mandatory)}
+      title="Mise à jour obligatoire"
+      description={`Installez la version ${updateManifest?.versionName ?? ""} (${updateManifest?.versionCode ?? ""}) pour continuer à utiliser MickaStore.`}
+      confirmLabel="Télécharger"
+      cancelLabel="Fermer"
+      hideCancel
+      onConfirm={() => void openUpdate()}
+      onCancel={() => undefined}
+    />
+    </>
   );
 }

@@ -19,11 +19,12 @@ import {
   type PaymentValues,
 } from "@/components/payment-form";
 import { Button, Card, InfoBanner, Loader, Row, SectionTitle } from "@/components/ui";
-import { PAYMENT_OPERATORS } from "@/lib/constants";
 import { formatAr, formatDate } from "@/lib/format";
+import { findPaymentOperator } from "@/lib/store-settings-api";
 import { attachProof, getOrder, getProofDataUrl } from "@/lib/orders-api";
 import { useTheme } from "@/lib/theme";
 import { useAuthStore } from "@/store/auth";
+import { useStoreSettingsStore } from "@/store/settings";
 import {
   ORDER_STATUS_LABELS,
   type Order,
@@ -43,6 +44,7 @@ export default function OrderDetailScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const profile = useAuthStore((state) => state.profile);
+  const settings = useStoreSettingsStore((state) => state.settings);
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ export default function OrderDetailScreen() {
       setOrder(next);
       navigation.setOptions({ title: next.reference });
       setPayment({
-        operator: next.operator || PAYMENT_OPERATORS[0].id,
+        operator: next.operator || "yas",
         senderName: next.senderName || profile?.displayName || "",
         senderPhone: next.senderPhone || profile?.phone || "",
         transactionRef: next.transactionRef,
@@ -102,7 +104,7 @@ export default function OrderDetailScreen() {
   }
 
   const canComplete = order.status === "pending" || order.status === "processing";
-  const operator = PAYMENT_OPERATORS.find((item) => item.id === order.operator);
+  const operator = findPaymentOperator(order.operator, settings);
 
   const submit = async () => {
     setFormError(null);

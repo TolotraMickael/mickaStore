@@ -9,6 +9,7 @@
       (function () {
         try {
           var t = localStorage.getItem("theme");
+          var admin = /^\/admin(?:\/|$)/.test(location.pathname);
           var dark =
             t === "dark" ||
             (t !== "light" &&
@@ -16,7 +17,7 @@
               window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
           var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute("content", dark ? "#121212" : "#E1306C");
+          if (m) m.setAttribute("content", dark ? (admin ? "#0c0c0f" : "#121212") : "#E1306C");
         } catch (e) {}
       })();
     </script>

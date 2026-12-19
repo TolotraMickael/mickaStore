@@ -16,126 +16,30 @@ import {
   AdminSaveButton,
   AdminToggle,
 } from "@/components/admin/admin-ui";
-import { getAdminSettings, saveAdminSettings } from "@/lib/admin-settings-api";
+import {
+  DEFAULT_ADMIN_SETTINGS,
+  type AdminSettings,
+  getAdminSettings,
+  getAdminSettingsStorageKey,
+  readLocalAdminSettings,
+  saveAdminSettings,
+  writeLocalAdminSettings,
+} from "@/lib/admin-settings-api";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { setStoreSettings } from "@/lib/store-settings";
+import { mergeSettings } from "@/lib/admin-settings-merge";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
 
-const STORAGE_KEY = "mickastore-admin-config";
+type PaymentSetting = AdminSettings["payments"][number];
+type Settings = AdminSettings;
 
-interface PaymentSetting {
-  id: "mvola" | "orange" | "airtel";
-  label: string;
-  short: string;
-  badgeClass: string;
-  enabled: boolean;
-  phone: string;
-  holder: string;
-}
-
-interface Settings {
-  payments: PaymentSetting[];
-  bannerEnabled: boolean;
-  bannerText: string;
-  maintenance: boolean;
-  apkVersion?: string;
-  apkVersionName: string;
-  apkVersionCode: string;
-  apkUrl: string;
-  forceUpdate: boolean;
-  whatsapp: string;
-  messenger: string;
-  openHour: string;
-  closeHour: string;
-  outsideClosed: boolean;
-}
-
-const DEFAULT_SETTINGS: Settings = {
-  payments: [
-    {
-      id: "mvola",
-      label: "MVola",
-      short: "M",
-      badgeClass: "border-[#facc15]/25 bg-[#292211] text-[#facc15]",
-      enabled: true,
-      phone: "034 12 345 67",
-      holder: "MICKAEL TOLOTRA",
-    },
-    {
-      id: "orange",
-      label: "Orange Money",
-      short: "O",
-      badgeClass: "border-[#f97316]/25 bg-[#291a11] text-[#f97316]",
-      enabled: true,
-      phone: "032 55 891 02",
-      holder: "MICKAEL TOLOTRA",
-    },
-    {
-      id: "airtel",
-      label: "Airtel Money",
-      short: "A",
-      badgeClass: "border-[#ef4444]/25 bg-[#291315] text-[#ef4444]",
-      enabled: true,
-      phone: "033 14 567 89",
-      holder: "MICKAEL TOLOTRA",
-    },
-  ],
-  bannerEnabled: true,
-  bannerText: "⚡ Promo Week-end : -12% sur tous les packs Free Fire & MLBB !",
-  maintenance: false,
-  apkVersionName: "v1.0.1",
-  apkVersionCode: "2",
-  apkUrl:
-    "https://github.com/TolotraMickael/mickaStore/releases/download/v1.0.1/mickastore.apk",
-  forceUpdate: true,
-  whatsapp: "+261 34 12 345 67",
-  messenger: "m.me/mickastore.mg",
-  openHour: "07:00",
-  closeHour: "23:00",
-  outsideClosed: true,
-};
-
-function parseLegacyApkVersion(value?: string): {
-  apkVersionName: string;
-  apkVersionCode: string;
-} {
-  if (!value) {
-    return {
-      apkVersionName: DEFAULT_SETTINGS.apkVersionName,
-      apkVersionCode: DEFAULT_SETTINGS.apkVersionCode,
-    };
-  }
-  const match = value.match(/^(.*?)\s*\(versionCode:\s*([^)]+)\)\s*$/i);
-  if (!match) return { apkVersionName: value, apkVersionCode: "" };
-  return { apkVersionName: match[1].trim(), apkVersionCode: match[2].trim() };
-}
-
-function mergeSettings(value: Partial<Settings> | null): Settings {
-  if (!value) return DEFAULT_SETTINGS;
-  const legacy = parseLegacyApkVersion(value.apkVersion);
-  return {
-    ...DEFAULT_SETTINGS,
-    ...value,
-    apkVersionName: value.apkVersionName ?? legacy.apkVersionName,
-    apkVersionCode: value.apkVersionCode ?? legacy.apkVersionCode,
-    payments:
-      Array.isArray(value.payments) && value.payments.length === DEFAULT_SETTINGS.payments.length
-        ? DEFAULT_SETTINGS.payments.map((payment) => {
-            const saved = value.payments?.find((item) => item.id === payment.id);
-            return saved ? { ...payment, ...saved } : payment;
-          })
-        : DEFAULT_SETTINGS.payments,
-  };
-}
+const STORAGE_KEY = getAdminSettingsStorageKey();
+const DEFAULT_SETTINGS = DEFAULT_ADMIN_SETTINGS;
 
 function readSettings(): Settings {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return mergeSettings(raw ? (JSON.parse(raw) as Partial<Settings>) : null);
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  return readLocalAdminSettings();
 }
 
 function SettingCard({
@@ -207,6 +111,7 @@ export default function AdminConfigPage() {
     const stored = readSettings();
     setSettings(stored);
     setSavedSnapshot(JSON.stringify(stored));
+    setStoreSettings(stored);
 
     let cancelled = false;
     const applyManifest = async (current: Settings) => {
@@ -236,6 +141,7 @@ export default function AdminConfigPage() {
         };
         setSettings(next);
         setSavedSnapshot(JSON.stringify(next));
+        setStoreSettings(next);
       } catch {
         // Le manifeste reste facultatif.
       }
@@ -249,7 +155,8 @@ export default function AdminConfigPage() {
             const merged = mergeSettings(remote);
             setSettings(merged);
             setSavedSnapshot(JSON.stringify(merged));
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            writeLocalAdminSettings(merged);
+            setStoreSettings(merged);
             return;
           }
           void applyManifest(stored);
@@ -297,7 +204,7 @@ export default function AdminConfigPage() {
     setError(null);
     setNotice(null);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      writeLocalAdminSettings(settings);
       if (isFirebaseConfigured && isAdmin) {
         await saveAdminSettings(settings);
         setNotice("Configuration enregistrée.");
@@ -320,6 +227,7 @@ export default function AdminConfigPage() {
     const stored = readSettings();
     setSettings(stored);
     setSavedSnapshot(JSON.stringify(stored));
+    setStoreSettings(stored);
     setNotice(null);
     setError(null);
   };
