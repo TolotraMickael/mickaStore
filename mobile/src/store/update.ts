@@ -39,14 +39,19 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
         ? settingsStore.settings
         : await settingsStore.init().then(() => useStoreSettingsStore.getState().settings);
       const configuredCode = Number(settings.apkVersionCode || 0);
+      const configuredUrl = settings.apkUrl?.trim();
+      const useConfiguredRelease =
+        Number.isFinite(configuredCode) &&
+        configuredCode > 0 &&
+        configuredCode >= manifest.versionCode &&
+        Boolean(configuredUrl);
       const merged: UpdateManifest = {
         ...manifest,
-        apkUrl: settings.apkUrl?.trim() || manifest.apkUrl,
-        versionName: settings.apkVersionName?.replace(/^v/i, "") || manifest.versionName,
-        versionCode:
-          Number.isFinite(configuredCode) && configuredCode > 0
-            ? configuredCode
-            : manifest.versionCode,
+        apkUrl: useConfiguredRelease ? configuredUrl! : manifest.apkUrl,
+        versionName: useConfiguredRelease
+          ? settings.apkVersionName?.replace(/^v/i, "") || manifest.versionName
+          : manifest.versionName,
+        versionCode: useConfiguredRelease ? configuredCode : manifest.versionCode,
         mandatory: manifest.mandatory || settings.forceUpdate,
       };
       set({ manifest: merged, checking: false, checked: true, error: null });

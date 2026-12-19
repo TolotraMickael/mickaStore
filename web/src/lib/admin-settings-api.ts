@@ -64,10 +64,10 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   bannerEnabled: true,
   bannerText: "⚡ Promo Week-end : -12% sur tous les packs Free Fire & MLBB !",
   maintenance: false,
-  apkVersionName: "v1.0.2",
-  apkVersionCode: "3",
+  apkVersionName: "v1.0.3",
+  apkVersionCode: "4",
   apkUrl:
-    "https://github.com/TolotraMickael/mickaStore/releases/download/v1.0.2/mickastore.apk",
+    "https://github.com/TolotraMickael/mickaStore/releases/download/v1.0.3/mickastore.apk",
   forceUpdate: true,
   whatsapp: "+261 34 80 970 30",
   messenger: "m.me/mickastore.mg",

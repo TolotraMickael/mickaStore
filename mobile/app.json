@@ -2,7 +2,7 @@
   "expo": {
     "name": "MickaStore",
     "slug": "mickastore",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mickastore",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "mg.mickastore.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#E1306C",
         "foregroundImage": "./assets/images/adaptive-icon.png",

@@ -1,8 +1,8 @@
 {
-  "versionName": "1.0.2",
-  "versionCode": 3,
-  "apkUrl": "https://github.com/TolotraMickael/mickaStore/releases/download/v1.0.2/mickastore.apk",
-  "notes": "Nouvel admin (clients, analytics, configuration), catalogue amélioré, disponibilité des jeux, corrections login et profil.",
+  "versionName": "1.0.3",
+  "versionCode": 4,
+  "apkUrl": "https://github.com/TolotraMickael/mickaStore/releases/download/v1.0.3/mickastore.apk",
+  "notes": "Configuration boutique appliquée au web et au mobile, mode clair admin et corrections du catalogue.",
   "mandatory": false,
   "publishedAt": "2026-12-19T00:00:00.000Z"
 }
