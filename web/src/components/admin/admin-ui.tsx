@@ -61,10 +61,10 @@ export function AdminKpi({
   tone?: "rose" | "emerald" | "amber" | "sky";
 }) {
   const tones = {
-    rose: "border-[var(--brand-rose)]/20 bg-[var(--brand-rose)]/10 text-[var(--brand-rose)]",
-    emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-    amber: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-    sky: "border-sky-500/20 bg-sky-500/10 text-sky-400",
+    rose: "border-rose-500/20 bg-rose-500/10 text-rose-600",
+    emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
+    amber: "border-amber-500/20 bg-amber-500/10 text-amber-600",
+    sky: "border-sky-500/20 bg-sky-500/10 text-sky-600",
   } as const;
   return (
     <AdminPanel className="flex items-center justify-between gap-3 p-4">

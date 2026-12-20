@@ -106,9 +106,6 @@ export function AdminShell() {
             >
               <ExternalLink className="size-4" />
             </Link>
-            <span className="rounded-full border border-[var(--brand-rose)]/30 bg-[var(--brand-rose)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--brand-rose)] lg:hidden">
-              Admin
-            </span>
           </div>
         </div>
       </header>
