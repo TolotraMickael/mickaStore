@@ -156,29 +156,29 @@ function MediaCard({
       type="button"
       onClick={onSelect}
       className={cn(
-        "overflow-hidden rounded-xl border bg-[#101014] text-left transition-all",
+        "overflow-hidden rounded-xl border bg-[var(--admin-surface-alt)] text-left transition-all",
         selected
-          ? "admin-glow border-[#E1306C]"
-          : "border-[#27272f] hover:border-[#E1306C]/40",
+          ? "admin-glow border-[var(--brand-rose)]"
+          : "border-[var(--admin-border)] hover:border-[var(--brand-rose)]/40",
       )}
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-[#0c0c0f]">
+      <div className="relative aspect-square w-full overflow-hidden bg-[var(--admin-bg)]">
         {file.src ? (
           <img src={file.src} alt="" className="size-full object-cover" />
         ) : (
-          <span className="grid size-full place-items-center bg-brand-soft text-2xl font-black text-zinc-500">
+          <span className="grid size-full place-items-center bg-brand-soft text-2xl font-black text-[var(--admin-text-muted)]">
             {file.initials}
           </span>
         )}
         {selected ? (
-          <span className="admin-gradient absolute right-2 top-2 grid size-6 place-items-center rounded-full text-white shadow-lg">
+          <span className="admin-gradient absolute right-2 top-2 grid size-6 place-items-center rounded-full text-[var(--brand-on-solid)] shadow-lg">
             <Check className="size-3.5" />
           </span>
         ) : null}
       </div>
       <div className="px-2.5 py-2">
-        <p className="truncate font-mono text-[11px] text-zinc-200">{file.name}</p>
-        <p className="text-[10px] text-zinc-500">{file.size}</p>
+        <p className="truncate font-mono text-[11px] text-[var(--admin-text-secondary)]">{file.name}</p>
+        <p className="text-[10px] text-[var(--admin-text-muted)]">{file.size}</p>
       </div>
     </button>
   );
@@ -280,16 +280,16 @@ export function MediaGalleryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto border-[#27272f] bg-[#141419] p-5 text-zinc-100 sm:p-6">
+      <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto border-[var(--admin-border)] bg-[var(--admin-surface)] p-5 text-[var(--admin-text)] sm:p-6">
         <div className="flex items-start gap-3 pr-8">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#E1306C]/20 bg-[#E1306C]/10 text-[#E1306C]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--brand-rose)]/20 bg-[var(--brand-rose)]/10 text-[var(--brand-rose)]">
             <Images className="size-5" />
           </span>
           <div className="min-w-0">
-            <DialogTitle className="text-lg font-extrabold text-white">
+            <DialogTitle className="text-lg font-extrabold text-[var(--admin-text)]">
               Galerie médias
             </DialogTitle>
-            <DialogDescription className="mt-1 text-xs text-zinc-500">
+            <DialogDescription className="mt-1 text-xs text-[var(--admin-text-muted)]">
               Sélectionnez une image existante (/images/games/) ou importez un
               nouveau fichier.
             </DialogDescription>
@@ -298,7 +298,7 @@ export function MediaGalleryDialog({
 
         <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-xs">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--admin-text-faint)]" />
             <input
               className="admin-input pl-9"
               placeholder="Rechercher un fichier (ex: freefire, mlbb)..."
@@ -329,12 +329,12 @@ export function MediaGalleryDialog({
             event.preventDefault();
             handleFiles(event.dataTransfer.files);
           }}
-          className="mt-4 flex cursor-pointer flex-wrap items-center gap-2 rounded-xl border border-dashed border-[#2c2c34] bg-[#0c0c0f] px-4 py-3 text-xs text-zinc-500 transition-colors hover:border-[#E1306C]/40"
+          className="mt-4 flex cursor-pointer flex-wrap items-center gap-2 rounded-xl border border-dashed border-[var(--admin-border-strong)] bg-[var(--admin-bg)] px-4 py-3 text-xs text-[var(--admin-text-muted)] transition-colors hover:border-[var(--brand-rose)]/40"
         >
-          <UploadCloud className="size-5 shrink-0 text-[#E1306C]" />
+          <UploadCloud className="size-5 shrink-0 text-[var(--brand-rose)]" />
           <span>Glissez-déposez une image ici ou</span>
-          <span className="font-bold text-[#E1306C]">parcourez vos fichiers</span>
-          <span className="ml-auto rounded-full border border-[#27272f] px-2 py-0.5 text-[10px] text-zinc-500">
+          <span className="font-bold text-[var(--brand-rose)]">parcourez vos fichiers</span>
+          <span className="ml-auto rounded-full border border-[var(--admin-border)] px-2 py-0.5 text-[10px] text-[var(--admin-text-muted)]">
             WEBP, PNG, JPG • Max 2 Mo
           </span>
           <input
@@ -360,13 +360,13 @@ export function MediaGalleryDialog({
           ))}
         </div>
         {files.length === 0 ? (
-          <p className="py-8 text-center text-xs text-zinc-500">Aucun fichier trouvé.</p>
+          <p className="py-8 text-center text-xs text-[var(--admin-text-muted)]">Aucun fichier trouvé.</p>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#27272f] pt-4">
-          <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[#27272f] bg-[#0c0c0f] px-3 py-2">
-            <Images className="size-4 shrink-0 text-[#E1306C]" />
-            <span className="truncate font-mono text-[11px] text-zinc-300">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--admin-border)] pt-4">
+          <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-bg)] px-3 py-2">
+            <Images className="size-4 shrink-0 text-[var(--brand-rose)]" />
+            <span className="truncate font-mono text-[11px] text-[var(--admin-text-secondary)]">
               {selected || "Aucune image sélectionnée"}
             </span>
           </div>
@@ -374,7 +374,7 @@ export function MediaGalleryDialog({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="h-10 rounded-lg border border-[#27272f] bg-[#101014] px-4 text-sm font-semibold text-zinc-400 transition-colors hover:text-zinc-100"
+              className="h-10 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] px-4 text-sm font-semibold text-[var(--admin-text-muted)] transition-colors hover:text-[var(--admin-text)]"
             >
               Annuler
             </button>

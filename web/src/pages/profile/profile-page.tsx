@@ -99,13 +99,8 @@ export default function ProfilePage() {
 
   const displayName =
     profile?.displayName || user.displayName || user.email || t("nav.account");
-  const initials =
-    displayName
-      .split(" ")
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "MS";
+  const initial =
+    (displayName.trim().charAt(0) || user.email?.trim().charAt(0) || "M").toUpperCase();
 
   const onConfirmLogout = async () => {
     setBusy(true);
@@ -131,8 +126,8 @@ export default function ProfilePage() {
         <div className="space-y-6 lg:col-span-2">
           <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-xl font-black text-white shadow-card">
-                {initials}
+              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary text-xl font-black text-primary-foreground shadow-card">
+                {initial}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

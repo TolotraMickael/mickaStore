@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { StatusBadge } from "@/components/catalog";
-import { Button, EmptyState, Loader } from "@/components/ui";
+import { Button, Card, EmptyState, Loader } from "@/components/ui";
 import { formatAr, formatDate } from "@/lib/format";
 import { listMyOrders } from "@/lib/orders-api";
 import { useTheme } from "@/lib/theme";
@@ -47,16 +47,41 @@ export default function OrdersScreen() {
     }, [load]),
   );
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
   if (status !== "authenticated" && status !== "demo") {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <EmptyState
-          icon="receipt-outline"
-          title="Vos commandes"
-          message="Connectez-vous pour retrouver vos recharges et leur statut."
-          action={<Button label="Se connecter" onPress={() => router.push("/auth")} />}
-        />
-      </View>
+      <ScrollView
+        style={{ backgroundColor: colors.bg }}
+        contentContainerStyle={styles.page}
+      >
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text }]}>Mes commandes</Text>
+            <Text style={[styles.subtitle, { color: colors.muted }]}>
+              Suivez vos recharges et cartes cadeaux en temps réel.
+            </Text>
+          </View>
+        </View>
+
+        <Card style={styles.emptyCard}>
+          <View style={[styles.emptyIcon, { backgroundColor: colors.roseSoft }]}>
+            <Ionicons name="receipt-outline" size={24} color={colors.rose} />
+          </View>
+          <Text style={[styles.emptyTitle, { color: colors.text }]}>Connectez-vous pour continuer</Text>
+          <Text style={[styles.emptyText, { color: colors.muted }]}>
+            Retrouvez vos commandes, ou suivez une commande avec son numéro.
+          </Text>
+          <View style={styles.emptyActions}>
+            <Button label="Se connecter" onPress={() => router.push("/auth")} />
+            <Button label="Suivre une commande" variant="outline" onPress={() => router.push("/tracking")} />
+          </View>
+        </Card>
+      </ScrollView>
     );
   }
 
@@ -67,32 +92,52 @@ export default function OrdersScreen() {
   return (
     <ScrollView
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={orders.length === 0 ? styles.emptyContainer : styles.container}
+      contentContainerStyle={styles.page}
       refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          tintColor={colors.rose}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await load();
-            setRefreshing(false);
-          }}
-        />
+        <RefreshControl refreshing={refreshing} tintColor={colors.rose} onRefresh={onRefresh} />
       }
     >
+      <View style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, { color: colors.text }]}>Mes commandes</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            Suivez vos recharges et cartes cadeaux en temps réel.
+          </Text>
+        </View>
+        <Pressable
+          onPress={() => router.push("/tracking")}
+          style={({ pressed }) => [
+            styles.trackBtn,
+            { borderColor: colors.border, backgroundColor: colors.surface, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          <Ionicons name="search" size={14} color={colors.text} />
+          <Text style={[styles.trackBtnText, { color: colors.text }]}>Suivre</Text>
+        </Pressable>
+      </View>
+
       {error ? (
-        <Text style={[styles.error, { color: colors.red }]}>{error}</Text>
+        <View style={[styles.errorBox, { backgroundColor: `${colors.red}14`, borderColor: `${colors.red}33` }]}>
+          <Text style={[styles.errorText, { color: colors.red }]}>{error}</Text>
+        </View>
       ) : null}
 
       {orders.length === 0 ? (
-        <EmptyState
-          icon="receipt-outline"
-          title="Aucune commande"
-          message="Vos recharges apparaîtront ici dès votre premier achat."
-          action={<Button label="Voir la boutique" onPress={() => router.push("/")} />}
-        />
+        <Card style={styles.emptyCard}>
+          <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1 }]}>
+            <Ionicons name="receipt-outline" size={24} color={colors.muted} />
+          </View>
+          <Text style={[styles.emptyTitle, { color: colors.text }]}>Aucune commande</Text>
+          <Text style={[styles.emptyText, { color: colors.muted }]}>
+            Vos recharges apparaîtront ici dès votre premier achat.
+          </Text>
+          <View style={styles.emptyActions}>
+            <Button label="Voir la boutique" onPress={() => router.push("/")} />
+            <Button label="Suivre une commande" variant="outline" onPress={() => router.push("/tracking")} />
+          </View>
+        </Card>
       ) : (
-        <>
+        <View style={{ gap: 12 }}>
           {orders.map((order) => (
             <Link
               key={order.id}
@@ -104,118 +149,171 @@ export default function OrdersScreen() {
                   styles.card,
                   {
                     backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                    opacity: pressed ? 0.85 : 1,
+                    borderColor: pressed ? colors.rose : colors.border,
                   },
                 ]}
               >
-                <View style={styles.cardTop}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.reference, { color: colors.text }]}>
+                <View style={styles.cardMain}>
+                  <View style={styles.refRow}>
+                    <Text style={[styles.reference, { color: colors.muted }]} numberOfLines={1}>
                       {order.reference}
                     </Text>
-                    <Text style={[styles.date, { color: colors.muted }]}>
-                      {formatDate(order.createdAt)}
-                    </Text>
+                    <StatusBadge status={order.status} />
                   </View>
-                  <StatusBadge status={order.status} />
-                </View>
-
-                <View style={styles.items}>
-                  {order.items.map((item) => (
-                    <Text
-                      key={`${item.productId}-${item.productName}`}
-                      numberOfLines={1}
-                      style={[styles.item, { color: colors.muted }]}
-                    >
-                      {item.quantity}× {item.gameName} — {item.productName}
-                    </Text>
-                  ))}
-                </View>
-
-                <View style={styles.cardBottom}>
-                  <Text style={[styles.total, { color: colors.text }]}>
-                    {formatAr(order.totalAr)}
+                  <Text style={[styles.itemsTitle, { color: colors.text }]} numberOfLines={1}>
+                    {order.items
+                      .map((item) => `${item.productName} - ${item.gameName}`)
+                      .join(", ") || "Commande"}
                   </Text>
-                  {order.status === "pending" || order.status === "processing" ? (
-                    <View style={styles.continue}>
-                      <Text style={[styles.continueText, { color: colors.rose }]}>
-                        Suivre le paiement
-                      </Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.rose} />
-                    </View>
-                  ) : (
-                    <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-                  )}
+                  <Text style={[styles.date, { color: colors.muted }]} numberOfLines={1}>
+                    {formatDate(order.createdAt)} · {order.items.length} article
+                    {order.items.length > 1 ? "s" : ""}
+                  </Text>
+                </View>
+
+                <View style={styles.cardRight}>
+                  <Text style={[styles.total, { color: colors.text }]}>{formatAr(order.totalAr)}</Text>
+                  <View style={styles.detailsRow}>
+                    <Text style={[styles.detailsText, { color: colors.muted }]}>Détails</Text>
+                    <Ionicons name="chevron-forward" size={14} color={colors.muted} />
+                  </View>
                 </View>
               </Pressable>
             </Link>
           ))}
-        </>
+        </View>
       )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  page: {
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 120,
+    gap: 14,
   },
-  emptyContainer: {
-    flexGrow: 1,
-    justifyContent: "center",
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
   },
-  error: {
+  title: {
+    fontSize: 24,
+    fontWeight: "900",
+    letterSpacing: -0.3,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  trackBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  trackBtnText: {
     fontSize: 12,
-    marginBottom: 10,
+    fontWeight: "700",
+  },
+  errorBox: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+  },
+  errorText: {
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  emptyCard: {
+    alignItems: "center",
+    paddingVertical: 28,
+    paddingHorizontal: 18,
+    gap: 8,
+  },
+  emptyIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+  emptyText: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center",
+    maxWidth: 280,
+  },
+  emptyActions: {
+    marginTop: 8,
+    width: "100%",
+    gap: 10,
   },
   card: {
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 12,
-    gap: 10,
-  },
-  cardTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-  },
-  reference: {
-    fontSize: 14,
-    fontWeight: "800",
-    letterSpacing: 0.3,
-  },
-  date: {
-    fontSize: 11,
-    marginTop: 2,
-  },
-  items: {
-    gap: 2,
-  },
-  item: {
-    fontSize: 12,
-  },
-  cardBottom: {
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#00000022",
-    paddingTop: 10,
+  },
+  cardMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  refRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+    flexWrap: "wrap",
+  },
+  reference: {
+    fontSize: 11,
+    fontWeight: "700",
+    fontFamily: "monospace",
+  },
+  itemsTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    lineHeight: 20,
+    marginTop: 2,
+  },
+  date: {
+    fontSize: 11,
+    marginTop: 4,
+  },
+  cardRight: {
+    alignItems: "flex-end",
+    justifyContent: "center",
+    gap: 6,
+    marginLeft: 8,
+    flexShrink: 0,
   },
   total: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "900",
   },
-  continue: {
+  detailsRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
   },
-  continueText: {
+  detailsText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "500",
   },
 });

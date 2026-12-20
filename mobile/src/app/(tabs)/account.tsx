@@ -87,9 +87,9 @@ export default function AccountScreen() {
     >
       <Card style={{ gap: 4 }}>
         <View style={styles.profileRow}>
-          <View style={[styles.avatar, { backgroundColor: colors.roseSoft }]}>
-            <Text style={[styles.avatarText, { color: colors.rose }]}>
-              {(profile?.displayName || "M").slice(0, 1).toUpperCase()}
+          <View style={[styles.avatar, { backgroundColor: colors.rose }]}>
+            <Text style={[styles.avatarText, { color: colors.onRose }]}>
+              {(profile?.displayName?.trim().charAt(0) || profile?.email?.trim().charAt(0) || "M").toUpperCase()}
             </Text>
           </View>
           <View style={{ flex: 1 }}>

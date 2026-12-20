@@ -23,7 +23,7 @@ export function AdminField({
 }) {
   return (
     <label className={cn("block min-w-0", className)}>
-      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
         {label}
       </span>
       {children}
@@ -40,9 +40,9 @@ export function AdminNotice({
 }) {
   return (
     <div className="mx-auto max-w-md py-20 text-center">
-      <ShieldAlert className="mx-auto size-10 text-[#E1306C]" />
-      <h1 className="mt-3 text-xl font-extrabold text-white">{title}</h1>
-      <p className="mt-2 text-sm text-zinc-500">{message}</p>
+      <ShieldAlert className="mx-auto size-10 text-[var(--brand-rose)]" />
+      <h1 className="mt-3 text-xl font-extrabold text-[var(--admin-text)]">{title}</h1>
+      <p className="mt-2 text-sm text-[var(--admin-text-muted)]">{message}</p>
     </div>
   );
 }
@@ -61,7 +61,7 @@ export function AdminKpi({
   tone?: "rose" | "emerald" | "amber" | "sky";
 }) {
   const tones = {
-    rose: "border-[#E1306C]/20 bg-[#E1306C]/10 text-[#E1306C]",
+    rose: "border-[var(--brand-rose)]/20 bg-[var(--brand-rose)]/10 text-[var(--brand-rose)]",
     emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
     amber: "border-amber-500/20 bg-amber-500/10 text-amber-400",
     sky: "border-sky-500/20 bg-sky-500/10 text-sky-400",
@@ -69,11 +69,11 @@ export function AdminKpi({
   return (
     <AdminPanel className="flex items-center justify-between gap-3 p-4">
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-zinc-500">{label}</p>
-        <p className="mt-1 truncate text-xl font-extrabold text-white sm:text-2xl">
+        <p className="truncate text-xs font-medium text-[var(--admin-text-muted)]">{label}</p>
+        <p className="mt-1 truncate text-xl font-extrabold text-[var(--admin-text)] sm:text-2xl">
           {value}
         </p>
-        {hint ? <p className="mt-0.5 truncate text-[11px] text-zinc-500">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 truncate text-[11px] text-[var(--admin-text-muted)]">{hint}</p> : null}
       </div>
       <span
         className={cn(
@@ -137,16 +137,16 @@ export function AdminSelect<T extends string>({
         onClick={() => setOpen((current) => !current)}
         className={cn(
           "admin-input flex items-center gap-2 text-left disabled:opacity-50",
-          open && "border-[#E1306C] ring-2 ring-[#E1306C]/20",
+          open && "border-[var(--brand-rose)] ring-2 ring-[var(--brand-rose)]/20",
         )}
       >
         {selected?.icon ? (
-          <span className="shrink-0 text-zinc-500">{selected.icon}</span>
+          <span className="shrink-0 text-[var(--admin-text-muted)]">{selected.icon}</span>
         ) : null}
         <span className="min-w-0 flex-1 truncate text-sm">{selected?.label}</span>
         <ChevronDown
           className={cn(
-            "size-4 shrink-0 text-zinc-500 transition-transform",
+            "size-4 shrink-0 text-[var(--admin-text-muted)] transition-transform",
             open && "rotate-180",
           )}
         />
@@ -155,7 +155,7 @@ export function AdminSelect<T extends string>({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-lg border border-[#2c2c34] bg-[#16161a] p-1 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.9)]"
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface)] p-1 shadow-[var(--shadow-admin-panel)]"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -172,15 +172,15 @@ export function AdminSelect<T extends string>({
                 className={cn(
                   "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs font-semibold transition-colors",
                   active
-                    ? "bg-[#E1306C]/10 text-[#E1306C]"
-                    : "text-zinc-300 hover:bg-white/5 hover:text-white",
+                    ? "bg-[var(--brand-rose)]/10 text-[var(--brand-rose)]"
+                    : "text-[var(--admin-text-secondary)] hover:bg-[var(--admin-hover)] hover:text-[var(--admin-text)]",
                 )}
               >
                 {option.icon ? (
                   <span
                     className={cn(
                       "shrink-0",
-                      active ? "text-[#E1306C]" : "text-zinc-500",
+                      active ? "text-[var(--brand-rose)]" : "text-[var(--admin-text-muted)]",
                     )}
                   >
                     {option.icon}
@@ -221,18 +221,18 @@ export function AdminToggle({
       <span
         className={cn(
           "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-          checked ? "admin-gradient" : "bg-[#2a2a31]",
+          checked ? "admin-gradient" : "bg-[var(--admin-border-strong)]",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all",
+            "absolute top-0.5 size-5 rounded-full bg-[var(--brand-on-solid)] shadow transition-all",
             checked ? "left-[22px]" : "left-0.5",
           )}
         />
       </span>
       {label ? (
-        <span className="text-xs font-semibold text-zinc-300">{label}</span>
+        <span className="text-xs font-semibold text-[var(--admin-text-secondary)]">{label}</span>
       ) : null}
     </button>
   );
@@ -252,10 +252,10 @@ export function AdminIconButton({
   disabled?: boolean;
 }) {
   const tones = {
-    rose: "border-[#E1306C]/25 bg-[#E1306C]/10 text-[#E1306C] hover:bg-[#E1306C]/20",
+    rose: "border-[var(--brand-rose)]/25 bg-[var(--brand-rose)]/10 text-[var(--brand-rose)] hover:bg-[var(--brand-rose)]/20",
     amber: "border-amber-500/25 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20",
     red: "border-red-500/25 bg-red-500/10 text-red-400 hover:bg-red-500/20",
-    slate: "border-[#2c2c34] bg-[#101014] text-zinc-400 hover:text-zinc-100",
+    slate: "border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text)]",
   } as const;
   return (
     <button
@@ -295,12 +295,12 @@ export function AdminSaveButton({
       disabled={loading || disabled}
       onClick={onClick}
       className={cn(
-        "admin-gradient inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgba(225,48,108,0.9)] transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
+        "admin-gradient inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold text-[var(--brand-on-solid)] shadow-[var(--shadow-brand-lg)] transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
         className,
       )}
     >
       {loading ? (
-        <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+        <span className="size-4 animate-spin rounded-full border-2 border-[var(--admin-border-strong)] border-t-white" />
       ) : (
         icon ?? <Check className="size-4" />
       )}
@@ -321,7 +321,7 @@ export function AdminThumb({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden rounded-lg border border-[#2c2c34] bg-[#0e0e11] text-[11px] font-black text-zinc-400",
+        "grid shrink-0 place-items-center overflow-hidden rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-input)] text-[11px] font-black text-[var(--admin-text-muted)]",
         className,
       )}
     >

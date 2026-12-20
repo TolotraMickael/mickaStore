@@ -3,7 +3,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
+  Eye,
+  EyeOff,
   KeyRound,
   Lock,
   Plus,
@@ -13,7 +16,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWalletTransactions } from "@/hooks/use-orders";
@@ -50,7 +52,7 @@ function TransactionRow({ transaction }: { transaction: WalletTransaction }) {
   const positive = ["topup", "refund", "transfer_in"].includes(transaction.type);
 
   return (
-    <li className="flex items-start gap-3 py-3">
+    <li className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card">
       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-muted">
         <Icon className={`size-4 ${TRANSACTION_COLOR[transaction.type]}`} />
       </span>
@@ -78,6 +80,7 @@ export default function WalletPage() {
 
   const [pinConfigured, setPinConfigured] = useState(hasWalletPin());
   const [unlocked, setUnlocked] = useState(() => !hasWalletPin());
+  const [hideBalance, setHideBalance] = useState(false);
 
   const [pinInput, setPinInput] = useState("");
   const [pinConfirm, setPinConfirm] = useState("");
@@ -203,111 +206,265 @@ export default function WalletPage() {
 
   return (
     <div className="container-page py-8">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("wallet.title")}</h1>
+      {/* En-tête de section */}
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-[26px]">
+            {t("wallet.title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Gérez votre solde, vos dépôts Mobile Money et vos transferts instantanés.
+          </p>
+        </div>
+
         {lockRequired ? (
-          <Button variant="outline" size="sm" onClick={() => { setUnlocked(false); setPinInput(""); setPinError(null); }}>
-            <Lock className="size-4" /> Verrouiller
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => { setUnlocked(false); setPinInput(""); setPinError(null); }}
+            className="w-fit"
+          >
+            <Lock className="size-3.5" />
+            <span>Verrouiller le portefeuille</span>
           </Button>
         ) : null}
       </div>
 
-      <section className="relative mt-5 overflow-hidden rounded-2xl bg-brand-gradient p-6 text-white shadow-card-hover">
-        <div aria-hidden="true" className="absolute -right-8 -top-10 size-40 rounded-full bg-white/15 blur-2xl" />
-        <p className="text-sm text-white/80">{t("wallet.balance")}</p>
-        <p className="mt-1 text-3xl font-black tracking-tight">{formatAr(profile?.balanceAr ?? 0)}</p>
-        <p className="mt-1 text-xs text-white/70">{profile?.displayName || user.displayName || user.email}</p>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Button className="bg-white text-instagram-rose hover:bg-white/90" asChild>
-            <Link to="/recharger">
-              <Plus className="size-4" /> {t("wallet.topup")}
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            disabled
-            title="Disponible prochainement"
-          >
-            <ArrowUpRight className="size-4" /> {t("wallet.transfer")}
-          </Button>
-        </div>
-      </section>
-
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <article className="rounded-lg border border-border bg-card p-5 shadow-card">
-          <span className="grid size-10 place-items-center rounded-lg bg-brand-soft text-instagram-rose">
-            <KeyRound className="size-5" />
-          </span>
-          <div className="mt-3 flex items-center gap-2">
-            <h2 className="text-sm font-bold">{t("wallet.pin")}</h2>
-            <Badge variant={pinConfigured ? "secondary" : "secondary"}>
-              {pinConfigured ? "Activé" : "Non configuré"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Protégez l'accès à votre portefeuille avec un code à 5 chiffres (local sur cet appareil).
-          </p>
-
-          {setupMode === "set-pin" ? (
-            <div className="mt-4 space-y-3">
-              <Input
-                type="password"
-                inputMode="numeric"
-                maxLength={5}
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                placeholder="Nouveau PIN (5 chiffres)"
+      {/* Grille 2 colonnes de hauteur égale */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+        {/* =========================================================
+            COLONNE GAUCHE : Carte virtuelle MICKASTORE PAY + Actions
+           ========================================================= */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--wallet-frame-border)] bg-[var(--wallet-frame)] p-5 shadow-card lg:col-span-6">
+          {/* Carte holographique */}
+          <div className="relative overflow-hidden rounded-[14px] border border-[var(--border-default)] bg-[var(--wallet-card-via)] px-6 py-5 shadow-card-hover select-none">
+            {/* Couches de dégradés holographiques */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute inset-0 bg-[linear-gradient(to_bottom_right,var(--wallet-card-from),var(--wallet-card-via),var(--wallet-card-to))]" />
+              <div
+                className="absolute -right-6 -top-10 h-64 w-72 rotate-[-18deg] rounded-full opacity-90 blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 45% 40%, var(--wallet-card-glow-sunset) 0%, var(--wallet-card-glow-coral) 42%, transparent 72%)",
+                }}
               />
-              <Input
-                type="password"
-                inputMode="numeric"
-                maxLength={5}
-                value={pinConfirm}
-                onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                placeholder="Confirmer le PIN"
+              <div
+                className="absolute -bottom-12 left-6 h-44 w-56 rounded-full opacity-75 blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, var(--wallet-card-glow-rose) 0%, var(--wallet-card-glow-rose-deep) 45%, transparent 75%)",
+                }}
               />
-              {pinError ? <p className="text-xs font-medium text-destructive">{pinError}</p> : null}
-              <div className="flex gap-2">
-                <Button size="sm" onClick={() => void handleSetPin()} disabled={busy}>Enregistrer</Button>
-                <Button size="sm" variant="outline" onClick={() => { setSetupMode("none"); setPinInput(""); setPinConfirm(""); setPinError(null); }}>Annuler</Button>
+              <div
+                className="absolute -bottom-10 right-2 h-44 w-56 rounded-full opacity-85 blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, var(--wallet-card-glow-indigo) 0%, var(--wallet-card-glow-indigo-deep) 55%, transparent 80%)",
+                }}
+              />
+              <div className="absolute inset-0 opacity-10 bg-[linear-gradient(115deg,var(--wallet-text)_0%,transparent_45%,var(--wallet-text)_100%)]" />
+            </div>
+
+            {/* Contenu de la carte */}
+            <div className="relative z-10 flex flex-col justify-between gap-6">
+              {/* Haut : Titre + Ondes NFC */}
+              <div className="flex items-center justify-between">
+                <span className="text-[15px] font-bold tracking-[0.06em] text-[var(--wallet-text)] uppercase">
+                  MICKASTORE PAY
+                </span>
+
+                <svg
+                  className="h-5 w-5 text-[var(--wallet-text)] opacity-85"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8.5 14.5a3.5 3.5 0 0 0 0-5" />
+                  <path d="M11.5 16.5a6.5 6.5 0 0 0 0-9" />
+                  <path d="M14.5 18.5a9.5 9.5 0 0 0 0-13" />
+                  <path d="M17.5 20.5a12.5 12.5 0 0 0 0-17" />
+                </svg>
+              </div>
+
+              {/* Milieu : Solde disponible + Œil + Puce EMV dorée */}
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-[var(--wallet-text-muted)] opacity-90">
+                    Solde disponible
+                  </p>
+                  <div className="mt-1 flex items-center gap-2.5">
+                    <span className="text-[26px] sm:text-[30px] font-extrabold leading-none tracking-tight text-[var(--wallet-text)]">
+                      {hideBalance
+                        ? "• • • • • • Ar"
+                        : formatAr(profile?.balanceAr ?? 0)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setHideBalance(!hideBalance)}
+                      aria-label={hideBalance ? "Afficher le solde" : "Masquer le solde"}
+                      className="rounded-full p-1 text-[var(--wallet-text)] opacity-75 transition hover:opacity-100"
+                    >
+                      {hideBalance ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Puce EMV dorée gravée */}
+                <div className="relative h-9 w-12 shrink-0 overflow-hidden rounded-[6px] border border-[var(--wallet-chip-mid)] bg-[linear-gradient(to_bottom_right,var(--wallet-chip-light),var(--wallet-chip-mid),var(--wallet-chip-dark))] shadow-[inset_0_1px_0_var(--wallet-chip-light)]">
+                  <svg
+                    viewBox="0 0 48 36"
+                    className="h-full w-full stroke-[var(--wallet-chip-stroke)] opacity-70"
+                    fill="none"
+                    strokeWidth="1.2"
+                    aria-hidden="true"
+                  >
+                    <rect x="15" y="9" width="18" height="18" rx="3" />
+                    <line x1="0" y1="12" x2="15" y2="12" />
+                    <line x1="0" y1="24" x2="15" y2="24" />
+                    <line x1="33" y1="12" x2="48" y2="12" />
+                    <line x1="33" y1="24" x2="48" y2="24" />
+                    <line x1="24" y1="0" x2="24" y2="9" />
+                    <line x1="24" y1="27" x2="24" y2="36" />
+                  </svg>
+                </div>
+              </div>
+
+              {/* Bas : Titulaire + Numéro de série + Badge VIP */}
+              <div className="flex items-end justify-between gap-3 pt-1">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold tracking-wide text-[var(--wallet-text)] uppercase">
+                    {(profile?.displayName || user.displayName || "Utilisateur MickaStore").toUpperCase()}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-[var(--wallet-text-muted)] opacity-80">
+                    MS-{(user.uid || "0000").slice(0, 4).toUpperCase()}-2026
+                  </p>
+                </div>
+
+                <span className="inline-flex shrink-0 items-center rounded-full border border-[var(--wallet-vip-border)] bg-[var(--wallet-vip-bg)] px-3 py-1 text-[10px] font-bold tracking-wider text-[var(--wallet-vip-text)] uppercase">
+                  VIP • CASHBACK 2%
+                </span>
               </div>
             </div>
-          ) : (
-            <div className="mt-4 flex gap-2">
-              <Button size="sm" variant={pinConfigured ? "outline" : "default"} onClick={() => { setSetupMode("set-pin"); setPinError(null); setPinInput(""); setPinConfirm(""); }}>
-                {pinConfigured ? "Modifier le PIN" : "Configurer le PIN"}
-              </Button>
-              {pinConfigured ? <Button size="sm" variant="ghost" onClick={removePin}>Désactiver</Button> : null}
-            </div>
-          )}
-        </article>
-
-        <article className="rounded-lg border border-border bg-card p-5 shadow-card">
-          <span className="grid size-10 place-items-center rounded-lg bg-brand-soft text-instagram-rose">
-            <ShieldCheck className="size-5" />
-          </span>
-          <div className="mt-3 flex items-center gap-2">
-            <h2 className="text-sm font-bold">Sécurité du portefeuille</h2>
-            <Badge variant="secondary">{pinConfigured ? "PIN activé" : "PIN non configuré"}</Badge>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Sur le web, l'accès au portefeuille est protégé par un code PIN à 5 chiffres (stocké localement sur cet appareil).
-          </p>
-        </article>
-      </div>
 
-      <div className="mt-6 rounded-lg border border-border bg-card p-4 shadow-card">
-        <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-instagram-green/10 text-instagram-green">
-            <ShieldCheck className="size-4" />
-          </span>
+          {/* Barre de 3 boutons d'action alignés */}
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <Button
+              asChild
+              className="h-11 rounded-[10px] border border-[var(--wallet-btn-primary-text)] bg-[var(--status-danger-bg)] px-3 text-xs font-bold text-[var(--wallet-btn-primary-text)] shadow-sm hover:opacity-90 sm:text-sm"
+            >
+              <Link to="/recharger">
+                <Plus className="h-4 w-4" />
+                <span>Recharger</span>
+              </Link>
+            </Button>
+
+            <Button
+              variant="outline"
+              disabled
+              title="Disponible prochainement"
+              style={{ opacity: 0.35 }}
+              className="h-11 rounded-[10px] border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 text-xs font-semibold text-[var(--admin-text-muted)] hover:bg-[var(--wallet-frame-muted)] hover:text-[var(--admin-text)] sm:text-sm"
+            >
+              <ArrowUpRight className="h-4 w-4 text-[var(--wallet-card-glow-coral)]" />
+              <span>Transférer</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              disabled
+              title="Disponible prochainement"
+              style={{ opacity: 0.35 }}
+              className="h-11 rounded-[10px] border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 text-xs font-semibold text-[var(--admin-text-muted)] hover:bg-[var(--wallet-frame-muted)] hover:text-[var(--admin-text)] sm:text-sm"
+            >
+              <ArrowLeftRight className="h-4 w-4 text-[var(--wallet-text-soft)]" />
+              <span>Convertir</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* =========================================================
+            COLONNE DROITE : Sécurité du portefeuille
+           ========================================================= */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--wallet-frame-border)] bg-[var(--wallet-frame)] p-6 shadow-card lg:col-span-6">
           <div>
-            <p className="text-sm font-semibold">Sécurité</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Le PIN/empreinte protège l'accès à cet écran sur cet appareil. Les transactions restent protégées par votre compte MickaStore.
+            <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success)]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-base font-bold text-foreground">Sécurité du portefeuille</h2>
+
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                  pinConfigured
+                    ? "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success)]"
+                    : "border-border bg-muted text-muted-foreground"
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${pinConfigured ? "bg-[var(--status-success)]" : "bg-muted-foreground"}`} />
+                {pinConfigured ? "PIN activé" : "PIN désactivé"}
+              </span>
+            </div>
+
+            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+              Accès protégé localement sur cet appareil par code PIN à 5 chiffres.
             </p>
+
+            <div className="my-5 h-px w-full bg-border" />
+
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Le PIN protège l&apos;accès à cet écran. Vos transactions restent sécurisées par votre compte.
+            </p>
+
+            {setupMode === "set-pin" ? (
+              <div className="mt-5 space-y-3">
+                <Input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                  placeholder="Nouveau PIN (5 chiffres)"
+                />
+                <Input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={pinConfirm}
+                  onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                  placeholder="Confirmer le PIN"
+                />
+                {pinError ? <p className="text-xs font-medium text-destructive">{pinError}</p> : null}
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => void handleSetPin()} disabled={busy}>Enregistrer</Button>
+                  <Button size="sm" variant="outline" onClick={() => { setSetupMode("none"); setPinInput(""); setPinConfirm(""); setPinError(null); }}>Annuler</Button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mt-6 flex items-center gap-4">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => { setSetupMode("set-pin"); setPinError(null); setPinInput(""); setPinConfirm(""); }}
+            >
+              {pinConfigured ? "Modifier le PIN" : "Configurer le PIN"}
+            </Button>
+
+            {pinConfigured ? (
+              <button
+                type="button"
+                onClick={removePin}
+                className="px-2 py-2 text-xs font-medium text-muted-foreground transition hover:text-foreground"
+              >
+                Désactiver
+              </button>
+            ) : null}
           </div>
         </div>
       </div>

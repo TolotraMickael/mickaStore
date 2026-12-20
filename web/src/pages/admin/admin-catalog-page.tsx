@@ -359,7 +359,7 @@ export default function AdminCatalogPage() {
 
   if (!isFirebaseConfigured) {
     return (
-      <div className="mx-auto max-w-md py-20 text-center text-sm text-zinc-500">
+      <div className="mx-auto max-w-md py-20 text-center text-sm text-[var(--admin-text-muted)]">
         Firebase requis.
       </div>
     );
@@ -370,7 +370,7 @@ export default function AdminCatalogPage() {
       <div className="mx-auto max-w-md py-20 text-center">
         <ShieldAlert className="mx-auto size-10 text-red-400" />
         <h1 className="mt-3 text-xl font-extrabold">Accès refusé</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+        <p className="mt-2 text-sm text-[var(--admin-text-muted)]">
           Connectez-vous avec un compte admin.
         </p>
       </div>
@@ -385,13 +385,13 @@ export default function AdminCatalogPage() {
     : "/";
 
   return (
-    <div className="space-y-6 text-zinc-100">
+    <div className="space-y-6 text-[var(--admin-text)]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--admin-text)]">
             Catalogue
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[var(--admin-text-muted)]">
             Modifiez prix, disponibilité, images et packs des jeux/produits.
           </p>
         </div>
@@ -400,7 +400,7 @@ export default function AdminCatalogPage() {
             type="button"
             onClick={() => void refreshAll()}
             disabled={loading}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#26262c] bg-[#16161a] px-3 text-sm font-semibold text-zinc-300 transition-colors hover:text-white disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 text-sm font-semibold text-[var(--admin-text-secondary)] transition-colors hover:text-[var(--admin-text)] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -419,7 +419,7 @@ export default function AdminCatalogPage() {
             type="button"
             aria-label="Nouveau jeu"
             onClick={() => setNewGameOpen(true)}
-            className="admin-gradient grid size-10 place-items-center rounded-lg text-white sm:hidden"
+            className="admin-gradient grid size-10 place-items-center rounded-lg text-[var(--brand-on-solid)] sm:hidden"
           >
             <Plus className="size-5" />
           </button>
@@ -439,10 +439,10 @@ export default function AdminCatalogPage() {
 
       <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
         <AdminPanel className="flex min-h-0 flex-col overflow-hidden">
-          <div className="border-b border-[#26262c] px-4 py-4">
-            <h2 className="text-sm font-bold text-white">Jeux / cartes</h2>
+          <div className="border-b border-[var(--admin-border)] px-4 py-4">
+            <h2 className="text-sm font-bold text-[var(--admin-text)]">Jeux / cartes</h2>
             <div className="relative mt-3">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-600" />
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--admin-text-faint)]" />
               <input
                 className="admin-input pl-9"
                 placeholder="Rechercher un jeu..."
@@ -476,8 +476,8 @@ export default function AdminCatalogPage() {
                   onClick={() => setSelectedGameId(game.id)}
                   className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
                     selectedGame?.id === game.id
-                      ? "admin-selected-card border-[1.5px] border-transparent text-white [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
-                      : "border border-[#26262c] bg-[#101014] text-zinc-400"
+                      ? "admin-selected-card border-[1.5px] border-transparent text-[var(--admin-text)]"
+                      : "border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] text-[var(--admin-text-muted)]"
                   }`}
                 >
                   <AdminThumb src={game.image} initials={game.initials} className="size-8" />
@@ -485,7 +485,7 @@ export default function AdminCatalogPage() {
                   <span
                     className={`size-1.5 rounded-full ${
                       available
-                        ? "bg-[#22c55e] shadow-[0_0_8px_#22c55e]"
+                        ? "bg-[var(--status-success)]"
                         : game.active === false
                           ? "bg-red-400"
                           : "bg-amber-400"
@@ -509,8 +509,8 @@ export default function AdminCatalogPage() {
                   onClick={() => setSelectedGameId(game.id)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
                     selected
-                      ? "admin-selected-card border-[1.5px] border-transparent [background:linear-gradient(#16161a,#16161a)_padding-box,linear-gradient(90deg,#f43f5e_0%,#f59e0b_100%)_border-box] shadow-[0_0_22px_-5px_rgba(244,63,94,0.6)]"
-                      : "border border-[#26262c] bg-[#101014] hover:border-[#E1306C]/30"
+                      ? "admin-selected-card border-[1.5px] border-transparent"
+                      : "border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] hover:border-[var(--brand-rose)]/30"
                   }`}
                 >
                   <span className="relative shrink-0">
@@ -520,21 +520,21 @@ export default function AdminCatalogPage() {
                       className="size-10 rounded-lg"
                     />
                     {game.id === "freefire" ? (
-                      <span className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full border border-[#16161a] bg-brand-gradient text-[7px] font-black text-white">
+                      <span className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full border border-[var(--admin-surface)] bg-brand-gradient text-[7px] font-black text-[var(--brand-on-solid)]">
                         G
                       </span>
                     ) : null}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-white">
+                    <span className="block truncate text-sm font-bold text-[var(--admin-text)]">
                       {game.name}
                     </span>
-                    <span className="block truncate text-[11px] text-zinc-500">
+                    <span className="block truncate text-[11px] text-[var(--admin-text-muted)]">
                       {game.category === "topup" ? "Top-up" : "Carte cadeau"}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-full border border-[#2e2e36] bg-[#1f1f24] px-2.5 py-1 text-[10px] font-medium text-zinc-300">
+                    <span className="rounded-full border border-[var(--admin-border-strong)] bg-[var(--admin-surface-muted)] px-2.5 py-1 text-[10px] font-medium text-[var(--admin-text-secondary)]">
                       {gameProducts.length} packs
                     </span>
                     <span
@@ -543,7 +543,7 @@ export default function AdminCatalogPage() {
                           ? "bg-red-400"
                           : soldOut
                             ? "bg-amber-400"
-                            : "bg-[#22c55e] shadow-[0_0_8px_#22c55e]"
+                            : "bg-[var(--status-success)]"
                       }`}
                     />
                   </span>
@@ -551,7 +551,7 @@ export default function AdminCatalogPage() {
               );
             })}
             {visibleGames.length === 0 ? (
-              <p className="p-4 text-center text-xs text-zinc-500">Aucun résultat.</p>
+              <p className="p-4 text-center text-xs text-[var(--admin-text-muted)]">Aucun résultat.</p>
             ) : null}
           </div>
         </AdminPanel>
@@ -559,9 +559,9 @@ export default function AdminCatalogPage() {
         <div className="space-y-6">
           {selectedGame && gameDraft ? (
             <AdminPanel className="overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#26262c] px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--admin-border)] px-5 py-4">
                 <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold text-white">
+                  <h2 className="truncate text-base font-bold text-[var(--admin-text)]">
                     Jeu : {gameDraft.name}
                   </h2>
                   <div className="flex min-w-0 items-center gap-3">
@@ -574,7 +574,7 @@ export default function AdminCatalogPage() {
                             : "bg-emerald-400 text-emerald-400"
                       }`}
                     />
-                    <span className="mt-1 inline-block rounded-md border border-[#27272f] bg-[#0c0c0f] px-2 py-0.5 font-mono text-[10px] text-zinc-500">
+                    <span className="mt-1 inline-block rounded-md border border-[var(--admin-border)] bg-[var(--admin-bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--admin-text-muted)]">
                       ID: {gameDraft.slug}
                     </span>
                   </div>
@@ -583,7 +583,7 @@ export default function AdminCatalogPage() {
                   href={previewHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#27272f] bg-[#101014] px-3 text-xs font-semibold text-zinc-400 transition-colors hover:text-white"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] px-3 text-xs font-semibold text-[var(--admin-text-muted)] transition-colors hover:text-[var(--admin-text)]"
                 >
                   <Eye className="size-4" /> Aperçu client
                 </a>
@@ -592,7 +592,7 @@ export default function AdminCatalogPage() {
               <div className="p-5">
                 <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_3fr]">
                   <div className="min-w-0">
-                    <div className="relative w-24 overflow-hidden rounded-xl border border-[#27272f] bg-[#0c0c0f] sm:w-28 md:w-full md:max-w-[216px]">
+                    <div className="relative w-24 overflow-hidden rounded-xl border border-[var(--admin-border)] bg-[var(--admin-bg)] sm:w-28 md:w-full md:max-w-[216px]">
                       <AdminThumb
                         src={gameDraft.image}
                         initials={gameDraft.initials}
@@ -655,7 +655,7 @@ export default function AdminCatalogPage() {
                                   : current,
                               )
                             }
-                            className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-zinc-500 transition-colors hover:text-[#E1306C]"
+                            className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-[var(--admin-text-muted)] transition-colors hover:text-[var(--brand-rose)]"
                           >
                             <RefreshCcw className="size-3.5" />
                           </button>
@@ -693,7 +693,7 @@ export default function AdminCatalogPage() {
                               )
                             }
                           />
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#27272f] bg-[#16161a] px-1.5 py-0.5 text-[10px] text-zinc-500">
+                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[var(--admin-border)] bg-[var(--admin-surface)] px-1.5 py-0.5 text-[10px] text-[var(--admin-text-muted)]">
                             min
                           </span>
                         </div>
@@ -721,7 +721,7 @@ export default function AdminCatalogPage() {
                                   current ? { ...current, order: current.order + 1 } : current,
                                 )
                               }
-                              className="grid h-4 w-5 place-items-center rounded-t text-zinc-500 hover:text-white"
+                              className="grid h-4 w-5 place-items-center rounded-t text-[var(--admin-text-muted)] hover:text-[var(--admin-text)]"
                             >
                               <ChevronUp className="size-3" />
                             </button>
@@ -733,7 +733,7 @@ export default function AdminCatalogPage() {
                                   current ? { ...current, order: current.order - 1 } : current,
                                 )
                               }
-                              className="grid h-4 w-5 place-items-center rounded-b text-zinc-500 hover:text-white"
+                              className="grid h-4 w-5 place-items-center rounded-b text-[var(--admin-text-muted)] hover:text-[var(--admin-text)]"
                             >
                               <ChevronDown className="size-3" />
                             </button>
@@ -741,9 +741,9 @@ export default function AdminCatalogPage() {
                         </div>
                       </AdminField>
                     </div>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#26262c] pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--admin-border)] pt-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2 rounded-full border border-[#27272f] bg-[#101014] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] px-3 py-2">
                       <AdminToggle
                         checked={gameDraft.active !== false}
                         onChange={(value) =>
@@ -752,11 +752,11 @@ export default function AdminCatalogPage() {
                           )
                         }
                       />
-                      <span className="text-xs font-semibold text-zinc-300">
+                      <span className="text-xs font-semibold text-[var(--admin-text-secondary)]">
                         Actif (visible)
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 rounded-full border border-[#27272f] bg-[#101014] px-3 py-2">
+                    <div className="flex items-center gap-2 rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] px-3 py-2">
                       <AdminToggle
                         checked={Boolean(gameDraft.popular)}
                         onChange={(value) =>
@@ -765,7 +765,7 @@ export default function AdminCatalogPage() {
                           )
                         }
                       />
-                      <span className="text-xs font-semibold text-zinc-300">
+                      <span className="text-xs font-semibold text-[var(--admin-text-secondary)]">
                         Populaire
                       </span>
                     </div>
@@ -774,7 +774,7 @@ export default function AdminCatalogPage() {
                     <button
                       type="button"
                       onClick={() => selectedGame && setGameDraft({ ...selectedGame })}
-                      className="text-xs font-semibold text-zinc-500 transition-colors hover:text-zinc-200"
+                      className="text-xs font-semibold text-[var(--admin-text-muted)] transition-colors hover:text-[var(--admin-text)]"
                     >
                       Réinitialiser
                     </button>
@@ -792,18 +792,18 @@ export default function AdminCatalogPage() {
               </div>
             </AdminPanel>
           ) : (
-            <AdminPanel className="p-10 text-center text-sm text-zinc-500">
+            <AdminPanel className="p-10 text-center text-sm text-[var(--admin-text-muted)]">
               Sélectionnez un jeu pour l'éditer.
             </AdminPanel>
           )}
 
           <AdminPanel className="overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#26262c] px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--admin-border)] px-5 py-4">
               <div>
-                <h2 className="text-base font-bold text-white">
+                <h2 className="text-base font-bold text-[var(--admin-text)]">
                   Produits / prix - {selectedGame?.name ?? "-"}
                 </h2>
-                <p className="text-xs text-zinc-500">Packs et tarifs de recharge</p>
+                <p className="text-xs text-[var(--admin-text-muted)]">Packs et tarifs de recharge</p>
               </div>
               <button
                 type="button"
@@ -811,7 +811,7 @@ export default function AdminCatalogPage() {
                 onClick={() =>
                   selectedGame && setProductDraft(emptyProduct(selectedGame.id))
                 }
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E1306C]/30 bg-[#E1306C]/10 px-3 text-xs font-bold text-[#E1306C] transition-colors hover:bg-[#E1306C]/20 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--brand-rose)]/30 bg-[var(--brand-rose)]/10 px-3 text-xs font-bold text-[var(--brand-rose)] transition-colors hover:bg-[var(--brand-rose)]/20 disabled:opacity-50"
               >
                 <Plus className="size-4" /> Ajouter un pack
               </button>
@@ -819,7 +819,7 @@ export default function AdminCatalogPage() {
 
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[980px] text-left text-xs">
-                <thead className="bg-white/[0.02] text-[10px] uppercase tracking-wider text-zinc-500">
+                <thead className="bg-[var(--admin-hover)] text-[10px] uppercase tracking-wider text-[var(--admin-text-muted)]">
                   <tr>
                     {["Nom", "Montant", "Prix (Ar)", "Ancien prix", "Badge", "Visibilité", "Populaire", "Actions"].map(
                       (header) => (
@@ -830,7 +830,7 @@ export default function AdminCatalogPage() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#26262c]">
+                <tbody className="divide-y divide-[var(--admin-border)]">
                   {selectedProducts.map((product) => {
                     const draft = productDrafts[product.id] ?? product;
                     const update = (patch: Partial<Product>) =>
@@ -839,7 +839,7 @@ export default function AdminCatalogPage() {
                         [product.id]: { ...draft, ...patch },
                       }));
                     return (
-                      <tr key={product.id} className="hover:bg-white/[0.02]">
+                      <tr key={product.id} className="hover:bg-[var(--admin-hover)]">
                         <td className="px-3 py-2">
                           <input
                             className="admin-input h-9 px-2 text-xs"
@@ -942,7 +942,7 @@ export default function AdminCatalogPage() {
 
             <div className="space-y-3 p-4 lg:hidden">
               {selectedProducts.length === 0 ? (
-                <p className="text-center text-xs text-zinc-500">Aucun pack.</p>
+                <p className="text-center text-xs text-[var(--admin-text-muted)]">Aucun pack.</p>
               ) : null}
               {selectedProducts.map((product) => {
                 const draft = productDrafts[product.id] ?? product;
@@ -952,15 +952,15 @@ export default function AdminCatalogPage() {
                     [product.id]: { ...draft, ...patch },
                   }));
                 return (
-                  <div key={product.id} className="rounded-xl border border-[#26262c] bg-[#101014] p-3">
+                  <div key={product.id} className="rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] p-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <Package className="size-4 shrink-0 text-[#E1306C]" />
-                        <span className="truncate text-sm font-bold text-white">
+                        <Package className="size-4 shrink-0 text-[var(--brand-rose)]" />
+                        <span className="truncate text-sm font-bold text-[var(--admin-text)]">
                           {draft.name}
                         </span>
                         {draft.badge ? (
-                          <span className="shrink-0 rounded-full border border-[#E1306C]/30 bg-[#E1306C]/10 px-2 py-0.5 text-[10px] font-bold text-[#E1306C]">
+                          <span className="shrink-0 rounded-full border border-[var(--brand-rose)]/30 bg-[var(--brand-rose)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--brand-rose)]">
                             {draft.badge}
                           </span>
                         ) : null}
@@ -1037,7 +1037,7 @@ export default function AdminCatalogPage() {
               })}
             </div>
           </AdminPanel>
-          {/* <p className="text-xs text-zinc-600">
+          {/* <p className="text-xs text-[var(--admin-text-faint)]">
             Une carte devient non cliquable sur le site et dans l'application si le jeu est
             inactif ou si tous ses packs sont en rupture de stock.Utilisez une URL https pour
             changer une image sans rebuild mobile.
@@ -1046,9 +1046,9 @@ export default function AdminCatalogPage() {
       </div>
 
       <Dialog open={newGameOpen} onOpenChange={setNewGameOpen}>
-        <DialogContent className="border-[#26262c] bg-[#16161a] text-zinc-100">
+        <DialogContent className="border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-text)]">
           <DialogTitle>Nouveau jeu</DialogTitle>
-          <DialogDescription className="text-zinc-500">
+          <DialogDescription className="text-[var(--admin-text-muted)]">
             Créez une fiche, puis éditez ses packs et son image.
           </DialogDescription>
           <div className="mt-4 space-y-4">
@@ -1072,7 +1072,7 @@ export default function AdminCatalogPage() {
               <button
                 type="button"
                 onClick={() => setNewGameOpen(false)}
-                className="h-10 rounded-lg border border-[#26262c] px-4 text-sm font-semibold text-zinc-400"
+                className="h-10 rounded-lg border border-[var(--admin-border)] px-4 text-sm font-semibold text-[var(--admin-text-muted)]"
               >
                 Annuler
               </button>
@@ -1088,9 +1088,9 @@ export default function AdminCatalogPage() {
       </Dialog>
 
       <Dialog open={productDialogOpen} onOpenChange={setProductDialogOpen}>
-        <DialogContent className="border-[#26262c] bg-[#16161a] text-zinc-100">
+        <DialogContent className="border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-text)]">
           <DialogTitle>Ajouter un pack</DialogTitle>
-          <DialogDescription className="text-zinc-500">
+          <DialogDescription className="text-[var(--admin-text-muted)]">
             {selectedGame?.name} - les prix sont en ariary.
           </DialogDescription>
           {productDraft ? (
@@ -1177,7 +1177,7 @@ export default function AdminCatalogPage() {
                 <button
                   type="button"
                   onClick={() => setProductDialogOpen(false)}
-                  className="h-10 rounded-lg border border-[#26262c] px-4 text-sm font-semibold text-zinc-400"
+                  className="h-10 rounded-lg border border-[var(--admin-border)] px-4 text-sm font-semibold text-[var(--admin-text-muted)]"
                 >
                   Annuler
                 </button>

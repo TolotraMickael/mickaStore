@@ -21,7 +21,7 @@ export function SiteFooter() {
       <div className="container-page">
         <div className="space-y-3">
           <Link to="/" className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-xl bg-brand-gradient text-white">
+            <span className="grid size-8 place-items-center rounded-xl bg-brand-gradient text-[var(--brand-on-solid)]">
               <Zap className="size-4" fill="currentColor" />
             </span>
             <span className="text-base font-extrabold">

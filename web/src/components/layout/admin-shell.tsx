@@ -32,8 +32,8 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     "relative inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
     isActive
-      ? "text-[#E1306C] after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:admin-gradient"
-      : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
+      ? "text-[var(--brand-rose)] after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[var(--brand-rose)]"
+      : "text-[var(--admin-text-muted)] hover:bg-[var(--admin-hover)] hover:text-[var(--admin-text)]",
   );
 
 export function AdminShell() {
@@ -54,24 +54,24 @@ export function AdminShell() {
   }, [pathname]);
 
   return (
-    <div className="admin-scope min-h-dvh bg-[#0c0c0f] text-zinc-100">
-      <header className="sticky top-0 z-40 border-b border-[#26262c] bg-[#0c0c0f]/90 backdrop-blur-xl">
+    <div className="admin-scope min-h-dvh bg-[var(--admin-bg)] text-[var(--admin-text)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--admin-border)] bg-[var(--admin-bg)]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             to="/admin"
             className="flex items-center gap-3 rounded-md focus-ring"
             aria-label="MickaStore Administration"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-white shadow-card">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-[var(--brand-on-solid)] shadow-card">
               <Zap className="size-5" fill="currentColor" />
             </span>
             <div className="leading-tight">
               <p className="text-base font-extrabold tracking-tight">
                 Micka<span className="text-gradient">Store</span>
               </p>
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--admin-text-muted)]">
                 <ShieldCheck className="size-3" /> Administration
-                <span className="rounded-full border border-[#2c2c34] bg-[#101014] px-1.5 py-0.5 text-[9px] font-bold text-zinc-400">
+                <span className="rounded-full border border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--admin-text-muted)]">
                   v2.4
                 </span>
               </p>
@@ -86,7 +86,7 @@ export function AdminShell() {
             ))}
             <Link
               to="/"
-              className="ml-2 inline-flex items-center gap-2 rounded-lg border border-[#26262c] bg-[#16161a] px-3 py-2 text-sm font-semibold text-zinc-400 transition-colors hover:text-zinc-100"
+              className="ml-2 inline-flex items-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 py-2 text-sm font-semibold text-[var(--admin-text-muted)] transition-colors hover:text-[var(--admin-text)]"
             >
               Voir le site <ExternalLink className="size-3.5" />
             </Link>
@@ -102,11 +102,11 @@ export function AdminShell() {
             <Link
               to="/"
               aria-label="Voir le site"
-              className="grid size-9 place-items-center rounded-lg border border-[#26262c] bg-[#16161a] text-zinc-400 lg:hidden"
+              className="grid size-9 place-items-center rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-text-muted)] lg:hidden"
             >
               <ExternalLink className="size-4" />
             </Link>
-            <span className="rounded-full border border-[#E1306C]/30 bg-[#E1306C]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E1306C] lg:hidden">
+            <span className="rounded-full border border-[var(--brand-rose)]/30 bg-[var(--brand-rose)]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--brand-rose)] lg:hidden">
               Admin
             </span>
           </div>
@@ -117,7 +117,7 @@ export function AdminShell() {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#26262c] bg-[#0e0e11]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--admin-border)] bg-[var(--admin-input)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         <div className="grid grid-cols-5">
           {NAV.map((item) => {
             const Icon = item.icon;
@@ -129,7 +129,7 @@ export function AdminShell() {
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center gap-1 px-1 py-3 text-center text-[10px] font-semibold leading-tight",
-                    isActive ? "text-[#E1306C]" : "text-zinc-500",
+                    isActive ? "text-[var(--brand-rose)]" : "text-[var(--admin-text-muted)]",
                   )
                 }
               >

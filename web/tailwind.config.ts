@@ -47,20 +47,32 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Palette historique MickaStore : ne pas modifier les valeurs.
+        brand: {
+          purple: "var(--brand-purple)",
+          rose: "var(--brand-rose)",
+          orange: "var(--brand-orange)",
+          blue: "var(--brand-blue)",
+          green: "var(--brand-green)",
+          yellow: "var(--brand-yellow)",
+          red: "var(--brand-red)",
+          coral: "var(--brand-coral)",
+          amber: "var(--brand-amber)",
+          whatsapp: "var(--brand-whatsapp)",
+        },
+        // Alias compat (mêmes valeurs via variables)
         instagram: {
-          bg: "#FFFFFF",
-          bgSecondary: "#F7F7F7",
-          text: "#262626",
-          textSecondary: "#8E8E8E",
-          border: "#DFDFDF",
-          blue: "#0095F6",
-          rose: "#E1306C",
-          purple: "#833AB4",
-          orange: "#F77737",
-          green: "#34C759",
-          yellow: "#FF9500",
-          red: "#FF3B30",
+          bg: "var(--bg-page)",
+          bgSecondary: "var(--bg-surface-alt)",
+          text: "var(--text-primary)",
+          textSecondary: "var(--text-muted)",
+          border: "var(--border-default)",
+          blue: "var(--brand-blue)",
+          rose: "var(--brand-rose)",
+          purple: "var(--brand-purple)",
+          orange: "var(--brand-orange)",
+          green: "var(--brand-green)",
+          yellow: "var(--brand-yellow)",
+          red: "var(--brand-red)",
         },
       },
       borderRadius: {
@@ -69,10 +81,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       backgroundImage: {
-        "brand-gradient":
-          "linear-gradient(135deg, #833AB4 0%, #E1306C 50%, #F77737 100%)",
-        "brand-soft":
-          "linear-gradient(135deg, rgba(131,58,180,0.10) 0%, rgba(225,48,108,0.10) 50%, rgba(247,119,55,0.10) 100%)",
+        "brand-gradient": "var(--gradient-brand)",
+        "brand-soft": "var(--gradient-brand-soft)",
       },
       keyframes: {
         "fade-in": {
@@ -123,9 +133,8 @@ export default {
         shimmer: "shimmer 1.6s infinite",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px -12px rgba(0,0,0,0.12)",
-        "card-hover":
-          "0 2px 4px rgba(0,0,0,0.05), 0 16px 32px -16px rgba(225,48,108,0.35)",
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
       },
     },
   },

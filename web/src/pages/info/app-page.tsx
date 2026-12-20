@@ -123,7 +123,7 @@ export default function AppDownloadPage() {
               <p className="flex items-start gap-2 text-sm font-semibold text-instagram-rose">
                 <Sparkles className="mt-0.5 size-4 shrink-0" />
                 Mise à jour disponible (build {manifestCode})
-                {downloadedCode ? ` — vous avez le build ${downloadedCode}` : ""}
+                {downloadedCode ? ` - vous avez le build ${downloadedCode}` : ""}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Une nouvelle version est prête. Téléchargez l'APK ci‑dessous pour passer à la dernière version (vos données restent sur l’appareil).
@@ -141,7 +141,7 @@ export default function AppDownloadPage() {
               href={apkUrl}
               download
               onClick={handleDownload}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-90"
             >
               <Download className="size-4" />{" "}
               {isUpdateAvailable ? "Installer la mise à jour" : "Télécharger l'APK"}

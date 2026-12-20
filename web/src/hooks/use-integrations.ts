@@ -14,7 +14,7 @@ function loadCrisp() {
   if (!websiteId || window.$crisp) return;
   window.$crisp = [];
   window.crisp = { push: (command: unknown[]) => window.$crisp?.push(command) };
-  window.$crisp.push(["config", "color:theme", ["#E1306C"]]);
+  window.$crisp.push(["config", "color:theme", [getComputedStyle(document.documentElement).getPropertyValue("--brand-rose").trim() || "#E1306C"]]);
   const script = document.createElement("script");
   script.src = "https://client.crisp.chat/l.js";
   script.async = true;

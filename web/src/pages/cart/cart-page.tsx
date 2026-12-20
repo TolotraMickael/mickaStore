@@ -44,7 +44,7 @@ export default function CartPage() {
     "Bonjour MickaStore, je souhaite commander :",
     ...detailed.map(
       (item) =>
-        `• ${item.game.name} — ${item.product.name} × ${item.line.quantity} (${formatAr(
+        `• ${item.game.name} - ${item.product.name} × ${item.line.quantity} (${formatAr(
           item.product.priceAr * item.line.quantity,
         )})`,
     ),

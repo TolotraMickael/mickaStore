@@ -214,7 +214,7 @@ export function AuthDialog() {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className="text-xs font-medium text-instagram-blue hover:underline"
+                  className="text-xs font-medium text-muted-foreground hover:underline"
                   onClick={() => {
                     setError(null);
                     setNotice(null);

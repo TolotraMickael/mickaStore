@@ -212,7 +212,7 @@ export default function AuthActionPage() {
     <div className="container-page flex min-h-[60vh] items-center justify-center py-10">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl bg-brand-gradient text-white">
+          <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl bg-primary text-white">
             {mode === "resetPassword" ? (
               <KeyRound className="size-6" />
             ) : state.status === "error" ? (

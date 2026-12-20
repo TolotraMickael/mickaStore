@@ -34,7 +34,7 @@ export default function TabLayout() {
           marginLeft: 12,
           marginRight: 12,
           elevation: 10,
-          shadowColor: "#000000",
+          shadowColor: colors.shadow,
           shadowOpacity: 0.12,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },

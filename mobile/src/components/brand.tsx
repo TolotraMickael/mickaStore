@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet } from "react-native";
+import { gradients, palette } from "@/lib/theme";
 
-export const BRAND_GRADIENT = ["#833AB4", "#E1306C", "#F77737"] as const;
+export const BRAND_GRADIENT = gradients.brand;
 
 /** Marque MickaStore : même dégradé + éclair sur l'accueil, le login et le pied de page. */
 export function BrandMark({ size = 32 }: { size?: number }) {
@@ -16,7 +17,7 @@ export function BrandMark({ size = 32 }: { size?: number }) {
         { width: size, height: size, borderRadius: Math.round(size * 0.31) },
       ]}
     >
-      <Ionicons name="flash" size={Math.round(size * 0.56)} color="#FFFFFF" />
+      <Ionicons name="flash" size={Math.round(size * 0.56)} color={palette.brand.onSolid} />
     </LinearGradient>
   );
 }

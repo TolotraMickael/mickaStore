@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BrandMark } from "@/components/brand";
-import { useTheme, useThemeStore } from "@/lib/theme";
+import { palette, useTheme, useThemeStore } from "@/lib/theme";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 
@@ -74,11 +74,15 @@ export function HeaderActions() {
         hitSlop={6}
         style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
       >
-        <Ionicons
-          name={profile ? "person-circle" : "person-circle-outline"}
-          size={23}
-          color={profile ? colors.rose : colors.text}
-        />
+        {profile ? (
+          <View style={[styles.avatar, { backgroundColor: colors.rose }]}>
+            <Text style={[styles.avatarText, { color: colors.onRose }]}>
+              {(profile.displayName?.trim().charAt(0) || profile.email?.trim().charAt(0) || "M").toUpperCase()}
+            </Text>
+          </View>
+        ) : (
+          <Ionicons name="person-circle-outline" size={23} color={colors.text} />
+        )}
       </Pressable>
     </View>
   );
@@ -135,8 +139,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   badgeText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 9,
+    fontWeight: "800",
+  },
+  avatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    fontSize: 12,
     fontWeight: "800",
   },
 });

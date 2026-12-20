@@ -54,14 +54,14 @@ function SettingCard({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#27272a] bg-[#121216] shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]">
-      <div className="flex items-start gap-3 border-b border-[#27272a] px-5 py-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#26131a] text-[#E1306C]">
+    <div className="overflow-hidden rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-[var(--shadow-admin-panel)]">
+      <div className="flex items-start gap-3 border-b border-[var(--admin-border)] px-5 py-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--status-danger-bg)] text-[var(--brand-rose)]">
           {icon}
         </span>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-bold tracking-tight text-white">{title}</h2>
-          <p className="mt-0.5 text-[11px] text-zinc-500">{subtitle}</p>
+          <h2 className="text-[15px] font-bold tracking-tight text-[var(--admin-text)]">{title}</h2>
+          <p className="mt-0.5 text-[11px] text-[var(--admin-text-muted)]">{subtitle}</p>
         </div>
       </div>
       <div className="space-y-3 p-5">{children}</div>
@@ -74,8 +74,8 @@ function MessengerIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0" fill="none">
       <defs>
         <linearGradient id="messenger-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#3b82f6" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="var(--brand-blue)" />
+          <stop offset="100%" stopColor="var(--brand-purple)" />
         </linearGradient>
       </defs>
       <path
@@ -246,10 +246,10 @@ export default function AdminConfigPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-2xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--admin-text)] sm:text-2xl">
             Configuration de la boutique
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--admin-text-muted)]">
             Gérez les moyens de paiement Mobile Money, les annonces, le support
             et l'application Android.
           </p>
@@ -259,7 +259,7 @@ export default function AdminConfigPage() {
             type="button"
             onClick={cancel}
             disabled={!isDirty || saving}
-            className="h-10 flex-1 rounded-lg border border-[#26262c] bg-[#16161a] px-4 text-sm font-semibold text-zinc-400 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-50 sm:flex-none"
+            className="h-10 flex-1 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 text-sm font-semibold text-[var(--admin-text-muted)] transition-colors hover:text-[var(--admin-text)] disabled:pointer-events-none disabled:opacity-50 sm:flex-none"
           >
             Annuler
           </button>
@@ -294,14 +294,14 @@ export default function AdminConfigPage() {
             {settings.payments.map((payment) => {
               const accent =
                 payment.id === "mvola"
-                  ? "#facc15"
+                  ? "var(--payment-mvola)"
                   : payment.id === "orange"
-                    ? "#f97316"
-                    : "#ef4444";
+                    ? "var(--payment-orange)"
+                    : "var(--payment-airtel)";
               return (
                 <div
                   key={payment.id}
-                  className="flex flex-col gap-4 rounded-xl border border-[#27272a] bg-[#18181f] p-4 xl:flex-row xl:items-center"
+                  className="flex flex-col gap-4 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface-muted)] p-4 xl:flex-row xl:items-center"
                   style={{ borderLeftWidth: 4, borderLeftColor: accent }}
                 >
                   <div className="flex items-center gap-3 xl:w-[168px] xl:shrink-0">
@@ -313,17 +313,17 @@ export default function AdminConfigPage() {
                     >
                       {payment.short}
                     </span>
-                    <p className="text-sm font-bold text-white">{payment.label}</p>
+                    <p className="text-sm font-bold text-[var(--admin-text)]">{payment.label}</p>
                   </div>
 
                   <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
                     <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                      <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                         Numéro
                       </span>
                       <input
                         aria-label={`Numéro de réception ${payment.label}`}
-                        className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                        className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 text-sm text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                         value={payment.phone}
                         onChange={(event) =>
                           updatePayment(payment.id, { phone: event.target.value })
@@ -331,12 +331,12 @@ export default function AdminConfigPage() {
                       />
                     </label>
                     <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                      <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                         Titulaire
                       </span>
                       <input
                         aria-label={`Titulaire ${payment.label}`}
-                        className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 text-sm font-medium uppercase tracking-wide text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                        className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 text-sm font-medium uppercase tracking-wide text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                         value={payment.holder}
                         onChange={(event) =>
                           updatePayment(payment.id, { holder: event.target.value })
@@ -345,7 +345,7 @@ export default function AdminConfigPage() {
                     </label>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-[#27272a] pt-3 xl:w-[96px] xl:shrink-0 xl:flex-col xl:items-end xl:justify-center xl:border-t-0 xl:pt-0">
+                  <div className="flex items-center justify-between gap-4 border-t border-[var(--admin-border)] pt-3 xl:w-[96px] xl:shrink-0 xl:flex-col xl:items-end xl:justify-center xl:border-t-0 xl:pt-0">
                     <AdminToggle
                       checked={payment.enabled}
                       onChange={(enabled) => updatePayment(payment.id, { enabled })}
@@ -354,14 +354,14 @@ export default function AdminConfigPage() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold",
                         payment.enabled
-                          ? "border-emerald-500/20 bg-[#102a20] text-[#34d399]"
-                          : "border-[#2c2c34] bg-[#101014] text-zinc-500",
+                          ? "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success)]"
+                          : "border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] text-[var(--admin-text-muted)]",
                       )}
                     >
                       <span
                         className={cn(
                           "size-1.5 rounded-full",
-                          payment.enabled ? "bg-[#34d399]" : "bg-zinc-600",
+                          payment.enabled ? "bg-[var(--status-success)]" : "bg-[var(--admin-border-strong)]",
                         )}
                       />
                       {payment.enabled ? "Actif" : "Inactif"}
@@ -379,10 +379,10 @@ export default function AdminConfigPage() {
           >
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-zinc-200">
+                <p className="text-xs font-semibold text-[var(--admin-text-secondary)]">
                   Afficher la bannière promotionnelle
                 </p>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-[var(--admin-text-muted)]">
                   Visible sur l'accueil et le catalogue client
                 </p>
               </div>
@@ -399,12 +399,12 @@ export default function AdminConfigPage() {
                 onChange={(event) => patch({ bannerText: event.target.value })}
               />
             </AdminField>
-            <div className="flex items-center justify-between gap-3 border-t border-[#26262c] pt-4">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--admin-border)] pt-4">
               <div>
-                <p className="text-xs font-semibold text-zinc-200">
+                <p className="text-xs font-semibold text-[var(--admin-text-secondary)]">
                   Mode Maintenance
                 </p>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-[var(--admin-text-muted)]">
                   Suspend les nouvelles commandes
                 </p>
               </div>
@@ -437,24 +437,24 @@ export default function AdminConfigPage() {
           >
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Version actuelle (latest.json)
                 </span>
                 <input
                   aria-label="Version actuelle"
-                  className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 font-mono text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                  className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 font-mono text-sm text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                   value={settings.apkVersionName}
                   onChange={(event) => patch({ apkVersionName: event.target.value })}
                   placeholder="v1.0.1"
                 />
               </label>
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Version code
                 </span>
                 <input
                   aria-label="Version code"
-                  className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 font-mono text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                  className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 font-mono text-sm text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                   value={settings.apkVersionCode}
                   onChange={(event) => patch({ apkVersionCode: event.target.value })}
                   placeholder="2"
@@ -464,13 +464,13 @@ export default function AdminConfigPage() {
             </div>
 
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+              <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                 Lien direct APK GitHub / CDN
               </span>
-              <div className="flex flex-col gap-2 rounded-lg border border-[#27272a] bg-[#0e0e12] p-1.5 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] p-1.5 sm:flex-row sm:items-center">
                 <input
                   aria-label="Lien direct APK"
-                  className="h-9 min-w-0 flex-1 rounded-md bg-transparent px-2 font-mono text-[12px] text-zinc-300 outline-none placeholder:text-zinc-600"
+                  className="h-9 min-w-0 flex-1 rounded-md bg-transparent px-2 font-mono text-[12px] text-[var(--admin-text-secondary)] outline-none placeholder:text-[var(--admin-text-faint)]"
                   value={settings.apkUrl}
                   onChange={(event) => patch({ apkUrl: event.target.value })}
                   placeholder="https://..."
@@ -479,7 +479,7 @@ export default function AdminConfigPage() {
                   <button
                     type="button"
                     onClick={() => void copyApkUrl()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2c2c34] bg-[#18181f] px-2.5 text-[11px] font-semibold text-zinc-300 transition-colors hover:border-[#E1306C]/30 hover:text-white"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface-muted)] px-2.5 text-[11px] font-semibold text-[var(--admin-text-secondary)] transition-colors hover:border-[var(--brand-rose)]/30 hover:text-[var(--admin-text)]"
                   >
                     {copiedApk ? (
                       <Check className="size-3.5 text-emerald-400" />
@@ -492,7 +492,7 @@ export default function AdminConfigPage() {
                     href={settings.apkUrl || "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2c2c34] bg-[#18181f] px-2.5 text-[11px] font-semibold text-zinc-300 transition-colors hover:border-[#E1306C]/30 hover:text-white"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface-muted)] px-2.5 text-[11px] font-semibold text-[var(--admin-text-secondary)] transition-colors hover:border-[var(--brand-rose)]/30 hover:text-[var(--admin-text)]"
                   >
                     <ExternalLink className="size-3.5" />
                     Tester
@@ -501,12 +501,12 @@ export default function AdminConfigPage() {
               </div>
             </label>
 
-            <div className="flex flex-col gap-4 rounded-xl border border-[#27272a] bg-[#18181f] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface-muted)] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-white">
+                <p className="text-sm font-bold text-[var(--admin-text)]">
                   Forcer la notification de mise à jour
                 </p>
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[11px] text-[var(--admin-text-muted)]">
                   Bloque l'usage de l'application si la version est ancienne
                 </p>
               </div>
@@ -515,7 +515,7 @@ export default function AdminConfigPage() {
                   checked={settings.forceUpdate}
                   onChange={(forceUpdate) => patch({ forceUpdate })}
                 />
-                <span className="text-sm font-medium text-zinc-200">
+                <span className="text-sm font-medium text-[var(--admin-text-secondary)]">
                   Forcer la mise à jour
                 </span>
               </div>
@@ -529,14 +529,14 @@ export default function AdminConfigPage() {
           >
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Numéro WhatsApp Support
                 </span>
                 <div className="relative">
-                  <MessageCircle className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#25D366]" />
+                  <MessageCircle className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--brand-whatsapp)]" />
                   <input
                     aria-label="Numéro WhatsApp Support"
-                    className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] pl-9 pr-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                    className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] pl-9 pr-3 text-sm text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                     value={settings.whatsapp}
                     onChange={(event) => patch({ whatsapp: event.target.value })}
                   />
@@ -544,7 +544,7 @@ export default function AdminConfigPage() {
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Page Facebook / Messenger
                 </span>
                 <div className="relative">
@@ -553,7 +553,7 @@ export default function AdminConfigPage() {
                   </span>
                   <input
                     aria-label="Page Facebook / Messenger"
-                    className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] pl-9 pr-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                    className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] pl-9 pr-3 text-sm text-[var(--admin-text)] outline-none transition-colors placeholder:text-[var(--admin-text-faint)] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                     value={settings.messenger}
                     onChange={(event) => patch({ messenger: event.target.value })}
                   />
@@ -561,45 +561,45 @@ export default function AdminConfigPage() {
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Heure d'ouverture
                 </span>
                 <div className="relative">
                   <input
                     aria-label="Heure d'ouverture"
-                    className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 pr-9 text-sm text-white outline-none transition-colors [color-scheme:dark] focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                    className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 pr-9 text-sm text-[var(--admin-text)] outline-none transition-colors [color-scheme:dark] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                     type="time"
                     value={settings.openHour}
                     onChange={(event) => patch({ openHour: event.target.value })}
                   />
-                  <Clock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+                  <Clock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--admin-text-muted)]" />
                 </div>
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-muted)]">
                   Heure de fermeture
                 </span>
                 <div className="relative">
                   <input
                     aria-label="Heure de fermeture"
-                    className="h-10 w-full rounded-lg border border-[#27272a] bg-[#0e0e12] px-3 pr-9 text-sm text-white outline-none transition-colors [color-scheme:dark] focus:border-[#E1306C] focus:ring-2 focus:ring-[#E1306C]/20"
+                    className="h-10 w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-input)] px-3 pr-9 text-sm text-[var(--admin-text)] outline-none transition-colors [color-scheme:dark] focus:border-[var(--brand-rose)] focus:ring-2 focus:ring-[var(--brand-rose)]/20"
                     type="time"
                     value={settings.closeHour}
                     onChange={(event) => patch({ closeHour: event.target.value })}
                   />
-                  <Clock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+                  <Clock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[var(--admin-text-muted)]" />
                 </div>
               </label>
             </div>
 
-            <div className="border-t border-[#27272a] pt-4">
+            <div className="border-t border-[var(--admin-border)] pt-4">
               <label className="inline-flex items-center gap-3 cursor-pointer">
                 <AdminToggle
                   checked={settings.outsideClosed}
                   onChange={(outsideClosed) => patch({ outsideClosed })}
                 />
-                <span className="text-sm text-zinc-200">
+                <span className="text-sm text-[var(--admin-text-secondary)]">
                   Afficher « Actuellement fermé » en dehors de ces heures
                 </span>
               </label>

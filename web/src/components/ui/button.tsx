@@ -9,13 +9,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand-gradient text-white shadow-card hover:brightness-105 hover:shadow-card-hover active:scale-[0.98]",
+          "bg-primary text-primary-foreground shadow-card hover:bg-primary/90 hover:shadow-card-hover active:scale-[0.98]",
         primary:
-          "bg-instagram-blue text-white hover:bg-instagram-blue/90 active:scale-[0.98]",
+          "bg-brand-blue text-primary-foreground hover:bg-brand-blue/90 active:scale-[0.98]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         outline:
-          "border border-border bg-card text-foreground hover:border-instagram-rose/50 hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-card text-foreground hover:border-primary/50 hover:bg-accent hover:text-accent-foreground",
         ghost: "text-foreground hover:bg-muted",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",

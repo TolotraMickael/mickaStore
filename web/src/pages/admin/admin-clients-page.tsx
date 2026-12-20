@@ -89,7 +89,7 @@ const STATUS_META: Record<
   },
   client: {
     label: "Client",
-    className: "border-[#2c2c34] bg-[#101014] text-zinc-400",
+    className: "border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] text-[var(--admin-text-muted)]",
   },
 };
 
@@ -327,12 +327,12 @@ function Avatar({
   return (
     <span
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full border text-xs font-extrabold text-white",
+        "grid size-10 shrink-0 place-items-center rounded-full border text-xs font-extrabold text-[var(--admin-text)]",
         blocked
           ? "border-red-500/30 bg-red-500/10 text-red-300"
           : selected
-            ? "border-transparent bg-brand-gradient shadow-[0_0_16px_-6px_rgba(225,48,108,0.9)]"
-            : "border-[#2c2c34] bg-[#101014] text-zinc-300",
+            ? "border-transparent bg-brand-gradient shadow-[var(--shadow-brand)]"
+            : "border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] text-[var(--admin-text-secondary)]",
       )}
     >
       {initials(name)}
@@ -362,7 +362,7 @@ function CopyPill({
       type="button"
       onClick={() => void copy()}
       title={`Copier ${value}`}
-      className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[#2c2c34] bg-[#0e0e11] px-2.5 py-1.5 text-left font-mono text-[11px] text-zinc-300 transition-colors hover:border-[#E1306C]/40"
+      className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-input)] px-2.5 py-1.5 text-left font-mono text-[11px] text-[var(--admin-text-secondary)] transition-colors hover:border-[var(--brand-rose)]/40"
     >
       <span className="truncate">
         {label}: {value}
@@ -370,7 +370,7 @@ function CopyPill({
       {copied ? (
         <Check className="size-3 shrink-0 text-emerald-400" />
       ) : (
-        <Copy className="size-3 shrink-0 text-zinc-500" />
+        <Copy className="size-3 shrink-0 text-[var(--admin-text-muted)]" />
       )}
     </button>
   );
@@ -525,10 +525,10 @@ export default function AdminClientsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-2xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--admin-text)] sm:text-2xl">
             Clients
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--admin-text-muted)]">
             Consultez l'historique d'achats, les UID favoris et gérez les comptes
             joueurs.
           </p>
@@ -537,14 +537,14 @@ export default function AdminClientsPage() {
           <button
             type="button"
             onClick={() => exportClientsCsv(clients)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[#26262c] bg-[#16161a] px-4 text-sm font-semibold text-zinc-300 transition-colors hover:text-white sm:flex-none"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 text-sm font-semibold text-[var(--admin-text-secondary)] transition-colors hover:text-[var(--admin-text)] sm:flex-none"
           >
             <Download className="size-4" /> Exporter CSV
           </button>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="admin-gradient inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold text-white shadow-[0_10px_24px_-12px_rgba(225,48,108,0.9)] transition-all hover:brightness-105 active:scale-[0.98] sm:flex-none"
+            className="admin-gradient inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold text-[var(--brand-on-solid)] shadow-[var(--shadow-brand-lg)] transition-all hover:brightness-105 active:scale-[0.98] sm:flex-none"
           >
             <Plus className="size-4" /> Ajouter un client
           </button>
@@ -590,9 +590,9 @@ export default function AdminClientsPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(320px,1fr)]">
         <AdminPanel className="overflow-hidden">
-          <div className="space-y-3 border-b border-[#26262c] p-4">
+          <div className="space-y-3 border-b border-[var(--admin-border)] p-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--admin-text-muted)]" />
               <input
                 className="admin-input pl-9"
                 value={search}
@@ -631,7 +631,7 @@ export default function AdminClientsPage() {
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#26262c] text-[11px] uppercase tracking-wide text-zinc-500">
+                <tr className="border-b border-[var(--admin-border)] text-[11px] uppercase tracking-wide text-[var(--admin-text-muted)]">
                   <th className="px-5 py-3 font-semibold">Client</th>
                   <th className="px-3 py-3 font-semibold">Téléphone</th>
                   <th className="px-3 py-3 font-semibold">Commandes</th>
@@ -648,8 +648,8 @@ export default function AdminClientsPage() {
                       key={client.id}
                       onClick={() => setSelectedId(client.id)}
                       className={cn(
-                        "cursor-pointer border-b border-[#1f1f24] transition-colors last:border-0",
-                        active ? "bg-[#E1306C]/[0.07]" : "hover:bg-white/[0.02]",
+                        "cursor-pointer border-b border-[var(--admin-border)] transition-colors last:border-0",
+                        active ? "bg-[var(--brand-rose)]/10" : "hover:bg-[var(--admin-hover)]",
                       )}
                     >
                       <td className="px-5 py-3">
@@ -660,16 +660,16 @@ export default function AdminClientsPage() {
                             blocked={client.status === "blocked"}
                           />
                           <div className="min-w-0">
-                            <p className="truncate font-bold text-white">{client.name}</p>
-                            <p className="truncate text-xs text-zinc-500">{client.email}</p>
+                            <p className="truncate font-bold text-[var(--admin-text)]">{client.name}</p>
+                            <p className="truncate text-xs text-[var(--admin-text-muted)]">{client.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 font-mono text-xs text-zinc-400">
+                      <td className="px-3 py-3 font-mono text-xs text-[var(--admin-text-muted)]">
                         {client.phone}
                       </td>
-                      <td className="px-3 py-3 text-zinc-300">{client.orders}</td>
-                      <td className="px-3 py-3 font-bold text-white">
+                      <td className="px-3 py-3 text-[var(--admin-text-secondary)]">{client.orders}</td>
+                      <td className="px-3 py-3 font-bold text-[var(--admin-text)]">
                         {formatAr(client.spentAr)}
                       </td>
                       <td className="px-3 py-3">
@@ -682,7 +682,7 @@ export default function AdminClientsPage() {
                             event.stopPropagation();
                             setSelectedId(client.id);
                           }}
-                          className="rounded-lg border border-[#2c2c34] bg-[#101014] px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-[#E1306C]/40 hover:text-white"
+                          className="rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-secondary)] transition-colors hover:border-[var(--brand-rose)]/40 hover:text-[var(--admin-text)]"
                         >
                           Voir
                         </button>
@@ -693,7 +693,7 @@ export default function AdminClientsPage() {
               </tbody>
             </table>
             {visible.length === 0 ? (
-              <p className="p-8 text-center text-sm text-zinc-500">Aucun client trouvé.</p>
+              <p className="p-8 text-center text-sm text-[var(--admin-text-muted)]">Aucun client trouvé.</p>
             ) : null}
           </div>
 
@@ -708,14 +708,14 @@ export default function AdminClientsPage() {
                   className={cn(
                     "flex w-full rounded-xl text-left transition-all",
                     active
-                      ? "bg-brand-gradient p-[1.5px] shadow-[0_0_20px_-8px_rgba(225,48,108,0.8)]"
-                      : "border border-[#26262c] bg-[#101014]",
+                      ? "bg-brand-gradient p-[1.5px] shadow-[var(--shadow-brand-lg)]"
+                      : "border border-[var(--admin-border)] bg-[var(--admin-surface-alt)]",
                   )}
                 >
                   <span
                     className={cn(
                       "flex w-full items-center gap-3 rounded-[10px] p-3",
-                      active && "bg-[#16161a]",
+                      active && "bg-[var(--admin-surface)]",
                     )}
                   >
                     <Avatar
@@ -725,12 +725,12 @@ export default function AdminClientsPage() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-bold text-white">
+                        <span className="truncate text-sm font-bold text-[var(--admin-text)]">
                           {client.name}
                         </span>
                         <StatusPill status={client.status} />
                       </span>
-                      <span className="mt-0.5 block truncate font-mono text-[11px] text-zinc-500">
+                      <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--admin-text-muted)]">
                         {client.phone} · {client.orders} cmd · {formatAr(client.spentAr)}
                       </span>
                     </span>
@@ -739,17 +739,17 @@ export default function AdminClientsPage() {
               );
             })}
             {visible.length === 0 ? (
-              <p className="p-6 text-center text-sm text-zinc-500">Aucun client trouvé.</p>
+              <p className="p-6 text-center text-sm text-[var(--admin-text-muted)]">Aucun client trouvé.</p>
             ) : null}
           </div>
         </AdminPanel>
 
         {selected ? (
           <AdminPanel className="h-fit overflow-hidden">
-            <div className="flex items-center justify-between gap-3 border-b border-[#26262c] px-5 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--admin-border)] px-5 py-4">
               <div>
-                <h2 className="text-base font-bold text-white">Fiche Client</h2>
-                <p className="text-xs text-zinc-500">Inscrit le {selected.joinedAt}</p>
+                <h2 className="text-base font-bold text-[var(--admin-text)]">Fiche Client</h2>
+                <p className="text-xs text-[var(--admin-text-muted)]">Inscrit le {selected.joinedAt}</p>
               </div>
               <StatusPill status={selected.status} />
             </div>
@@ -761,24 +761,24 @@ export default function AdminClientsPage() {
                   blocked={selected.status === "blocked"}
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-white">{selected.name}</p>
-                  <p className="truncate text-xs text-zinc-500">{selected.email}</p>
+                  <p className="truncate font-bold text-[var(--admin-text)]">{selected.name}</p>
+                  <p className="truncate text-xs text-[var(--admin-text-muted)]">{selected.email}</p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs text-zinc-400">
-                  <Phone className="size-3.5 text-zinc-500" /> Téléphone
+                <div className="flex items-center gap-2 text-xs text-[var(--admin-text-muted)]">
+                  <Phone className="size-3.5 text-[var(--admin-text-muted)]" /> Téléphone
                 </div>
                 <CopyPill label="Tél" value={selected.phone} />
-                <div className="flex items-center gap-2 pt-1 text-xs text-zinc-400">
-                  <Mail className="size-3.5 text-zinc-500" /> Email
+                <div className="flex items-center gap-2 pt-1 text-xs text-[var(--admin-text-muted)]">
+                  <Mail className="size-3.5 text-[var(--admin-text-muted)]" /> Email
                 </div>
                 <CopyPill label="Email" value={selected.email} />
               </div>
 
               <div>
-                <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--admin-text-muted)]">
                   UIDs enregistrés
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -787,13 +787,13 @@ export default function AdminClientsPage() {
                       <CopyPill key={`${uid.label}-${uid.value}`} label={uid.label} value={uid.value} />
                     ))
                   ) : (
-                    <p className="text-xs text-zinc-600">Aucun UID enregistré.</p>
+                    <p className="text-xs text-[var(--admin-text-faint)]">Aucun UID enregistré.</p>
                   )}
                 </div>
               </div>
 
               <div>
-                <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--admin-text-muted)]">
                   Dernières commandes
                 </h3>
                 <div className="space-y-2">
@@ -801,32 +801,32 @@ export default function AdminClientsPage() {
                     selected.recentOrders.map((order) => (
                       <div
                         key={order.reference}
-                        className="rounded-lg border border-[#2c2c34] bg-[#0e0e11] px-3 py-2"
+                        className="rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-input)] px-3 py-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] text-zinc-500">
+                          <span className="font-mono text-[11px] text-[var(--admin-text-muted)]">
                             {order.reference}
                           </span>
-                          <span className="text-[10px] font-bold uppercase text-zinc-400">
+                          <span className="text-[10px] font-bold uppercase text-[var(--admin-text-muted)]">
                             <span className={ORDER_TONE[order.status]}>
                               {ORDER_STATUS_LABELS[order.status]}
                             </span>
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-zinc-300">{order.label}</p>
-                        <p className="mt-0.5 text-xs font-bold text-white">
+                        <p className="mt-0.5 truncate text-xs text-[var(--admin-text-secondary)]">{order.label}</p>
+                        <p className="mt-0.5 text-xs font-bold text-[var(--admin-text)]">
                           {formatAr(order.amountAr)}
                         </p>
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-zinc-600">Aucune commande.</p>
+                    <p className="text-xs text-[var(--admin-text-faint)]">Aucune commande.</p>
                   )}
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#2c2c34] bg-[#0e0e11] px-3 py-2 text-xs text-zinc-400">
-                Méthode favorite : <span className="text-zinc-200">{selected.method}</span>
+              <div className="rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-input)] px-3 py-2 text-xs text-[var(--admin-text-muted)]">
+                Méthode favorite : <span className="text-[var(--admin-text-secondary)]">{selected.method}</span>
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
@@ -854,16 +854,16 @@ export default function AdminClientsPage() {
             </div>
           </AdminPanel>
         ) : (
-          <AdminPanel className="p-10 text-center text-sm text-zinc-500">
+          <AdminPanel className="p-10 text-center text-sm text-[var(--admin-text-muted)]">
             Sélectionnez un client pour voir sa fiche.
           </AdminPanel>
         )}
       </div>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="border-[#26262c] bg-[#16161a] text-zinc-100">
-          <DialogTitle className="text-white">Ajouter un client</DialogTitle>
-          <DialogDescription className="text-zinc-500">
+        <DialogContent className="border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-text)]">
+          <DialogTitle className="text-[var(--admin-text)]">Ajouter un client</DialogTitle>
+          <DialogDescription className="text-[var(--admin-text-muted)]">
             Le client est ajouté à cette session d'administration.
           </DialogDescription>
           <div className="space-y-4 pt-2">
@@ -896,14 +896,14 @@ export default function AdminClientsPage() {
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="h-10 rounded-lg border border-[#26262c] px-4 text-sm font-semibold text-zinc-400 hover:text-white"
+                className="h-10 rounded-lg border border-[var(--admin-border)] px-4 text-sm font-semibold text-[var(--admin-text-muted)] hover:text-[var(--admin-text)]"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={addClient}
-                className="admin-gradient h-10 rounded-lg px-4 text-sm font-bold text-white"
+                className="admin-gradient h-10 rounded-lg px-4 text-sm font-bold text-[var(--brand-on-solid)]"
               >
                 Ajouter
               </button>

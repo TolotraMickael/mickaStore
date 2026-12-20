@@ -7,7 +7,7 @@ import { formatAr } from "@/lib/format";
 import { gameImage } from "@/lib/game-image";
 import { gameGradient } from "@/lib/game-visual";
 import { isGameUnavailable } from "@/lib/unavailable-games";
-import { useTheme } from "@/lib/theme";
+import { palette, useTheme } from "@/lib/theme";
 import type { Game, Product } from "@/types/catalog";
 import {
   ORDER_STATUS_LABELS,
@@ -80,12 +80,12 @@ export function GameCard({
           </LinearGradient>
         )}
         <LinearGradient
-          colors={["transparent", "rgba(0,0,0,0.55)"]}
+          colors={["transparent", palette.overlay.medium]}
           style={StyleSheet.absoluteFill}
         />
         {unavailable ? (
-          <View style={[styles.popularBadge, { backgroundColor: "rgba(0,0,0,0.75)" }]}>
-            <Text style={[styles.popularBadgeText, { color: "#FFFFFF" }]}>Indisponible</Text>
+          <View style={[styles.popularBadge, { backgroundColor: palette.overlay.strong }]}>
+            <Text style={[styles.popularBadgeText, { color: palette.brand.onSolid }]}>Indisponible</Text>
           </View>
         ) : game.popular ? (
           <View style={styles.popularBadge}>
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   thumbText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 24,
     fontWeight: "900",
     letterSpacing: 0.5,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   deliveryBadgeText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 10,
     fontWeight: "600",
   },
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   rowThumbText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 16,
     fontWeight: "900",
   },

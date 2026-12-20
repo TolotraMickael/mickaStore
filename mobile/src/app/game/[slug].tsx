@@ -26,7 +26,7 @@ import { playerVerifyConfigured, verifyPlayerAccount } from "@/lib/player-verify
 import { isGameUnavailable } from "@/lib/unavailable-games";
 import { useVerifyFF } from "@/lib/use-verify-ff";
 import { useVerifyPubg } from "@/lib/use-verify-pubg";
-import { useTheme } from "@/lib/theme";
+import { palette, useTheme } from "@/lib/theme";
 import { useCartStore } from "@/store/cart";
 import type { Game, Product } from "@/types/catalog";
 
@@ -230,7 +230,7 @@ export default function GameScreen() {
             />
           )}
           <LinearGradient
-            colors={["rgba(0,0,0,0.45)", "rgba(0,0,0,0.82)"]}
+            colors={[palette.overlay.medium, palette.overlay.strong]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -256,11 +256,11 @@ export default function GameScreen() {
           <Text style={styles.heroPublisher}>{game.publisher}</Text>
           <View style={styles.heroMeta}>
             <View style={styles.heroChip}>
-              <Ionicons name="time" size={12} color="#FFFFFF" />
+              <Ionicons name="time" size={12} color={palette.brand.onSolid} />
               <Text style={styles.heroChipText}>{game.deliveryMinutes} min</Text>
             </View>
             <View style={styles.heroChip}>
-              <Ionicons name="shield-checkmark" size={12} color="#FFFFFF" />
+              <Ionicons name="shield-checkmark" size={12} color={palette.brand.onSolid} />
               <Text style={styles.heroChipText}>Paiement sécurisé</Text>
             </View>
           </View>
@@ -355,7 +355,7 @@ export default function GameScreen() {
                             : ffVerify.state.status === "not_found"
                               ? colors.red
                               : ffVerify.state.status === "fallback"
-                                ? "#f59e0b"
+                                ? palette.brand.amber
                                 : colors.text
                         }
                       />
@@ -381,7 +381,7 @@ export default function GameScreen() {
                             : pubgVerify.state.status === "not_found"
                               ? colors.red
                               : pubgVerify.state.status === "fallback"
-                                ? "#f59e0b"
+                                ? palette.brand.amber
                                 : colors.text
                         }
                       />
@@ -406,7 +406,7 @@ export default function GameScreen() {
                       <Text style={{ fontSize: 12, color: colors.red }}>{ffVerify.state.error}</Text>
                     ) : null}
                     {ffVerify.state.status === "fallback" ? (
-                      <Text style={{ fontSize: 12, color: "#f59e0b" }}>{ffVerify.state.error}</Text>
+                      <Text style={{ fontSize: 12, color: palette.brand.amber }}>{ffVerify.state.error}</Text>
                     ) : null}
                   </>
                 ) : isPubg ? (
@@ -418,7 +418,7 @@ export default function GameScreen() {
                       <Text style={{ fontSize: 12, color: colors.red }}>{pubgVerify.state.error}</Text>
                     ) : null}
                     {pubgVerify.state.status === "fallback" ? (
-                      <Text style={{ fontSize: 12, color: "#f59e0b" }}>{pubgVerify.state.error}</Text>
+                      <Text style={{ fontSize: 12, color: palette.brand.amber }}>{pubgVerify.state.error}</Text>
                     ) : null}
                   </>
                 ) : verifyMessage ? (
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 4,
     overflow: "hidden",
-    backgroundColor: "#111111",
+    backgroundColor: palette.dark.bg.page,
   },
   heroTop: {
     flexDirection: "row",
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 16,
-    backgroundColor: "rgba(255,255,255,0.22)",
+    backgroundColor: palette.overlay.soft,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     objectFit: "cover",
   },
   heroBadgeText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 20,
     fontWeight: "900",
   },
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(255,255,255,0.92)",
+    backgroundColor: palette.brand.onSolid,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -558,12 +558,12 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   heroName: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 24,
     fontWeight: "900",
   },
   heroPublisher: {
-    color: "rgba(255,255,255,0.8)",
+    color: palette.brand.onSolid,
     fontSize: 13,
   },
   heroMeta: {
@@ -576,13 +576,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(255,255,255,0.16)",
+    backgroundColor: palette.overlay.soft,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
   },
   heroChipText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 11,
     fontWeight: "600",
   },

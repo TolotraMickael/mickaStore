@@ -26,13 +26,8 @@ export function SiteHeader() {
   const openAuth = useUiStore((state) => state.openAuth);
 
   const displayName = profile?.displayName || user?.displayName || "";
-  const initials =
-    displayName
-      .split(" ")
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "MS";
+  const initial =
+    (displayName.trim().charAt(0) || user?.email?.trim().charAt(0) || "M").toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
@@ -42,7 +37,7 @@ export function SiteHeader() {
           className="flex shrink-0 items-center gap-2 rounded-md focus-ring"
           aria-label="MickaStore"
         >
-          <span className="grid size-9 place-items-center rounded-xl bg-brand-gradient text-white shadow-card">
+          <span className="grid size-9 place-items-center rounded-xl bg-brand-gradient text-[var(--brand-on-solid)] shadow-card">
             <Zap className="size-5" fill="currentColor" />
           </span>
           <span className="text-lg font-extrabold tracking-tight">
@@ -86,7 +81,7 @@ export function SiteHeader() {
           >
             <ShoppingBag className="size-5" />
             {cartCount > 0 ? (
-              <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-instagram-rose text-[10px] font-bold text-white">
+              <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-instagram-rose text-[10px] font-bold text-[var(--brand-on-solid)]">
                 {cartCount}
               </span>
             ) : null}
@@ -99,10 +94,10 @@ export function SiteHeader() {
             <div className="flex items-center gap-1">
               <Link
                 to="/profile"
-                className="grid size-9 place-items-center rounded-full bg-brand-gradient text-xs font-bold text-white"
+                className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
                 title={displayName || t("nav.account")}
               >
-                {initials}
+                {initial}
               </Link>
             </div>
           ) : (

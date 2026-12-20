@@ -55,7 +55,7 @@ export function AppModal({
           <View style={styles.actions}>
             {!hideCancel ? (
               <View style={styles.actionFlex}>
-                <Button label={cancelLabel} variant="ghost" onPress={onCancel} disabled={loading} />
+                <Button label={cancelLabel} variant="outline" onPress={onCancel} disabled={loading} />
               </View>
             ) : null}
             {onConfirm ? (

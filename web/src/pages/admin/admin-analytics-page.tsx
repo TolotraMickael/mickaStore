@@ -45,9 +45,9 @@ const BASE_SERIES = [
 ];
 
 const PAYMENTS = [
-  { label: "MVola", percent: 68, amountAr: 10_098_000, color: "#F77737" },
-  { label: "Orange Money", percent: 24, amountAr: 3_564_000, color: "#E1306C" },
-  { label: "Airtel Money", percent: 8, amountAr: 1_188_000, color: "#833AB4" },
+  { label: "MVola", percent: 68, amountAr: 10_098_000, color: "var(--brand-orange)" },
+  { label: "Orange Money", percent: 24, amountAr: 3_564_000, color: "var(--brand-rose)" },
+  { label: "Airtel Money", percent: 8, amountAr: 1_188_000, color: "var(--brand-purple)" },
 ];
 
 const TOP_GAMES: Ranked[] = [
@@ -189,14 +189,14 @@ function RevenueChart({ series }: { series: Point[] }) {
     <div className="relative pt-2">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-white">
+          <h2 className="text-sm font-bold text-[var(--admin-text)]">
             Évolution du Chiffre d'Affaires (Ar)
           </h2>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
+          <p className="mt-0.5 text-[11px] text-[var(--admin-text-muted)]">
             Revenus quotidiens • Total: {formatAr(series.reduce((sum, item) => sum + item.value, 0))}
           </p>
         </div>
-        <span className="hidden items-center gap-1.5 text-[11px] text-zinc-500 sm:inline-flex">
+        <span className="hidden items-center gap-1.5 text-[11px] text-[var(--admin-text-muted)] sm:inline-flex">
           <span className="size-2 rounded-full bg-brand-gradient" /> Revenus
         </span>
       </div>
@@ -220,13 +220,13 @@ function RevenueChart({ series }: { series: Point[] }) {
         >
           <defs>
             <linearGradient id="adminRevenueLine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#833AB4" />
-              <stop offset="50%" stopColor="#E1306C" />
-              <stop offset="100%" stopColor="#F77737" />
+              <stop offset="0%" stopColor="var(--brand-purple)" />
+              <stop offset="50%" stopColor="var(--brand-rose)" />
+              <stop offset="100%" stopColor="var(--brand-orange)" />
             </linearGradient>
             <linearGradient id="adminRevenueArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#E1306C" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#833AB4" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--brand-rose)" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="var(--brand-purple)" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[40, 90, 140, 190].map((y) => (
@@ -236,7 +236,7 @@ function RevenueChart({ series }: { series: Point[] }) {
               x2="600"
               y1={y}
               y2={y}
-              stroke="#2c2c34"
+              stroke="var(--admin-border-strong)"
               strokeWidth="0.7"
               strokeDasharray="4 6"
             />
@@ -257,7 +257,7 @@ function RevenueChart({ series }: { series: Point[] }) {
                 x2={point.x}
                 y1={point.y}
                 y2="210"
-                stroke="#E1306C"
+                stroke="var(--brand-rose)"
                 strokeOpacity="0.35"
                 strokeDasharray="3 4"
               />
@@ -265,15 +265,15 @@ function RevenueChart({ series }: { series: Point[] }) {
                 cx={point.x}
                 cy={point.y}
                 r="6"
-                fill="#E1306C"
+                fill="var(--brand-rose)"
                 fillOpacity="0.2"
               />
               <circle
                 cx={point.x}
                 cy={point.y}
                 r="3.5"
-                fill="#fff"
-                stroke="#E1306C"
+                fill="var(--admin-surface)"
+                stroke="var(--brand-rose)"
                 strokeWidth="2"
               />
             </>
@@ -281,21 +281,21 @@ function RevenueChart({ series }: { series: Point[] }) {
         </svg>
         {datum && point ? (
           <div
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-[#2c2c34] bg-[#101014] px-2.5 py-1.5 text-[10px] shadow-lg"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] px-2.5 py-1.5 text-[10px] shadow-lg"
             style={{
               left: `${Math.min(88, Math.max(12, (point.x / 600) * 100))}%`,
               top: `${Math.max(18, (point.y / 220) * 100)}%`,
             }}
           >
-            <p className="whitespace-nowrap font-bold text-white">
+            <p className="whitespace-nowrap font-bold text-[var(--admin-text)]">
               {datum.label} : {formatAr(datum.value)}
             </p>
-            <p className="text-zinc-500">{datum.orders} commandes</p>
+            <p className="text-[var(--admin-text-muted)]">{datum.orders} commandes</p>
           </div>
         ) : null}
       </div>
 
-      <div className="mt-1 flex justify-between gap-1 text-[10px] text-zinc-600">
+      <div className="mt-1 flex justify-between gap-1 text-[10px] text-[var(--admin-text-faint)]">
         {series.map((item, index) =>
           index % labelStep === 0 || index === series.length - 1 ? (
             <span key={`${item.label}-${index}`} className="truncate">
@@ -316,17 +316,17 @@ function Donut() {
 
   return (
     <AdminPanel className="p-5">
-      <h2 className="text-sm font-bold text-white">Répartition par Paiement</h2>
-      <p className="mt-0.5 text-[11px] text-zinc-500">Méthodes utilisées sur la période</p>
+      <h2 className="text-sm font-bold text-[var(--admin-text)]">Répartition par Paiement</h2>
+      <p className="mt-0.5 text-[11px] text-[var(--admin-text-muted)]">Méthodes utilisées sur la période</p>
       <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
         <div
-          className="relative size-36 shrink-0 rounded-full shadow-[0_0_30px_-12px_rgba(225,48,108,0.8)]"
+          className="relative size-36 shrink-0 rounded-full shadow-[var(--shadow-brand-lg)]"
           style={{ background: `conic-gradient(${stops})` }}
         >
-          <div className="absolute inset-[18px] grid place-items-center rounded-full bg-[#16161a]">
+          <div className="absolute inset-[18px] grid place-items-center rounded-full bg-[var(--admin-surface)]">
             <div className="text-center">
-              <p className="text-lg font-extrabold text-white">100%</p>
-              <p className="text-[10px] text-zinc-500">des paiements</p>
+              <p className="text-lg font-extrabold text-[var(--admin-text)]">100%</p>
+              <p className="text-[10px] text-[var(--admin-text-muted)]">des paiements</p>
             </div>
           </div>
         </div>
@@ -337,10 +337,10 @@ function Donut() {
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
-              <span className="min-w-0 flex-1 truncate text-xs text-zinc-300">
-                {item.label} <span className="text-zinc-500">{item.percent}%</span>
+              <span className="min-w-0 flex-1 truncate text-xs text-[var(--admin-text-secondary)]">
+                {item.label} <span className="text-[var(--admin-text-muted)]">{item.percent}%</span>
               </span>
-              <span className="shrink-0 text-xs font-bold text-white">
+              <span className="shrink-0 text-xs font-bold text-[var(--admin-text)]">
                 {formatAr(item.amountAr)}
               </span>
             </div>
@@ -464,22 +464,22 @@ export default function AdminAnalyticsPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-2xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--admin-text)] sm:text-2xl">
               Analytics &amp; Revenus
             </h1>
             {!hasRealData ? (
-              <span className="rounded-full border border-[#2c2c34] bg-[#101014] px-2 py-0.5 text-[10px] font-semibold text-zinc-500">
+              <span className="rounded-full border border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] px-2 py-0.5 text-[10px] font-semibold text-[var(--admin-text-muted)]">
                 Aperçu
               </span>
             ) : null}
           </div>
-          <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--admin-text-muted)]">
             Suivez la croissance des ventes, les jeux les plus rentables et les
             méthodes de paiement.
           </p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <div className="no-scrollbar flex flex-1 gap-1 overflow-x-auto rounded-lg border border-[#26262c] bg-[#101014] p-1 sm:flex-none">
+          <div className="no-scrollbar flex flex-1 gap-1 overflow-x-auto rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-alt)] p-1 sm:flex-none">
             {RANGES.map((item) => (
               <button
                 key={item.id}
@@ -488,8 +488,8 @@ export default function AdminAnalyticsPage() {
                 className={cn(
                   "shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
                   range === item.id
-                    ? "admin-gradient text-white shadow-[0_6px_18px_-8px_rgba(225,48,108,0.9)]"
-                    : "text-zinc-500 hover:text-zinc-200",
+                    ? "admin-gradient text-[var(--brand-on-solid)] shadow-[var(--shadow-brand)]"
+                    : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text)]",
                 )}
               >
                 {item.label}
@@ -499,7 +499,7 @@ export default function AdminAnalyticsPage() {
           <button
             type="button"
             onClick={() => exportReport(range, series, revenue)}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#26262c] bg-[#16161a] px-4 text-sm font-semibold text-zinc-300 transition-colors hover:text-white"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 text-sm font-semibold text-[var(--admin-text-secondary)] transition-colors hover:text-[var(--admin-text)]"
           >
             <Download className="size-4" /> Exporter
           </button>
@@ -546,8 +546,8 @@ export default function AdminAnalyticsPage() {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <AdminPanel className="p-5">
-          <h2 className="text-sm font-bold text-white">Top Jeux &amp; Cartes Cadeaux</h2>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
+          <h2 className="text-sm font-bold text-[var(--admin-text)]">Top Jeux &amp; Cartes Cadeaux</h2>
+          <p className="mt-0.5 text-[11px] text-[var(--admin-text-muted)]">
             Répartition du chiffre d'affaires par produit
           </p>
           <div className="mt-5 space-y-4">
@@ -555,14 +555,14 @@ export default function AdminAnalyticsPage() {
               games.map((game, index) => (
                 <div key={game.label}>
                   <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                    <span className="truncate font-semibold text-zinc-200">
+                    <span className="truncate font-semibold text-[var(--admin-text-secondary)]">
                       {index + 1}. {game.label}
                     </span>
-                    <span className="shrink-0 text-zinc-500">
+                    <span className="shrink-0 text-[var(--admin-text-muted)]">
                       {game.percent}% • {formatAr(game.amountAr)}
                     </span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-[#26262c]">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--admin-border)]">
                     <div
                       className="admin-gradient h-full rounded-full"
                       style={{ width: `${Math.max(4, game.percent)}%` }}
@@ -571,36 +571,36 @@ export default function AdminAnalyticsPage() {
                 </div>
               ))
             ) : (
-              <p className="text-sm text-zinc-600">Aucune donnée sur cette période.</p>
+              <p className="text-sm text-[var(--admin-text-faint)]">Aucune donnée sur cette période.</p>
             )}
           </div>
         </AdminPanel>
 
         <AdminPanel className="p-5">
-          <h2 className="text-sm font-bold text-white">Top Packs Vendus</h2>
-          <p className="mt-0.5 text-[11px] text-zinc-500">
+          <h2 className="text-sm font-bold text-[var(--admin-text)]">Top Packs Vendus</h2>
+          <p className="mt-0.5 text-[11px] text-[var(--admin-text-muted)]">
             Les packs les plus commandés
           </p>
-          <div className="mt-4 divide-y divide-[#26262c]">
+          <div className="mt-4 divide-y divide-[var(--admin-border)]">
             {packs.length ? (
               packs.map((pack, index) => (
                 <div
                   key={`${pack.label}-${index}`}
                   className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                 >
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-[#2c2c34] bg-[#101014] text-[11px] font-bold text-zinc-400">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-alt)] text-[11px] font-bold text-[var(--admin-text-muted)]">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-zinc-200">{pack.label}</p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="truncate text-xs font-semibold text-[var(--admin-text-secondary)]">{pack.label}</p>
+                    <p className="text-[11px] text-[var(--admin-text-muted)]">
                       {pack.extra ?? `${pack.percent}% du total`} • {formatAr(pack.amountAr)} total
                     </p>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-sm text-zinc-600">Aucune donnée sur cette période.</p>
+              <p className="py-4 text-sm text-[var(--admin-text-faint)]">Aucune donnée sur cette période.</p>
             )}
           </div>
         </AdminPanel>

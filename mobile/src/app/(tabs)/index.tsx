@@ -21,7 +21,7 @@ import { fetchGames, fetchGiftCards, fetchProducts } from "@/lib/catalog-api";
 import { formatAr } from "@/lib/format";
 import { gameBackground, gameImage, operatorImage } from "@/lib/game-image";
 import { isGameUnavailable } from "@/lib/unavailable-games";
-import { useTheme } from "@/lib/theme";
+import { gradients, palette, useTheme } from "@/lib/theme";
 import {
   deliveryHoursLabel,
   getEnabledPaymentOperators,
@@ -413,11 +413,11 @@ export default function ShopScreen() {
                     <View style={{ flex: 1, backgroundColor: colors.purple, opacity: isUnavailable ? 0.6 : 1 }} />
                   )}
                   <LinearGradient
-                    colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.7)"]}
+                    colors={[palette.overlay.soft, palette.overlay.strong]}
                     style={StyleSheet.absoluteFill}
                   />
                   {isUnavailable ? (
-                    <View style={[styles.reduction, { backgroundColor: "rgba(0,0,0,0.75)", position: "absolute", top: 10, left: 10 }]}>
+                    <View style={[styles.reduction, { backgroundColor: palette.overlay.strong, position: "absolute", top: 10, left: 10 }]}>
                       <Text style={styles.reductionText}>Indisponible</Text>
                     </View>
                   ) : null}
@@ -727,7 +727,7 @@ export default function ShopScreen() {
 
       {/* --- CTA final --- */}
       <LinearGradient
-        colors={["#833AB4", "#E1306C", "#F77737"]}
+        colors={[...gradients.brand]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.finalCta}
@@ -791,7 +791,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 24,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#00000012",
+    borderBottomColor: palette.overlay.soft,
   },
   heroBadge: {
     alignSelf: "flex-start",
@@ -905,12 +905,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   previewGame: {
-    color: "rgba(255,255,255,0.85)",
+    color: palette.brand.onSolid,
     fontSize: 11,
     fontWeight: "600",
   },
   previewProduct: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 17,
     fontWeight: "900",
   },
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   reductionText: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 10,
     fontWeight: "800",
   },
@@ -1171,12 +1171,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   finalTitle: {
-    color: "#FFFFFF",
+    color: palette.brand.onSolid,
     fontSize: 22,
     fontWeight: "900",
   },
   finalSubtitle: {
-    color: "rgba(255,255,255,0.88)",
+    color: palette.brand.onSolid,
     fontSize: 12,
   },
   finalButton: {
@@ -1184,7 +1184,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: palette.brand.onSolid,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,

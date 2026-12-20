@@ -117,7 +117,7 @@ export default function OrdersPage() {
                 </div>
                 <p className="mt-1 truncate text-sm font-bold">
                   {order.items
-                    .map((item) => `${item.productName} — ${item.gameName}`)
+                    .map((item) => `${item.productName} - ${item.gameName}`)
                     .join(", ") || "Commande"}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -125,11 +125,11 @@ export default function OrdersPage() {
                   article{order.items.length > 1 ? "s" : ""}
                 </p>
               </div>
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 text-right flex flex-col items-end gap-2">
                 <p className="text-sm font-extrabold">
                   {formatAr(order.totalAr)}
                 </p>
-                <span className="mt-1 inline-flex items-center text-xs text-instagram-blue">
+                <span className="mt-1 inline-flex items-center text-xs text-muted-foreground">
                   Détails <ChevronRight className="size-3.5" />
                 </span>
               </div>

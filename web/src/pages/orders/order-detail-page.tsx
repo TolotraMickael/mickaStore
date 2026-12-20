@@ -91,7 +91,7 @@ export default function OrderDetailPage() {
   const message = [
     `Bonjour MickaStore, à propos de la commande ${order.reference} :`,
     ...order.items.map(
-      (item) => `• ${item.gameName} — ${item.productName} × ${item.quantity}`,
+      (item) => `• ${item.gameName} - ${item.productName} × ${item.quantity}`,
     ),
     `Total : ${formatAr(order.totalAr)}`,
   ].join("\n");
@@ -197,14 +197,14 @@ export default function OrderDetailPage() {
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Expéditeur</dt>
                 <dd className="font-medium">
-                  {order.senderName || "—"}
+                  {order.senderName || "-"}
                   {order.senderPhone ? ` · ${order.senderPhone}` : ""}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Référence</dt>
                 <dd className="font-mono font-medium">
-                  {order.transactionRef || "—"}
+                  {order.transactionRef || "-"}
                 </dd>
               </div>
             </dl>

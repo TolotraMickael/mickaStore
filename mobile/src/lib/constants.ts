@@ -1,3 +1,5 @@
+import { palette } from "@/lib/theme";
+
 export const ADMIN_SMS_PHONE = "034 80 970 30";
 
 export interface PaymentOperator {
@@ -16,7 +18,7 @@ export const PAYMENT_OPERATORS: PaymentOperator[] = [
     shortName: "Yas",
     number: "034 80 970 30",
     holder: "Tolotra Michaël",
-    color: "#FF9500",
+    color: palette.brand.yellow,
   },
   {
     id: "airtel",
@@ -24,7 +26,7 @@ export const PAYMENT_OPERATORS: PaymentOperator[] = [
     shortName: "Airtel",
     number: "033 36 665 25",
     holder: "Miora Marinah",
-    color: "#FF3B30",
+    color: palette.brand.red,
   },
   {
     id: "orange",
@@ -32,7 +34,7 @@ export const PAYMENT_OPERATORS: PaymentOperator[] = [
     shortName: "Orange",
     number: "032 65 290 99",
     holder: "Tolotra Michaël",
-    color: "#F77737",
+    color: palette.brand.orange,
   },
 ];
 
