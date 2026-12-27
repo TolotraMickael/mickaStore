@@ -67,7 +67,7 @@ export default function TrackingScreen() {
           </View>
           <Text style={[styles.title, { color: colors.text }]}>Suivre ma commande</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
-            Entrez la référence reçue après le paiement pour voir l'avancement en temps réel.
+            Entrez la référence reçue après le paiement pour voir l&apos;avancement en temps réel.
           </Text>
         </View>
 

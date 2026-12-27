@@ -11,17 +11,16 @@ import {
   View,
 } from "react-native";
 import { MickaStorePayCard } from "@/components/mickastore-pay-card";
-import { Badge, Button, Card, EmptyState, Loader, SectionTitle } from "@/components/ui";
+import { Button, Card, EmptyState, Loader, SectionTitle } from "@/components/ui";
 import { formatAr, formatDate } from "@/lib/format";
 import { listWalletTransactions } from "@/lib/wallet-api";
-import { deliveryHoursLabel } from "@/lib/store-settings-api";
 import {
   clearWalletPin,
   hasWalletPin,
   setWalletPin,
   verifyWalletPin,
 } from "@/lib/wallet-lock";
-import { palette, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { useStoreSettingsStore } from "@/store/settings";
 import { useAuthStore } from "@/store/auth";
 import type { WalletTransaction } from "@/types/catalog";
@@ -38,11 +37,10 @@ const TYPE_META: Record<
 };
 
 export default function WalletScreen() {
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const profile = useAuthStore((state) => state.profile);
   const status = useAuthStore((state) => state.status);
   const refreshProfile = useAuthStore((state) => state.refreshProfile);
-  const settings = useStoreSettingsStore((state) => state.settings);
 
   const [transactions, setTransactions] = useState<WalletTransaction[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -242,7 +240,7 @@ export default function WalletScreen() {
           balance={profile?.balanceAr ?? 0}
           holderName={profile?.displayName || "Utilisateur MickaStore"}
           cardId={`MS-${(profile?.uid || "0000").slice(0, 4).toUpperCase()}-2026`}
-          vipBadge="VIP • CASHBACK 2%"
+          // vipBadge="VIP • CASHBACK 10%"
         />
 
         <View style={styles.actionsRow}>
@@ -382,15 +380,13 @@ export default function WalletScreen() {
           })
         )}
       </View>
-
-      <Badge label={`Vérification manuelle ${deliveryHoursLabel(settings)}`} tone="muted" />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   page: { padding: 16, paddingBottom: 120, gap: 16 },
-  header: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  header: { flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   title: { fontSize: 24, fontWeight: "900", letterSpacing: -0.3 },
   subtitle: { marginTop: 4, fontSize: 13, lineHeight: 18 },
   lockBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },

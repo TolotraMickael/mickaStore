@@ -5,7 +5,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import {
@@ -34,18 +33,25 @@ export default function CheckoutScreen() {
   const settings = useStoreSettingsStore((state) => state.settings);
   const closed = settings.maintenance || (settings.outsideClosed && !isStoreOpenNow(settings));
 
-  const [payment, setPayment] = useState<PaymentValues>(EMPTY_PAYMENT);
+  const [payment, setPayment] = useState<PaymentValues>(() => ({
+    ...EMPTY_PAYMENT,
+    senderName: profile?.displayName ?? EMPTY_PAYMENT.senderName,
+    senderPhone: profile?.phone ?? EMPTY_PAYMENT.senderPhone,
+  }));
+  const [prevProfile, setPrevProfile] = useState(profile);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!profile) return;
-    setPayment((current) => ({
-      ...current,
-      senderName: current.senderName || profile.displayName,
-      senderPhone: current.senderPhone || (profile.phone ?? ""),
-    }));
-  }, [profile]);
+  if (profile !== prevProfile) {
+    setPrevProfile(profile);
+    if (profile) {
+      setPayment((current) => ({
+        ...current,
+        senderName: current.senderName || profile.displayName,
+        senderPhone: current.senderPhone || (profile.phone ?? ""),
+      }));
+    }
+  }
 
   if (lines.length === 0) {
     return (

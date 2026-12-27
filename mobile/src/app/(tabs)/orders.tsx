@@ -143,6 +143,7 @@ export default function OrdersScreen() {
               key={order.id}
               href={{ pathname: "/order/[id]", params: { id: order.id } }}
               asChild
+              style={[styles.linkOrder,{backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border}]}
             >
               <Pressable
                 style={({ pressed }) => [
@@ -260,6 +261,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
     width: "100%",
     gap: 10,
+  },
+  linkOrder: {
+    display:"flex",
+    flexDirection:"row",
+    alignItems:"center",
+    gap: 4,
+    borderRadius: 12,
+    padding: 12,
   },
   card: {
     borderWidth: 1,

@@ -94,7 +94,7 @@ export default function GameScreen() {
     return (
       <View style={styles.center}>
         <Text style={[styles.centerText, { color: colors.muted }]}>
-          Cette offre est indisponible à l'achat pour le moment.
+          Cette offre est indisponible à l&apos;achat pour le moment.
         </Text>
         <Button label="Retour à la boutique" variant="outline" onPress={() => router.back()} />
       </View>
@@ -395,7 +395,7 @@ export default function GameScreen() {
                       color={verifyStatus === "ok" ? colors.green : verifyStatus === "error" ? colors.red : colors.text}
                     />
                   )}
-                  <Text style={[styles.verifyButtonText, { color: colors.text }]}>Vérifier l'ID joueur</Text>
+                  <Text style={[styles.verifyButtonText, { color: colors.text }]}>Vérifier l&apos;ID joueur</Text>
                 </Pressable>
                 {isFreeFire ? (
                   <>
@@ -428,7 +428,7 @@ export default function GameScreen() {
                 ) : null}
                 {!isFreeFire && !isPubg && !playerVerifyConfigured() ? (
                   <Text style={{ fontSize: 11, color: colors.muted }}>
-                    Vérification automatique en attente de configuration serveur. L'ID saisi sera utilisé pour la commande.
+                    Vérification automatique en attente de configuration serveur. L&apos;ID saisi sera utilisé pour la commande.
                   </Text>
                 ) : null}
               </View>

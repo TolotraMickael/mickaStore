@@ -17,14 +17,12 @@ interface MickaStorePayCardProps {
   balance?: number;
   holderName?: string;
   cardId?: string;
-  vipBadge?: string;
 }
 
 export function MickaStorePayCard({
   balance = 0,
   holderName = "Utilisateur MickaStore",
   cardId = "MS-0000-2026",
-  vipBadge = "VIP • CASHBACK 2%",
 }: MickaStorePayCardProps) {
   const [hideBalance, setHideBalance] = useState(false);
   const w = palette.wallet;
@@ -101,7 +99,7 @@ export function MickaStorePayCard({
             <Text style={styles.balanceLabel}>Solde disponible</Text>
             <View style={styles.balanceValueRow}>
               <Text style={styles.balanceValue} numberOfLines={1}>
-                {hideBalance ? "• • • • • • Ar" : formatAr(balance)}
+                {hideBalance ? formatAr(balance): "* * * * Ar" }
               </Text>
               <TouchableOpacity
                 onPress={() => setHideBalance((value) => !value)}
@@ -156,9 +154,6 @@ export function MickaStorePayCard({
               {holderName.toUpperCase()}
             </Text>
             <Text style={styles.cardId}>{cardId}</Text>
-          </View>
-          <View style={styles.vipBadge}>
-            <Text style={styles.vipText}>{vipBadge}</Text>
           </View>
         </View>
       </View>
@@ -250,14 +245,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: "monospace",
     marginTop: 2,
-  },
-  vipBadge: {
-    backgroundColor: alpha(palette.wallet.vipBg, "E0"),
-    borderWidth: 1,
-    borderColor: alpha(palette.wallet.vipBorder, "D9"),
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
   },
   vipText: {
     color: palette.wallet.vipText,

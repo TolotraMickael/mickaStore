@@ -160,21 +160,21 @@ export default function AuthScreen() {
 
           <View style={styles.links}>
             {mode !== "reset" && mode !== "register" ? (
-              <Pressable onPress={() => setMode("reset")} style={{width:"stretch", alignItems:"flex-end"}}>
+              <Pressable onPress={() => setMode("reset")} style={{width:"100%", alignItems:"flex-end"}}>
                 <Text style={[styles.link, { color: colors.muted }]}>Mot de passe oublié ?</Text>
               </Pressable>
             ) : null}
 
             {mode !== "reset" ? (
-              <Text style={{borderColor: colors.border, borderWidth: 1, position: "relative"}}>
-                <Text style={{width: "100%", display: "flex", justifyContent: "center", alignItems: "center"}}>
-                  <span style={{color: colors.muted, paddingRight: 8, paddingLeft: 8, position: "absolute", bottom: -6, backgroundColor: colors.bg}}>ou</span>
-                </Text>
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 8 }}>
+                <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+                  <Text style={{ color: colors.muted, paddingHorizontal: 8 }}>ou</Text>
+                <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+              </View>
             ) : null}
 
             {mode !== "reset" ? (
-              <Pressable onPress={() => ("")} style={{width:"stretch", alignItems:"center", flexDirection: "row", justifyContent: "center", borderColor: colors.border, borderWidth: 1, padding: 12, borderRadius: 8, backgroundColor: colors.surfaceAlt, gap: 8}}>
+              <Pressable onPress={() => ("")} style={{width:"100%", alignItems:"center", flexDirection: "row", justifyContent: "center", borderColor: colors.border, borderWidth: 1, padding: 12, borderRadius: 8, backgroundColor: colors.surfaceAlt, gap: 8}}>
                 <GoogleLogo />
                 <Text style={[{ color: colors.text, marginLeft: 4 }]}>Continuer avec Google</Text>
               </Pressable>
@@ -184,17 +184,13 @@ export default function AuthScreen() {
             {mode !== "login" ? (
               <Text style={[styles.link, { color: colors.muted }]}>
                 Avez vous déjà un compte? 
-                <Pressable onPress={() => setMode("login")}>
-                  <Text style={[styles.link, { color: colors.rose, marginLeft: 4 }]}>Se connecter</Text>
-                </Pressable>
+                  <Text onPress={() => setMode("login")} style={[styles.link, { color: colors.rose }]}> Se connecter</Text>
               </Text>
             ) : null}
             {mode !== "register" && mode !== "reset" ? (
               <Text style={[styles.link, { color: colors.muted }]}>
                 Pas encore de compte? 
-                <Pressable onPress={() => setMode("register")}>
-                  <Text style={[styles.link, { color: colors.rose, marginLeft: 4 }]}>Créer un compte</Text>
-                </Pressable>
+                  <Text onPress={() => setMode("register")}style={[styles.link, { color: colors.rose }]}> Créer un compte</Text>
               </Text>
             ) : null}
           </View>
@@ -244,7 +240,7 @@ const styles = StyleSheet.create({
     height: "100%", 
   },
   card: {
-    width: "stretch",
+    width: "100%",
     paddingVertical: 10, 
     backgroundColor: "transparent",
     borderWidth: 0

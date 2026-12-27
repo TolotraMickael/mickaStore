@@ -25,7 +25,7 @@ export default function TabLayout() {
           bottom: 12,
           height: 64,
           borderRadius: 22,
-          borderTopWidth: 0,
+          // borderTopWidth: 0,
           borderWidth: 1,
           borderColor: colors.border,
           backgroundColor: colors.surface,

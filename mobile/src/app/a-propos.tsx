@@ -31,12 +31,12 @@ export default function AboutScreen() {
         <SectionTitle title="Recharges & cartes cadeaux" />
         <Text style={[styles.paragraph, { color: colors.text }]}>
           MickaStore vous permet de recharger vos jeux préférés (Free Fire, Mobile
-          Legends, PUBG Mobile…) et d'acheter des cartes cadeaux (Google Play,
+          Legends, PUBG Mobile…) et d&apos;acheter des cartes cadeaux (Google Play,
           Steam, PlayStation…) avec un paiement mobile money malgache.
         </Text>
         <Text style={[styles.paragraph, { color: colors.text }]}>
           Livraison manuelle vérifiée par notre équipe entre {deliveryHoursLabel(settings)}. Votre
-          portefeuille MickaStore permet de régler plus vite et d'être remboursé en
+          portefeuille MickaStore permet de régler plus vite et d&apos;être remboursé en
           cas de problème.
         </Text>
       </Card>

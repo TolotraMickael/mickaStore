@@ -45,7 +45,7 @@ export function HeaderActions() {
         hitSlop={6}
         style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
       >
-        <Ionicons name="bag-outline" size={22} color={colors.text} />
+        <Ionicons name="bag" size={22} color={colors.muted} />
         {count > 0 ? (
           <View style={[styles.badge, { backgroundColor: colors.rose }]}>
             <Text style={styles.badgeText}>{count > 9 ? "9+" : count}</Text>
@@ -61,9 +61,9 @@ export function HeaderActions() {
         style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
       >
         <Ionicons
-          name={dark ? "sunny-outline" : "moon-outline"}
+          name={dark ? "sunny" : "moon"}
           size={21}
-          color={colors.text}
+          color={colors.muted}
         />
       </Pressable>
 
@@ -77,11 +77,11 @@ export function HeaderActions() {
         {profile ? (
           <View style={[styles.avatar, { backgroundColor: colors.rose }]}>
             <Text style={[styles.avatarText, { color: colors.onRose }]}>
-              {(profile.displayName?.trim().charAt(0) || profile.email?.trim().charAt(0) || "M").toUpperCase()}
+              {(profile.displayName?.trim().charAt(0) || profile.email?.trim().charAt(0) || "U").toUpperCase()}
             </Text>
           </View>
         ) : (
-          <Ionicons name="person-circle-outline" size={23} color={colors.text} />
+          <Ionicons name="person" size={23} color={colors.muted} />
         )}
       </Pressable>
     </View>
@@ -118,8 +118,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    marginRight: 8,
-
+    marginRight: 18,
   },
   action: {
     width: 34,

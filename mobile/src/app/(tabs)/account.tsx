@@ -87,14 +87,20 @@ export default function AccountScreen() {
     >
       <Card style={{ gap: 4 }}>
         <View style={styles.profileRow}>
-          <View style={[styles.avatar, { backgroundColor: colors.rose }]}>
+          <View style={[styles.avatar, { backgroundColor: colors.muted }]}>
             <Text style={[styles.avatarText, { color: colors.onRose }]}>
-              {(profile?.displayName?.trim().charAt(0) || profile?.email?.trim().charAt(0) || "M").toUpperCase()}
+              {(profile?.displayName?.trim().charAt(0) || profile?.email?.trim().charAt(0) || 
+                <Ionicons
+                  name="person"
+                  size={36}
+                  color={colors.text}
+                />
+              )}
             </Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.name, { color: colors.text }]}>
-              {profile?.displayName || "Invité MickaStore"}
+              {profile?.displayName || "Utilisateur"}
             </Text>
             <Text style={[styles.email, { color: colors.muted }]}>
               {profile?.email ?? "Non connecté"}

@@ -137,6 +137,7 @@ export default function ShopScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>(tabParam === "giftcards" ? "giftcards" : "topup");
+  const [prevTabParam, setPrevTabParam] = useState(tabParam);
   const [refreshing, setRefreshing] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -148,9 +149,14 @@ export default function ShopScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const catalogueY = useRef(0);
 
-  useEffect(() => {
+  if (tabParam !== prevTabParam) {
+    setPrevTabParam(tabParam);
     if (tabParam === "giftcards" || tabParam === "topup") {
       setTab(tabParam);
+    }
+  }
+  useEffect(() => {
+    if (tabParam === "giftcards" || tabParam === "topup") {
       requestAnimationFrame(() => {
         scrollRef.current?.scrollTo({
           y: Math.max(catalogueY.current - 4, 0),
@@ -158,6 +164,8 @@ export default function ShopScreen() {
         });
       });
     }
+
+    
   }, [tabParam]);
 
   useEffect(() => {
@@ -344,9 +352,9 @@ export default function ShopScreen() {
         </View>
 
         <View style={styles.trustRow}>
-          <TrustItem icon="shield-checkmark" label="Paiement sécurisé" color={colors.rose} />
+          <TrustItem icon="shield-checkmark" label="Paiement sécurisé" color={colors.muted} />
           <TrustItem icon="time" label="Livraison rapide" color={colors.muted} />
-          <TrustItem icon="checkmark-circle" label="Support 7j/7" color={colors.rose} />
+          <TrustItem icon="checkmark-circle" label="Support 7j/7" color={colors.muted} />
         </View>
 
         <View style={[styles.stats, { borderTopColor: colors.border }]}>
@@ -636,7 +644,7 @@ export default function ShopScreen() {
               Paiement mobile money
             </Text>
             <Text style={[styles.sectionSubtitle, { color: colors.muted }]}>
-              Payez avec l'opérateur de votre choix, en toute sécurité.
+              Payez avec l&apos;opérateur de votre choix, en toute sécurité.
             </Text>
           </View>
           <Badge label="Paiement sécurisé" tone="success" />
@@ -690,7 +698,7 @@ export default function ShopScreen() {
           Questions fréquentes
         </Text>
         <Text style={[styles.sectionSubtitle, { color: colors.muted }]}>
-          Tout ce qu'il faut savoir avant de commander.
+          Tout ce qu&apos;il faut savoir avant de commander.
         </Text>
         {FAQ.map((item, index) => {
           const open = openFaq === index;
@@ -1075,7 +1083,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 14,
     top: 8,
-    fontSize: 36,
+    fontSize: 48,
     fontWeight: "900",
     opacity: 0.35,
   },
