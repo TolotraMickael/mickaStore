@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { StatusBadge } from "@/components/catalog";
-import { Button, Card, EmptyState, Loader } from "@/components/ui";
+import { Button, Card, Loader } from "@/components/ui";
 import { formatAr, formatDate } from "@/lib/format";
 import { listMyOrders } from "@/lib/orders-api";
 import { useTheme } from "@/lib/theme";
